@@ -3,6 +3,8 @@ import type { LucideIcon } from 'lucide-react'
 import { ArrowRight, ArrowUpRight, Bookmark, BookOpen, Boxes, Check, ChevronDown, ChevronLeft, ChevronRight, Code2, Compass, ExternalLink, Globe2, GraduationCap, HandCoins, HeartHandshake, Info, Laptop, MapPin, Menu, Package, Palette, Route, Search, ShieldCheck, ShoppingBag, SlidersHorizontal, Sparkles, Store, Wallet, X } from 'lucide-react'
 import { budgetNames, categories, compiledDate, kindNames, modeNames, opportunities as references, regionNames } from './data'
 import type { Budget, Catalog, CategoryId, Difficulty, Mode, Opportunity, OpportunityKind, Region, SourceState } from './data'
+import { parseFavorites, serializeFavorites } from './favorites'
+import { scamRedFlags, safetyNote } from './safety'
 
 type View = 'explore' | 'saved' | 'guide' | 'sources'
 const categoryIcons: Record<CategoryId, LucideIcon> = { freelance: Code2, digital: Boxes, commerce: ShoppingBag, content: Palette, local: HeartHandshake, retail: Store, rental: Package, tasks: HandCoins }
@@ -162,6 +164,21 @@ function App() {
     setFavorites(current => saved ? current.filter(item => item !== id) : [...current, id])
     setToast(saved ? '已从收藏移除' : '已收藏，随时回来继续探索')
   }
+  function exportFavorites() {
+    const blob = new Blob([serializeFavorites(favorites)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url; link.download = 'earningrouter-favorites.json'; link.click()
+    URL.revokeObjectURL(url)
+    setToast(`已导出 ${favorites.length} 条收藏（仅含机会 id）`)
+  }
+  async function importFavorites(file: File) {
+    try {
+      const ids = parseFavorites(await file.text())
+      setFavorites(current => [...new Set([...current, ...ids])])
+      setToast(`已导入 ${ids.length} 条收藏，请逐条核验资格与风险`)
+    } catch (error) { setToast(error instanceof Error ? `导入失败：${error.message}` : '导入失败') }
+  }
   function openDetail(item: Opportunity) { setSelected(item); window.history.pushState(null, '', `#project/${item.id}`) }
   function closeDetail() { setSelected(null); window.history.replaceState(null, '', window.location.pathname + window.location.search) }
   function exploreAll() { setView('explore'); resetFilters(); window.setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0) }
@@ -211,7 +228,7 @@ function App() {
       <main>
         {loadError && <div className="data-alert" role="alert"><Info size={17} /><span>{loadError}。{catalog ? '正在显示最后读取的快照。' : '真实数据不会用参考模式替代。'}</span><button onClick={() => setLoadVersion(current => current + 1)}>重新连接</button></div>}
         {(view === 'explore' || view === 'saved') && <>
-          {view === 'explore' ? <section className="hero"><div className="hero-copy"><div className="eyebrow"><span /><span>打开你的全球机会地图</span><ArrowUpRight size={13} /></div><h1>世界很大，<br />你的收入路径<span>不止一条。</span></h1><p>从线上技能到实体生意，发现适合你的赚钱机会。<br className="desktop-break" />少一点信息噪音，多一点值得开始的可能。</p><div className="hero-actions"><button className="primary-button" onClick={exploreAll}>探索全部项目<ArrowRight size={16} /></button><button className="hero-guide" onClick={() => navigate('guide')}>不知道从哪开始？<ArrowUpRight size={15} /></button></div></div><GlobeArtwork /></section> : <section className="saved-hero"><div className="eyebrow"><Bookmark size={15} />留住值得继续探索的机会</div><h1>我的收藏<span>.</span></h1><p>不必现在就决定，先把感兴趣的路径留在这里。</p><span className="saved-total">{favorites.length}<small>个已收藏项目</small></span></section>}
+          {view === 'explore' ? <section className="hero"><div className="hero-copy"><div className="eyebrow"><span /><span>打开你的全球机会地图</span><ArrowUpRight size={13} /></div><h1>世界很大，<br />你的收入路径<span>不止一条。</span></h1><p>从线上技能到实体生意，发现适合你的赚钱机会。<br className="desktop-break" />少一点信息噪音，多一点值得开始的可能。</p><div className="hero-actions"><button className="primary-button" onClick={exploreAll}>探索全部项目<ArrowRight size={16} /></button><button className="hero-guide" onClick={() => navigate('guide')}>不知道从哪开始？<ArrowUpRight size={15} /></button></div></div><GlobeArtwork /></section> : <section className="saved-hero"><div className="eyebrow"><Bookmark size={15} />留住值得继续探索的机会</div><h1>我的收藏<span>.</span></h1><p>不必现在就决定，先把感兴趣的路径留在这里。</p><span className="saved-total">{favorites.length}<small>个已收藏项目</small></span><div className="guide-actions"><button className="secondary-button" onClick={exportFavorites} disabled={!favorites.length}>导出收藏 JSON</button><label className="secondary-button">导入收藏<input type="file" accept="application/json,.json" hidden onChange={event => { const file = event.target.files?.[0]; if (file) void importFavorites(file); event.target.value = '' }} /></label></div></section>}
           <div className="stat-strip"><div><span className="stat-icon"><Compass size={19} /></span><div><strong>{catalog?.stats.platforms ?? '—'}</strong><span>官方平台入口 · 非订单</span></div></div><div><span className="stat-icon purple"><Boxes size={19} /></span><div><strong>{catalog?.stats.jobs ?? '—'}</strong><span>来源招募信息 · 非保证录用</span></div></div><div><span className="stat-icon blue"><Globe2 size={19} /></span><div><strong>{catalog?.stats.connectedFeeds ?? '—'}<span className="stat-word"> / 3</span></strong><span>公开招募 API 已连接</span></div></div><div><span className="stat-icon orange"><Store size={19} /></span><div><strong>{catalog?.stats.checkedPlatforms ?? '—'}</strong><span>平台入口检查成功</span></div></div></div>
           <div className="sync-banner"><span><span className={`sync-dot ${catalog?.scheduler.activeSources.length ? 'working' : ''}`} />{!catalog ? '正在连接本地采集服务…' : catalog.scheduler.activeSources.length ? `正在检查 ${catalog.scheduler.activeSources.length} 个来源` : '本地自动采集已运行'}<small>招募 6 小时 / 入口 24 小时 · 服务关闭即停止</small></span><button onClick={() => navigate('sources')}>查看接入状态<ArrowUpRight size={14} /></button></div>
           <section className="directory" ref={resultsRef}>
@@ -266,7 +283,7 @@ function DetailBody({ item, saved, onSave }: { item: Opportunity; saved: boolean
     <p className="detail-note"><Info size={14} />{item.kind === 'reference' ? `人工参考模式，整理于 ${compiledDate}，并非实时订单。` : item.kind === 'job' ? `采集于 ${formatDate(item.fetchedAt)}；${item.timezoneText}。` : '入口可访问不代表当前开放注册、有订单或资格已核实。'}</p>
     <section className="detail-section"><h3><Wallet size={17} />收入与结算边界</h3><p>{item.settlement}</p></section>
     <section className="detail-section"><h3><Route size={17} />开始的四小步</h3><ol className="steps-list">{item.steps.map((step, index) => <li key={step}><span>{index + 1}</span><p>{step}</p></li>)}</ol></section>
-    <section className="risk-box"><h3><ShieldCheck size={17} />风险提示<span>{item.risk}相对风险</span></h3><p>{item.riskNote}</p><p>全球目录不代表每个国家都开放，所在地资格与原始规则必须单独核验。</p></section>
+    <section className="risk-box"><h3><ShieldCheck size={17} />风险提示<span>{item.risk}相对风险</span></h3><p>{item.riskNote}</p><p>全球目录不代表每个国家都开放，所在地资格与原始规则必须单独核验。</p><p><b>防骗红旗（出现任意一条先停下核验）：</b></p><ul>{scamRedFlags.map(flag => <li key={flag}>{flag}</li>)}</ul></section>
     <section className="detail-section source-section"><h3><ExternalLink size={17} />原始来源</h3>{item.source ? <a href={item.source.url} target="_blank" rel="noopener noreferrer">{item.source.name}<ArrowUpRight size={15} /></a> : <p>此参考模式尚未绑定已核验的平台入口，不代表已有订单或招聘。</p>}<p>{item.kind === 'job' ? '保留来源平台的申请链接和署名。薪资、工作地点及职位状态为来源声明，本站未核实雇主。' : '本站人工说明与网页元数据分开标注，不引用宣传收入作为实际收益。'}</p></section>
     <div className="detail-actions"><button className={`secondary-button ${saved ? 'is-saved' : ''}`} onClick={onSave}><Bookmark size={17} fill={saved ? 'currentColor' : 'none'} />{saved ? '已收藏' : '收藏项目'}</button>{item.source && <a className="primary-button" href={item.source.url} target="_blank" rel="noopener noreferrer">{item.kind === 'job' ? '查看原始职位 / 申请' : '查看官方来源'}<ExternalLink size={15} /></a>}</div>
   </>
@@ -278,7 +295,7 @@ function Guide({ onExplore, onBudget }: { onExplore: () => void; onBudget: () =>
     { number: '02', icon: SlidersHorizontal, title: '筛出 2–3 条值得研究的路', text: '优先选择技能能迁移、能小规模试运行的项目。查看真实需求、服务定价与竞争，不因为“热门”就扩大投入。' },
     { number: '03', icon: ShieldCheck, title: '核验，再投入', text: '核验官方入口、地区资格、平台费用、税务、许可证和保险。拒绝保证收益、付费解锁工作、代收转账和无法说明的押金。' },
     { number: '04', icon: Check, title: '完成一次真实的小交付', text: '试做一份样品、服务一位客户或销售一件产品，记录获客、工时、成本与回款。没有验证前，不辞职、不借款、不大量备货。' },
-  ].map(({ number, icon: Icon, title, text }) => <section className="guide-card" key={number}><div><span>{number}</span><Icon size={24} /></div><h2>{title}</h2><p>{text}</p></section>)}</div><div className="guide-actions"><button className="primary-button" onClick={onExplore}>开始探索项目<ArrowRight size={16} /></button><button className="secondary-button" onClick={onBudget}>先看无需新增资金的项目<ArrowRight size={15} /></button></div><div className="guide-note"><Info size={19} /><p>“较低风险”不等于无风险，“全球”不等于所有国家开放。请始终以所在地法规与平台最新规则为准。</p></div></div>
+  ].map(({ number, icon: Icon, title, text }) => <section className="guide-card" key={number}><div><span>{number}</span><Icon size={24} /></div><h2>{title}</h2><p>{text}</p></section>)}</div><div className="guide-actions"><button className="primary-button" onClick={onExplore}>开始探索项目<ArrowRight size={16} /></button><button className="secondary-button" onClick={onBudget}>先看无需新增资金的项目<ArrowRight size={15} /></button></div><section className="standards-panel"><h2>防骗清单：出现任意一条，先停下核验</h2>{scamRedFlags.map(flag => <div key={flag}><ShieldCheck size={17} /><p>{flag}</p></div>)}<p>{safetyNote}</p></section><div className="guide-note"><Info size={19} /><p>“较低风险”不等于无风险，“全球”不等于所有国家开放。请始终以所在地法规与平台最新规则为准。</p></div></div>
 }
 
 function Sources({ catalog, onCheck }: { catalog: Catalog | null; onCheck: () => void }) {

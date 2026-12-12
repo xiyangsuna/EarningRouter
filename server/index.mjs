@@ -6,6 +6,7 @@ import sirv from 'sirv'
 import { Store } from './store.mjs'
 import { Scheduler } from './scheduler.mjs'
 import { platforms, sources } from './platforms.mjs'
+import { healthPayload } from './health.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const development = process.argv.includes('--dev')
@@ -32,6 +33,7 @@ if (syncOnly) {
     try { pathname = decodeURIComponent(new URL(req.url, `http://${host}`).pathname) } catch { res.writeHead(400); res.end(); return }
     const json = (status, value) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(value)) }
     try {
+      if ((pathname === '/api/health' || pathname === '/health') && req.method === 'GET') { json(200, healthPayload(store.snapshot(), { running: true, lastTick: scheduler.lastTick })); return }
       if (pathname === '/api/catalog' && req.method === 'GET') { json(200, { ...store.snapshot(), scheduler: { running: true, activeSources: [...scheduler.running.keys()], lastTick: scheduler.lastTick, mode: 'local', jobIntervalHours: 6, platformIntervalHours: 24 } }); return }
       if (pathname === '/api/refresh' && req.method === 'POST') {
         if (req.headers.origin !== `http://${host}` || req.headers['x-earningrouter-action'] !== 'refresh') { json(403, { error: '仅允许本站发起更新检查。' }); return }
