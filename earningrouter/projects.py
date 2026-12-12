@@ -21,6 +21,8 @@ from pathlib import Path
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 
+from .money import is_money_post, money_keywords  # noqa: E402
+
 PROJECT_CATEGORIES = {
     "AI工具变现": "digital",
     "跨境电商": "commerce",
@@ -32,7 +34,8 @@ PROJECT_CATEGORIES = {
     "平台任务": "tasks",
     "远程工作": "freelance",
 }
-PROJECT_PLATFORMS = ["X", "Telegram", "YouTube", "小红书", "抖音", "B站", "知乎"]
+PROJECT_PLATFORMS = ["X", "Telegram", "YouTube", "小红书", "抖音", "B站", "知乎",
+                     "Hacker News", "Product Hunt", "GitHub", "Reddit", "微博", "即刻"]
 
 _CATEGORY_RULES = [
     ("跨境电商", r"dropship|shopify|amazon|etsy|ebay|跨境|外贸|独立站|tiktok shop|temu|速卖通|print on demand|t-shirt store|online store|ecom|卖给老外|卖这些给老外"),
@@ -123,6 +126,17 @@ def assess_signal_quality(item: dict) -> tuple[bool, str]:
             return False, "职位清单非项目"
         if _STRONG_PROJECT.search(title) or title.startswith("[广告]"):
             return True, "具体机会/方法"
+        return False, "无具体项目证据"
+    if platform in ("Hacker News", "Product Hunt", "GitHub", "Reddit",
+                    "微博", "即刻", "B站", "知乎"):
+        for reason, pattern in _REJECT_RULES:
+            if pattern.search(title):
+                return False, reason
+        body = f"{title} {item.get('description') or item.get('descriptionExcerpt') or ''}"
+        if platform == "Product Hunt":
+            return True, "新品发布项目"
+        if _STRONG_PROJECT.search(body) or is_money_post(body):
+            return True, "搞钱帖子/具体项目"
         return False, "无具体项目证据"
     # YouTube
     for reason, pattern in _REJECT_RULES:
@@ -363,6 +377,11 @@ def _card(*, title, author, platform, url, published_at, category, summary,
                          steps=steps)
     # 打卡清单 = 第一周行动（与详情 firstWeek 对齐），不再是通用核验话术
     check_steps = [f"{fw['day']}：{fw['action']}" for fw in detail.get("firstWeek") or []]
+    keywords = money_keywords(text)
+    if tags and "搞钱帖子" in tags and not keywords:
+        # 精选搞钱帖子标题未命中关键词矩阵时，用标签本身标注，
+        # 保证「搞钱帖子」聚合视图不漏掉已核验的具体帖子。
+        keywords = ["搞钱帖子"]
     digest = hashlib.sha1(url.encode()).hexdigest()[:16]
     return {
         "id": f"project-{digest}",
@@ -403,6 +422,7 @@ def _card(*, title, author, platform, url, published_at, category, summary,
         "level": "未披露",
         "origin": origin,
         "verifiedAt": verified_at,
+        "moneyKeywords": keywords,
         "availability": "listed",
         "sourceStatus": "ready",
     }
@@ -411,14 +431,14 @@ def _card(*, title, author, platform, url, published_at, category, summary,
 def derive_projects_from_signals(signals: list[dict], verified_at: str) -> tuple[list[dict], dict]:
     """YouTube/Telegram 自动收集信号 -> 项目卡（经质量门槛）。"""
     cards, seen_titles = [], set()
-    stats = {"youtube": 0, "telegram": 0, "skipped": 0, "highRisk": 0,
+    stats = {"youtube": 0, "telegram": 0, "open": 0, "skipped": 0, "highRisk": 0,
              "deduped": 0, "rejected": {}}
     rejected: Counter = Counter()
     per_channel: dict[str, int] = {}
     ordered = sorted(signals, key=lambda s: str(s.get("publishedAt") or ""), reverse=True)
     for item in ordered:
         platform = item.get("signalPlatform") or item.get("platform")
-        if platform not in ("YouTube", "Telegram"):
+        if platform not in PROJECT_PLATFORMS:
             continue
         keep, reason = assess_signal_quality(item)
         if not keep:
@@ -439,7 +459,7 @@ def derive_projects_from_signals(signals: list[dict], verified_at: str) -> tuple
             stats["deduped"] += 1
             rejected["同主题重复"] += 1
             continue
-        cap = 10 if platform == "YouTube" else 15
+        cap = 10 if platform == "YouTube" else 15 if platform == "Telegram" else 8
         if per_channel.get(author, 0) >= cap:
             stats["skipped"] += 1
             rejected["同频道超量"] += 1
@@ -456,7 +476,7 @@ def derive_projects_from_signals(signals: list[dict], verified_at: str) -> tuple
         if card["risk"] == "较高":
             stats["highRisk"] += 1
         cards.append(card)
-        stats["youtube" if platform == "YouTube" else "telegram"] += 1
+        stats["youtube" if platform == "YouTube" else "telegram" if platform == "Telegram" else "open"] += 1
     stats["rejected"] = dict(rejected)
     return cards, stats
 
@@ -517,6 +537,21 @@ def build_project_library(items: list[dict], verified_at: str) -> tuple[list[dic
                    key=lambda c: (c.get("origin") != "curated",
                                   str(c.get("publishedAt") or "")), reverse=False)
     cards.sort(key=lambda c: str(c.get("publishedAt") or ""), reverse=True)
+    # 内容深度增强（可选依赖）：字幕/正文提炼，缺失时降级
+    try:
+        import importlib.util
+        if (importlib.util.find_spec("youtube_transcript_api")
+                or importlib.util.find_spec("trafilatura")):
+            from .enrich_content import enrich_project_detail
+            enriched = 0
+            for card in cards:
+                if enriched >= 30:
+                    break
+                if card["projectPlatform"] in ("YouTube", "知乎"):
+                    enrich_project_detail(card)
+                    enriched += 1
+    except Exception:
+        pass
     # 相关项目：同分类互链，精选优先，最多 4 个
     for card in cards:
         related = [c["id"] for c in cards

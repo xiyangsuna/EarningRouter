@@ -1,9 +1,10 @@
 name: 更新盈路公网网站
 
-# v0.6 起数据生成改跑 Python（python -m earningrouter build-data，零第三方依赖），
-# 前端构建仍用 Node/Vite。失败不提交半成品，线上保留上一版。
-# 注意：本文件基于本地副本 .github/workflows/update-site.yml 改写；
-# 若远程版本步骤已不同（例如拆分脚本），补加时请先对账再替换采集步骤。
+# v0.6 起数据生成改跑 Python；v0.9 接入开源收集路线：
+# HN Algolia / Product Hunt / GitHub Search / ATS 职位 API（零依赖直连），
+# RSSHub 自托管 sidecar（Docker 独立进程，AGPL 不改其代码，盈路只消费 feed），
+# youtube-transcript-api + trafilatura 可选依赖做内容深度增强（失败降级）。
+# 失败不提交半成品，线上保留上一版。
 
 on:
   schedule:
@@ -20,7 +21,15 @@ concurrency:
 jobs:
   update-site:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
+    services:
+      rsshub:
+        image: diygod/rsshub:latest
+        ports:
+          - 1200:1200
+        env:
+          NODE_ENV: production
+          CACHE_TYPE: memory
     steps:
       - name: 检出仓库
         uses: actions/checkout@v4
@@ -39,7 +48,21 @@ jobs:
       - name: 安装前端依赖
         run: npm ci
 
+      - name: 安装可选内容增强依赖（失败不阻断）
+        run: pip install -r requirements-optional.txt || echo "可选依赖安装失败，降级为摘要拆解"
+
+      - name: 等待 RSSHub 就绪（冷启动容错）
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:1200/ > /dev/null; then echo "RSSHub ready"; exit 0; fi
+            sleep 2
+          done
+          echo "RSSHub 未就绪，本轮跳过 RSSHub 路由（保留旧快照）"
+
       - name: 采集并生成公网数据（Python）
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RSSHUB_BASE_URL: http://localhost:1200
         run: python -m earningrouter build-data
 
       - name: 构建静态站点到 docs/

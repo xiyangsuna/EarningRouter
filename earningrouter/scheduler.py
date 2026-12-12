@@ -5,11 +5,14 @@ import threading
 import time
 
 from .connectors import collect_jobs, collect_platform
+from .open_sources import OPEN_COLLECTORS
 from .signals import collect_signals
 from .textutil import iso_now, parse_iso_ms
 
 
 def _default_collect_feed(source):
+    if source["id"] in OPEN_COLLECTORS:
+        return OPEN_COLLECTORS[source["id"]](source)
     return collect_signals(source) if source["kind"] == "signals" else collect_jobs(source)
 
 

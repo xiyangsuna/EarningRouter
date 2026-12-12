@@ -27,13 +27,14 @@ export type FilterState = {
   employment: string // canonical employment type filter (jobs), or 'all'
   level: string // canonical level filter (jobs), or 'all'
   pcat: string // project-library category, or 'all'
-  pform: string // project-library platform (X/Telegram/YouTube/小红书/抖音/B站/知乎), or 'all'
+  pform: string // project-library platform, or 'all'
+  money: boolean // 搞钱帖子聚合：只看命中搞钱关键词的项目卡/信号
 }
 
 export const defaultFilters: FilterState = {
   view: 'explore', kind: 'project', category: 'all', mode: 'all',
   budget: 'all', region: 'all', difficulty: 'all', source: 'all',
-  query: '', sort: 'featured', hideStale: false, status: 'all', topic: 'all', employment: 'all', level: 'all', pcat: 'all', pform: 'all',
+  query: '', sort: 'featured', hideStale: false, status: 'all', topic: 'all', employment: 'all', level: 'all', pcat: 'all', pform: 'all', money: false,
 }
 
 // Keep in sync with src/data.ts (a unit test cross-checks the category ids).
@@ -41,7 +42,7 @@ export const FILTER_CATEGORIES = ['freelance', 'digital', 'commerce', 'content',
 const VIEWS: FilterView[] = ['explore', 'discovery', 'platforms', 'saved', 'guide', 'sources', 'action']
 const KINDS: FilterKind[] = ['project', 'platform', 'job', 'reference', 'signal']
 const PROJECT_CATEGORIES = ['AI工具变现', '跨境电商', '内容带货', '技能接单', '数字产品', '本地服务', '实体小生意', '平台任务', '远程工作']
-const PROJECT_PLATFORMS = ['X', 'Telegram', 'YouTube', '小红书', '抖音', 'B站', '知乎']
+const PROJECT_PLATFORMS = ['X', 'Telegram', 'YouTube', '小红书', '抖音', 'B站', '知乎', 'Hacker News', 'Product Hunt', 'GitHub', 'Reddit', '微博', '即刻']
 const TOPICS = ['副业', '远程工作', '跨境电商', 'AI变现', '自由职业', '内容创作', '本地生意']
 const EMPLOYMENTS = ['全职', '兼职', '合同制', '自由职业', '实习', '远程', '未披露']
 const LEVELS = ['入门', '中级', '高级', '专家/负责人', '未披露']
@@ -84,6 +85,7 @@ export function decodeFilters(search: string): FilterState {
     level: pick(params.get('level'), LEVELS, 'all'),
     pcat: pick(params.get('pcat'), PROJECT_CATEGORIES, 'all'),
     pform: pick(params.get('pform'), PROJECT_PLATFORMS, 'all'),
+    money: params.get('money') === '1',
   }
 }
 
@@ -111,6 +113,7 @@ export function encodeFilters(state: FilterState): string {
   put('level', state.level, 'all')
   put('pcat', state.pcat, 'all')
   put('pform', state.pform, 'all')
+  if (state.money) params.set('money', '1')
   const text = params.toString()
   return text ? `?${text}` : ''
 }
@@ -140,6 +143,7 @@ export function sanitizeFilters(value: unknown): FilterState {
     level: pick(text('level'), LEVELS, 'all'),
     pcat: pick(text('pcat'), PROJECT_CATEGORIES, 'all'),
     pform: pick(text('pform'), PROJECT_PLATFORMS, 'all'),
+    money: raw.money === true,
   }
 }
 

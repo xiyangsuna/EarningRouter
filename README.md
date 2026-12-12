@@ -14,10 +14,11 @@ EarningRouter 是一个探索全球实体与线上赚钱机会的公网网站与
 
 ## 核心功能
 
+- **开源收集路线 + 搞钱帖子（v0.9）**：接入 A 档公开数据扩覆盖——Hacker News Algolia API（Show HN/Ask HN/Who is hiring/搞钱关键词）、Product Hunt 官方 Atom 每日新品、GitHub Search API（topic/创建时间/star，可选 `GITHUB_TOKEN` 提额不硬编码）、ATS 公开职位 API（Greenhouse/Lever/Ashby，79 家远程友好公司 slug 逐个实测验证，远程岗优先）、RSSHub 自托管 feed 消费器（23 条核验路由清单，`RSSHUB_BASE_URL` 配置后采集，未配置跳过；需 Cookie 的路由只标注不内置凭据）。中英文搞钱关键词矩阵（搞钱/副业/变现/月入/side hustle/make money online/MRR/build in public 等）应用于全部来源，命中标注随条目展示，前端新增跨平台「搞钱帖子」聚合视图（`?money=1` 可分享）。X 搞钱帖子扩至 49 条具体帖子 + 22 账号观察名单（`earningrouter/data/x_watchlist.json`，供后续官方 API）；微博/Reddit/即刻新增具体帖子卡，知乎/B站/抖音继续扩充，精选帖子共 86 条。内容深度可选依赖 `requirements-optional.txt`（youtube-transcript-api MIT 补字幕拆解、trafilatura Apache-2.0 补正文提炼），未安装/被限时自动降级为摘要拆解并标注。不接入登录态抓取（MediaCrawler/twscrape/JobSpy 等），中文平台维持精选帖子+用户导入+关键词直达。
 - **项目详情深度拆解（v0.8）**：点开每个项目是结构化拆解——项目是什么/商业模式、作者怎么做到的（逐步标注出处）、启动条件、成本与收益结构、时间线、坑与风险、第一周行动清单（可打卡）、相关项目；精选帖子逐张人工拆解，自动收集卡信息不足明确标「原文信息有限」，无依据标「原文未披露」不编造。质量门槛剔除新闻/测评/求职建议/观点/职位帖等非项目内容，收益宣称只保留原文明确收益表述（价格/成本不误报）。
-- **真实项目库（v0.7，首页主视图）**：每张卡都是具体项目——作者/账号、平台、发布时间、原始帖子/视频链接、怎么做步骤（提炼自原文并标注出处，原文没说的标未知）、收益宣称（作者自述未核验）、防骗提示、核验日期。X / Telegram / YouTube / 小红书 / 抖音 / B站 / 知乎七个平台均有真实项目卡（YouTube/Telegram 由自动收集信号加工，X/小红书/抖音/B站/知乎为逐条公开核验的具体帖子/视频），按细分类（AI工具变现/跨境电商/内容带货/技能接单/数字产品/本地服务/实体小生意/平台任务/远程工作）与平台筛选；导入链接可一键转项目卡。
+- **真实项目库（v0.7，首页主视图）**：每张卡都是具体项目——作者/账号、平台、发布时间、原始帖子/视频链接、怎么做步骤（提炼自原文并标注出处，原文没说的标未知）、收益宣称（作者自述未核验）、防骗提示、核验日期。X / Telegram / YouTube / 小红书 / 抖音 / B站 / 知乎 / 微博 / Reddit / 即刻 / Hacker News / Product Hunt / GitHub 十三个平台均有真实项目卡（YouTube/Telegram/HN/Product Hunt/GitHub 由自动收集信号经质量门槛加工，X/小红书/抖音/B站/知乎/微博/Reddit/即刻为逐条公开核验的具体帖子/视频），按细分类（AI工具变现/跨境电商/内容带货/技能接单/数字产品/本地服务/实体小生意/平台任务/远程工作）与平台筛选；导入链接可一键转项目卡。
 - **全平台视图（v0.7）**：60 个赚钱相关平台分层呈现（社交内容/社群/电商交易/自由职业/本地生活/AI平台/招聘远程），逐个标注接入层级：真实项目卡 / 自动收集 / 精选目录+关键词直达 / 入口指南，不冒充、不抓取无公开接口的平台。
-- **五类数据严格区分**：真实项目库、平台入口（48 个官方入驻/变现入口，辅助指南）、真实招募（8 个公开 API/RSS 职位源）、全网信号、参考模式（63 条，明确标注不冒充真实订单）。
+- **五类数据严格区分**：真实项目库、平台入口（48 个官方入驻/变现入口，辅助指南）、真实招募（8 个公开 API/RSS 职位源 + ATS 公司职位源）、全网信号、参考模式（63 条，明确标注不冒充真实订单）。
 - **全网信号层（v0.5）**：赚钱机会不只在招聘站。YouTube 11 个精选频道官方 RSS + Telegram 5 个公开频道预览页自动收集；X / 小红书 / 抖音 / B站 / 知乎无公开接口，只做 23 个经核验账号的精选目录（主页直链或站内搜名直达，明确标注）+ 关键词直达搜索，不抓取内容；也可粘贴任意平台链接导入自己的信号。每条标注来源方式（自动收集/精选目录/我的导入），卖课/保证收益类重点风险提示。
 - **商机发现（v0.5）**：独立视图按 8 个主题聚合真实收集证据（信号/职位/入口/参考计数、覆盖渠道、最近出现），趋势标签为启发式判断（非市场调研，不编造市场规模/收益，样本少如实标注）；商机卡含适合人群、成本/难度/风险、第一步行动、防骗提示与可点开证据清单，可筛选、收藏跟进、按画像匹配排序。
 - **多维筛选与搜索**：分类（技能接单、数字产品、电商贸易、内容创作、本地服务、实体经营、资产租赁、平台任务）、线上/线下、启动成本、适用地区、难度、数据来源，支持关键词搜索、排序与分页。
@@ -76,8 +77,8 @@ npm run build:web  # 上面两步连跑（GitHub Actions 每小时自动执行�
 ## 测试
 
 ```bash
-npm test               # 前端/数据层测试（58 个，等同 npm run test:data）
-python -m unittest discover -s tests_py  # Python 后端单测（30 个，固定样本不打网络）
+npm test               # 前端/数据层测试（65 个，等同 npm run test:data）
+python -m unittest discover -s tests_py  # Python 后端单测（51 个，固定样本不打网络）
 npm run test:e2e       # Playwright 对静态 docs/ 子路径跑 E2E（CI 可跑，需先 npx playwright install chromium）
 npm run test:data      # node --test：URL/SSRF 防护、数据规范化、分页、存储、调度、robots 合规
 npm run test:browser   # Playwright 浏览器测试（需先启动服务且已完成一轮真实采集；使用本机 Edge 通道）
@@ -109,15 +110,18 @@ earningrouter/       Python 后端与采集（v0.6，零第三方依赖）
   cli.py            命令行：collect / build-data / serve / doctor / demo
   connectors.py     8 个职位源采集与规范化、平台入口检查（SSRF/robots 合规）
   signals.py        YouTube RSS / Telegram 公开预览信号采集
+  open_sources.py   v0.9 开源收集：HN/Product Hunt/GitHub/ATS/RSSHub 消费器
+  money.py          搞钱关键词矩阵（中英文，全来源定向筛选）
+  enrich_content.py 可选依赖内容增强：字幕/正文提炼，缺失降级
   enrich.py         薪资标准化、技能提取、防骗评分、跨源去重、来源健康度
   discovery.py      商机发现聚合（与前端 discovery.ts 对齐）
   store.py          SQLite 存储（schema 与 Node 版兼容）
   scheduler.py      到期来源调度
   build_data.py     生成公网数据 data.json/details.json/feed.xml
   server.py         本地 HTTP 服务（标准库，只绑 127.0.0.1）
-  data/             平台入口、参考模式、商机主题数据（与前端同步）
+  data/             平台入口、参考模式、商机主题、精选帖子、ATS 注册表、RSSHub 路由、X 观察名单
 tests_py/            Python 单测（unittest）
-workflow-templates-python/  Python 版工作流（待网页端补加，未生效）
+workflow-templates-python/  v0.9 工作流模板（RSSHub sidecar+可选依赖，待网页端补加）
 server/              Node 版后端（保留回退）
   index.mjs         本地 HTTP 服务（/api/catalog、/api/health、/api/refresh、静态文件与私有路径拦截）
   health.mjs        健康检查载荷（纯函数，可测）

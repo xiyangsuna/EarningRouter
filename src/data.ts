@@ -24,7 +24,7 @@ export const modeNames: Record<Mode, string> = { online: '线上项目', offline
 export const budgetNames: Record<Budget, string> = { zero: '无需新增资金', low: '低于 $100', medium: '$100–1,000', high: '$1,000 以上', unknown: '来源未披露' }
 export const kindNames: Record<OpportunityKind, string> = { project: '真实项目库', platform: '平台入口', job: '真实招募', reference: '参考模式', signal: '全网信号' }
 export const projectCategories = ['AI工具变现', '跨境电商', '内容带货', '技能接单', '数字产品', '本地服务', '实体小生意', '平台任务', '远程工作'] as const
-export const projectPlatforms = ['X', 'Telegram', 'YouTube', '小红书', '抖音', 'B站', '知乎'] as const
+export const projectPlatforms = ['X', 'Telegram', 'YouTube', '小红书', '抖音', 'B站', '知乎', 'Hacker News', 'Product Hunt', 'GitHub', 'Reddit', '微博', '即刻'] as const
 export const signalOriginNames: Record<SignalOrigin, string> = { auto: '自动收集', directory: '精选目录', imported: '我的导入', curated: '精选核验收录' }
 export const signalTopics = ['副业', '远程工作', '跨境电商', 'AI变现', '自由职业', '内容创作', '本地生意'] as const
 
@@ -108,6 +108,8 @@ export type Opportunity = {
   verifiedAt?: string
   // v0.8 深度拆解（见 ProjectDetail）；仅 kind === 'project' 时有值
   detail?: ProjectDetail
+  // v0.9 搞钱关键词命中（跨平台搞钱帖子聚合）
+  moneyKeywords?: string[]
 }
 
 export type SourceState = {

@@ -1,0 +1,115 @@
+{
+ "accounts": [
+  {
+   "handle": "@levelsio",
+   "topic": "独立开发/公开构建",
+   "url": "https://x.com/levelsio"
+  },
+  {
+   "handle": "@marclou",
+   "topic": "产品组合",
+   "url": "https://x.com/marclou"
+  },
+  {
+   "handle": "@tibo_maker",
+   "topic": "AI产品组合",
+   "url": "https://x.com/tibo_maker"
+  },
+  {
+   "handle": "@damengchen",
+   "topic": "独立开发",
+   "url": "https://x.com/damengchen"
+  },
+  {
+   "handle": "@yongfook",
+   "topic": "API产品",
+   "url": "https://x.com/yongfook"
+  },
+  {
+   "handle": "@tdinh_me",
+   "topic": "AI工具",
+   "url": "https://x.com/tdinh_me"
+  },
+  {
+   "handle": "@chunxiangai",
+   "topic": "中文独立开发/AI编剧",
+   "url": "https://x.com/chunxiangai"
+  },
+  {
+   "handle": "@yihui_indie",
+   "topic": "中文独立开发/Agent工具",
+   "url": "https://x.com/yihui_indie"
+  },
+  {
+   "handle": "@XiaohuiAI666",
+   "topic": "中文独立游戏",
+   "url": "https://x.com/XiaohuiAI666"
+  },
+  {
+   "handle": "@euboid",
+   "topic": "SaaS公开构建",
+   "url": "https://x.com/euboid"
+  },
+  {
+   "handle": "@helloitsolly",
+   "topic": "SaaS增长",
+   "url": "https://x.com/helloitsolly"
+  },
+  {
+   "handle": "@wickedguro",
+   "topic": "开源SaaS",
+   "url": "https://x.com/wickedguro"
+  },
+  {
+   "handle": "@jackfriks",
+   "topic": "AI编程/内容工具",
+   "url": "https://x.com/jackfriks"
+  },
+  {
+   "handle": "@heyeaslo",
+   "topic": "数字产品/模板",
+   "url": "https://x.com/heyeaslo"
+  },
+  {
+   "handle": "@pbteja1998",
+   "topic": "SaaS公开构建",
+   "url": "https://x.com/pbteja1998"
+  },
+  {
+   "handle": "@charliie",
+   "topic": "独立开发",
+   "url": "https://x.com/charliie"
+  },
+  {
+   "handle": "@trust_mrr",
+   "topic": "收入验证目录",
+   "url": "https://x.com/trust_mrr"
+  },
+  {
+   "handle": "@Kryqpton",
+   "topic": "AI搞钱策展",
+   "url": "https://x.com/Kryqpton"
+  },
+  {
+   "handle": "@cunjiasan",
+   "topic": "中文AI搞钱策展",
+   "url": "https://x.com/cunjiasan"
+  },
+  {
+   "handle": "@adeluxui",
+   "topic": "AI编程做App",
+   "url": "https://x.com/adeluxui"
+  },
+  {
+   "handle": "@BoldSlate",
+   "topic": "AI建站工具",
+   "url": "https://x.com/BoldSlate"
+  },
+  {
+   "handle": "@sergeynazarovx",
+   "topic": "副业独立开发",
+   "url": "https://x.com/sergeynazarovx"
+  }
+ ],
+ "note": "X 搞钱账号观察名单：供后续 X 官方 API 接入时定向收集；当前仅公开主页链接，不抓取。"
+}

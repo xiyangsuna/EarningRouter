@@ -1,0 +1,5 @@
+# 盈路可选依赖（内容深度增强）：未安装时自动降级，不影响主链路。
+# youtube-transcript-api: MIT，给 YouTube 项目卡补字幕全文拆解
+# trafilatura: Apache-2.0，给知乎/博客/Substack/Medium 精选链接补正文提炼
+youtube-transcript-api>=1.0
+trafilatura>=2.0

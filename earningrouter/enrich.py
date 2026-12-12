@@ -167,6 +167,24 @@ def _alias_pattern(alias: str) -> re.Pattern:
     return re.compile(escaped)
 
 
+# 每技能一个合并正则预编译：snapshot 对数千条职位做技能提取，
+# 逐别名现编译+逐个 search 会让本地 API 慢到十几秒。
+def _combined_skill_pattern(aliases) -> re.Pattern:
+    parts = []
+    for alias in aliases:
+        escaped = re.escape(alias)
+        if all(ord(c) < 128 for c in alias):
+            parts.append(rf"(?<![a-z0-9]){escaped}(?![a-z0-9])")
+        else:
+            parts.append(escaped)
+    return re.compile("|".join(parts), re.I)
+
+
+_SKILL_PATTERNS = [(canonical, _combined_skill_pattern(aliases),
+                    tuple(alias.lower() for alias in aliases))
+                   for canonical, aliases in SKILL_DICTIONARY.items()]
+
+
 def extract_skills(text, source_tags=(), limit: int = 10) -> list:
     found, seen = [], set()
 
@@ -180,12 +198,15 @@ def extract_skills(text, source_tags=(), limit: int = 10) -> list:
         if isinstance(tag, str):
             push(tag)
     haystack = str(text or "")
-    for canonical, aliases in SKILL_DICTIONARY.items():
+    haystack_lower = haystack.lower()
+    for canonical, pattern, aliases_lower in _SKILL_PATTERNS:
         if len(found) >= limit:
             break
         if canonical.lower() in seen:
             continue
-        if any(_alias_pattern(alias).search(haystack) for alias in aliases):
+        # 子串预筛（C 速度）后再正则确认词边界，避免长文本逐技能全扫
+        if any(alias in haystack_lower for alias in aliases_lower) \
+                and pattern.search(haystack):
             push(canonical)
     return found[:limit]
 

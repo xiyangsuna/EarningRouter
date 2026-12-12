@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.9.0（2026-12-12）
+- 开源收集路线扩覆盖（用户确认推荐顺序，只接 A 档公开数据；不接 MediaCrawler/twscrape/JobSpy 等登录态或违反条款抓取，中文平台维持精选+导入）：
+  - 第一批零依赖直连：Hacker News Algolia API（Show HN、Ask HN、Who is hiring 远程岗、搞钱关键词搜索，相关性过滤去重）；Product Hunt 官方 Atom 每日新品；GitHub Search API（topic/创建时间/star 六组查询，可选 `GITHUB_TOKEN` 环境变量提额，刷星/VPN 引流仓库过滤）；ATS 公开职位 API（Greenhouse/Lever/Ashby，129 家候选逐个实测保留 79 家有效公司——Greenhouse 40/Ashby 38/Lever 1，实测快照 9584 职位/3558 远程，同名 slug 误报已剔除，远程岗优先、每公司上限 12、总量上限 1000（保证 79 家都有代表），公司自有域名官方链接保留）。
+  - 第二批内容深度可选依赖：`requirements-optional.txt`（youtube-transcript-api MIT 给 YouTube 卡补字幕要点、trafilatura Apache-2.0 给知乎/博客/Substack/Medium 补正文提炼），未安装或被平台限制时降级为现有摘要并标注，不影响主链路。
+  - 第三批 RSSHub：feed 消费器 + 23 条核验路由清单（`earningrouter/data/rsshub_routes.json`，V2EX/即刻圈子/少数派/36氪/掘金/知乎日报等具体路由自托管后自动采集并做搞钱过滤；B站/微博/知乎/X/小红书/抖音等模板与需 Cookie 路由逐条标注，盈路不内置任何账号凭据；Reddit 官方路由未核实到不接入）。`RSSHUB_BASE_URL` 未配置时跳过不报错、保留旧快照；工作流模板加 Docker RSSHub sidecar（AGPL 独立进程）+ 可选依赖安装 + Actions 自带 token 注入，写在 `workflow-templates-python/` 待网页端补加。
+  - 管线整合：新来源进全网信号，质量门槛后进项目卡（新增 Hacker News/Product Hunt/GitHub/Reddit/微博/即刻平台卡）；来源页与全平台视图更新接入层级；商机聚合证据包含新来源。
+- 搞钱帖子定向收集（用户强调 X 与其他地方的搞钱帖子）：
+  - 中英文关键词矩阵（搞钱/副业/赚钱/接单/变现/月入/side hustle/make money online/indie hacker revenue/MRR/build in public 等）应用于 HN/Product Hunt/GitHub/RSSHub/现有信号源，命中关键词随条目标注；前端新增跨平台「搞钱帖子」聚合视图与「只看搞钱帖子」筛选（URL `?money=1` 可分享，可按平台/分类/时间排序）。
+  - X 具体帖子 20→49 条（新增 29 条逐条核验链接/作者/日期，收益为作者自述未核验，含中文独立开发与小额慢增长样本），另建 22 账号观察名单供后续官方 API。
+  - 其他平台新增精选帖子 15 条：知乎 +5、B站 +3、微博 +3（新平台卡）、抖音 +1、Reddit +2（新平台卡）、即刻 +1（账号入口标注）；小红书本轮 0 新增（公开索引弱，依赖用户分享链接）。精选帖子合计 86 条。
+- 版本 0.9.0；前端测试 65 个、Python 单测 51 个（新解析器固定样本覆盖）。
+
 ## 0.8.0（2026-12-12）
 - 项目详情深度优化（用户批评「单个项目点进去内容太空泛」）：
   - 质量清洗：自动项目卡加质量门槛，必须有具体项目/方法/机会；新闻资讯、产品测评、求职建议、纯观点评论、工具推广、职位帖、直播点评一律剔除，同主题/同作者同收益宣称去重，宁可总数变少。自动卡由 115 张清洗至 34 张，项目库总数由 157 张降至 76 张（精选 42 + 自动 34）。

@@ -15,6 +15,7 @@ from html.parser import HTMLParser
 from .connectors import COLORS
 from .enrich import assess_risk
 from .http_client import SourceError, request, safe_url
+from .money import money_keywords
 from .textutil import js_slice, plain_text, timestamp
 
 SIGNAL_TOPICS = ["副业", "远程工作", "跨境电商", "AI变现", "自由职业", "内容创作", "本地生意"]
@@ -70,6 +71,7 @@ def _signal_item(source_id, original_id, title, subtitle, description,
         "source": {"name": f"{platform} · {subtitle}", "url": url},
         "featured": False, "publishedAt": published_at, "expiresAt": None,
         "company": subtitle, "employmentType": "信号", "level": "未披露",
+        "moneyKeywords": money_keywords(f"{title} {description}"),
     }
     item["riskAssessment"] = assess_risk(item)
     return item
@@ -222,3 +224,5 @@ SIGNAL_SOURCES = [
      "scope": "精选公开频道公开预览页自动收集（消息摘要/时间/链接）",
      "attribution": "保留频道名与原消息链接，内容为发布者观点。"},
 ]
+
+signal_item = _signal_item

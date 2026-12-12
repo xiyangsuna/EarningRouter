@@ -86,7 +86,7 @@ function GlobeArtwork() {
 
 function App() {
   const [filters, setFilters] = useState<FilterState>(() => decodeFilters(window.location.search))
-  const { view, kind, category, mode, budget, region, difficulty, source: sourceFilter, query, sort, hideStale, status: statusFilter, topic, employment, level, pcat, pform } = filters
+  const { view, kind, category, mode, budget, region, difficulty, source: sourceFilter, query, sort, hideStale, status: statusFilter, topic, employment, level, pcat, pform, money } = filters
   const [page, setPage] = useState(1)
   const [mobileMenu, setMobileMenu] = useState(false)
   const [toast, setToast] = useState('')
@@ -384,6 +384,7 @@ function App() {
       (level === 'all' || item.level === level) &&
       (pcat === 'all' || item.projectCategory === pcat) &&
       (pform === 'all' || item.projectPlatform === pform) &&
+      (!money || (item.moneyKeywords?.length ?? 0) > 0) &&
       (!search || [item.title, item.subtitle, item.description, item.platform, categories.find(cat => cat.id === item.category)?.name, ...item.skills].join(' ').toLocaleLowerCase().includes(search)),
     )
     if (sort === 'match') result.sort((a, b) => (matches.get(b.id)?.score ?? -1) - (matches.get(a.id)?.score ?? -1))
@@ -393,11 +394,11 @@ function App() {
     else result.sort((a, b) => Number(b.featured) - Number(a.featured))
     // Expired / stale snapshots always sink below current items.
     return [...result.filter(item => !isStaleOrExpired(item)), ...result.filter(item => isStaleOrExpired(item))]
-  }, [view, favorites, tracking, statusFilter, hideStale, category, mode, budget, region, difficulty, query, sort, matches, opportunities, allItems, kind, sourceFilter, hidden, topic, employment, level, pcat, pform])
+  }, [view, favorites, tracking, statusFilter, hideStale, category, mode, budget, region, difficulty, query, sort, matches, opportunities, allItems, kind, sourceFilter, hidden, topic, employment, level, pcat, pform, money])
   const pageCount = Math.max(1, Math.ceil(filtered.length / 9))
   const currentPage = Math.min(page, pageCount)
   const pageItems = filtered.slice((currentPage - 1) * 9, currentPage * 9)
-  const filterCount = [category, mode, budget, region, difficulty, sourceFilter, topic, employment, level, pcat, pform].filter(value => value !== 'all').length + Number(Boolean(query.trim())) + Number(hideStale)
+  const filterCount = [category, mode, budget, region, difficulty, sourceFilter, topic, employment, level, pcat, pform].filter(value => value !== 'all').length + Number(Boolean(query.trim())) + Number(hideStale) + Number(money)
   const currentNav = navigation.find(item => item.id === view)!
   const currentItems = view === 'saved' ? allItems.filter(item => favorites.includes(item.id)) : opportunities.filter(item => item.kind === kind)
   const unavailableFavorites = favorites.filter(id => !allItems.some(item => item.id === id))
@@ -429,6 +430,7 @@ function App() {
       <div className="sidebar-tagline">为每一种可能，找到一条路</div>
       <div className="nav-section-label">我的探索</div>
       <nav className="main-nav" aria-label="主导航">{navigation.map(({ id, label, icon: Icon }) => <button key={id} className={view === id ? 'active' : ''} onClick={() => navigate(id)}><Icon size={19} /><span>{label}</span>{id === 'saved' && favorites.length > 0 && <span className="nav-counter">{favorites.length}</span>}{id === 'explore' && <span className="nav-active-dot" />}</button>)}</nav>
+      <nav className="main-nav money-nav" aria-label="搞钱帖子"><button className={money && view === 'explore' ? 'active' : ''} onClick={() => { patchFilters({ view: 'explore', kind: 'project', money: true, sort: 'latest' }); setMobileMenu(false) }}><Sparkles size={19} /><span>搞钱帖子</span><span className="nav-counter">{opportunities.filter(item => item.kind === 'project' && (item.moneyKeywords?.length ?? 0) > 0).length}</span></button></nav>
       <div className="nav-section-label category-label">探索领域<span>{categories.length}</span></div>
       <nav className="category-nav" aria-label="项目分类">{categories.map(cat => { const Icon = categoryIcons[cat.id]; return <button key={cat.id} className={category === cat.id && (view === 'explore' || view === 'saved') ? 'selected' : ''} onClick={() => { patchFilters({ view: 'explore', category: cat.id }); setMobileMenu(false); window.setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0) }}><Icon size={17} /><span>{cat.name}</span><span className="category-count">{currentItems.filter(item => item.category === cat.id).length}</span></button> })}</nav>
       <div className="sidebar-bottom"><div className="sidebar-callout"><span className="callout-icon"><SproutIcon /></span><b>小步开始，认真生长</b><p>不需要一步到位。<br />从适合自己的第一步开始。</p><button onClick={() => navigate('guide')}>阅读开始指南<ArrowUpRight size={15} /></button></div><div className="sidebar-foot"><Globe2 size={14} /><span>全球视野 · 真实机会</span></div></div>
@@ -465,6 +467,7 @@ function App() {
               : <FilterSelect icon={Boxes} label="项目领域" value={category} onChange={value => patchFilters({ category: value })} options={[['all', '全部领域'], ...categories.map(cat => [cat.id, cat.name])]} />}</div>
             {view === 'explore' && kind === 'project' && <div className="filter-row project-filter-row" aria-label="项目库筛选">
               <FilterSelect icon={Boxes} label="项目分类" value={pcat} onChange={value => patchFilters({ pcat: value })} options={[['all', `全部分类（${currentItems.length}）`], ...projectCategories.map(value => [value, `${value}（${currentItems.filter(item => item.projectCategory === value).length}）`])]} />
+              <label className="hide-stale-toggle money-toggle"><input type="checkbox" checked={money} onChange={event => patchFilters({ money: event.target.checked })} />只看搞钱帖子</label>
               <FilterSelect icon={Radio} label="来源平台" value={pform} onChange={value => patchFilters({ pform: value })} options={[['all', '全部平台'], ...projectPlatforms.map(value => [value, `${value}（${currentItems.filter(item => item.projectPlatform === value).length}）`])]} />
             </div>}
             {view === 'explore' && kind === 'signal' && <section className="signal-panel" aria-label="全网信号入口">
