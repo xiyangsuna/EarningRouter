@@ -1,5 +1,8 @@
 import { DatabaseSync } from 'node:sqlite'
 import { contentHash, platformItem } from './connectors.mjs'
+import { dedupeJobs, enrichItem, sourceHealth } from './enrich.mjs'
+
+export const ARCHIVED_LIMIT = 300
 
 export class Store {
   constructor(filename, definitions, platforms = []) {
@@ -73,20 +76,43 @@ export class Store {
         availability: expired || !row.active ? 'expired' : stale ? 'stale' : item.kind === 'platform' ? 'entry' : 'listed', sourceStatus: source.status,
       }
     })
-    const sources = [...states.values()].map(source => ({ ...source, count: items.filter(item => item.sourceId === source.id && item.availability !== 'expired' && (item.kind !== 'platform' || item.fetchedAt)).length }))
-    const deduplicated = new Map()
-    const archive = []
-    for (const item of items) {
-      if (item.availability === 'expired') { archive.push(item); continue }
+    // Enrich on snapshot so items collected before v0.4 (or seeded from an
+    // older public snapshot) gain skills/salaryNorm/riskAssessment too.
+    const enriched = items.map(item => enrichItem(item))
+    const sources = [...states.values()].map(source => {
+      const withCount = { ...source, count: enriched.filter(item => item.sourceId === source.id && item.availability !== 'expired' && (item.kind !== 'platform' || item.fetchedAt)).length }
+      return { ...withCount, health: sourceHealth(withCount, now) }
+    })
+    const byUrl = new Map()
+    const archiveAll = []
+    for (const item of enriched) {
+      if (item.availability === 'expired') { archiveAll.push(item); continue }
       const key = item.kind === 'job' ? item.source.url : item.id
-      const prior = deduplicated.get(key)
-      if (!prior || String(item.fetchedAt || '') > String(prior.fetchedAt || '')) deduplicated.set(key, item)
+      const prior = byUrl.get(key)
+      if (!prior || String(item.fetchedAt || '') > String(prior.fetchedAt || '')) byUrl.set(key, item)
     }
+    // Cross-source dedupe: same company + title on several boards merges
+    // into one card that keeps every source link (alsoSources).
+    const { items: dedupedItems, removed: dedupedRemoved } = dedupeJobs([...byUrl.values()])
+    // Archive policy: expired/down jobs leave the main list immediately and
+    // only the most recent ARCHIVED_LIMIT are kept for look-back.
+    const archive = archiveAll
+      .sort((a, b) => String(b.changedAt || '').localeCompare(String(a.changedAt || '')))
+      .slice(0, ARCHIVED_LIMIT)
+    const feedSources = sources.filter(source => source.kind === 'jobs')
     return {
-      items: [...deduplicated.values()], archived: archive, sources,
+      items: dedupedItems, archived: archive, sources,
       runs: this.db.prepare('SELECT source_id AS sourceId, finished_at AS finishedAt, status, count, message FROM runs ORDER BY id DESC LIMIT 25').all(),
       generatedAt: new Date(now).toISOString(),
-      stats: { jobs: [...deduplicated.values()].filter(item => item.kind === 'job').length, platforms: items.filter(item => item.kind === 'platform').length, connectedFeeds: sources.filter(source => source.kind === 'jobs' && source.lastSuccess).length, checkedPlatforms: sources.filter(source => source.kind === 'platform' && source.lastSuccess).length },
+      stats: {
+        jobs: dedupedItems.filter(item => item.kind === 'job').length,
+        platforms: enriched.filter(item => item.kind === 'platform').length,
+        connectedFeeds: feedSources.filter(source => source.lastSuccess).length,
+        feedTotal: feedSources.filter(source => !source.disabled).length,
+        checkedPlatforms: sources.filter(source => source.kind === 'platform' && source.lastSuccess).length,
+        dedupedRemoved,
+        archivedTotal: archiveAll.length,
+      },
     }
   }
   close() { this.db.close() }

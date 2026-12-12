@@ -76,3 +76,39 @@ export function nextStepIndex(entry: TrackingEntry, totalSteps: number): number 
   }
   return -1
 }
+
+export type ReportItem = { id: string; title: string; platform?: string; steps: string[]; source?: { url: string } }
+
+/**
+ * Weekly follow-up report as Markdown, generated locally from the user's
+ * own tracking data. Contains personal notes — the UI must warn on export.
+ */
+export function buildWeeklyReport(items: ReportItem[], tracking: TrackingMap, date = new Date()): string {
+  const lines: string[] = [
+    `# 盈路跟进周报（${date.toISOString().slice(0, 10)}）`,
+    '',
+    '> 由盈路本地生成，含你的跟进状态与个人备注，请妥善保管。机会信息非收益承诺。',
+    '',
+  ]
+  if (!items.length) {
+    lines.push('本周还没有收藏跟进的机会。先在发现页收藏 2–3 条值得研究的机会。', '')
+    return lines.join('\n')
+  }
+  for (const status of FOLLOW_STATUSES) {
+    const group = items.filter(item => entryFor(tracking, item.id).status === status)
+    if (!group.length) continue
+    lines.push(`## ${FOLLOW_STATUS_NAMES[status]}（${group.length}）`, '')
+    for (const item of group) {
+      const entry = entryFor(tracking, item.id)
+      const progress = stepProgress(entry, item.steps.length)
+      const next = nextStepIndex(entry, item.steps.length)
+      lines.push(`### ${item.title}${item.platform ? ` · ${item.platform}` : ''}`)
+      lines.push(`- 起步进度：${progress.done}/${progress.total} 步`)
+      lines.push(`- 下一步：${next >= 0 ? item.steps[next] : '步骤已全部打卡，复盘真实成本与回款'}`)
+      if (entry.note) lines.push(`- 备注：${entry.note}`)
+      if (item.source?.url) lines.push(`- 来源：${item.source.url}`)
+      lines.push('')
+    }
+  }
+  return lines.join('\n')
+}

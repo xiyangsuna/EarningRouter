@@ -20,3 +20,16 @@ export function salaryText(item: Opportunity): string {
     : salary.min ? `最低 ${salary.min.toLocaleString()}` : `最高 ${salary.max!.toLocaleString()}`
   return `${salary.currency || '币种未披露'} ${range}${salary.period ? ` / ${periodNames[salary.period] || salary.period}` : ' · 周期未披露'}`
 }
+
+/** Approximate monthly CNY from salaryNorm, or '' when undisclosed. */
+export function monthlySalaryText(item: Opportunity): string {
+  const norm = item.salaryNorm
+  if (!norm || (!norm.minMonthlyCNY && !norm.maxMonthlyCNY)) return ''
+  const format = (value: number) => `¥${value.toLocaleString()}`
+  if (norm.minMonthlyCNY && norm.maxMonthlyCNY && norm.minMonthlyCNY !== norm.maxMonthlyCNY) {
+    return `约 ${format(norm.minMonthlyCNY)}–${format(norm.maxMonthlyCNY)}/月`
+  }
+  return `约 ${format((norm.maxMonthlyCNY ?? norm.minMonthlyCNY)!)}/月`
+}
+
+export const RISK_LEVEL_NAMES: Record<string, string> = { low: '低', medium: '中', high: '高' }

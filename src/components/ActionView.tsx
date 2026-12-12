@@ -1,7 +1,7 @@
 import { ArrowRight, Bookmark, ListChecks, Target } from 'lucide-react'
 import type { Opportunity } from '../data'
 import type { Profile } from '../match'
-import { FOLLOW_STATUSES, FOLLOW_STATUS_NAMES, entryFor, nextStepIndex, stepProgress } from '../tracking'
+import { FOLLOW_STATUSES, FOLLOW_STATUS_NAMES, buildWeeklyReport, entryFor, nextStepIndex, stepProgress } from '../tracking'
 import type { TrackingMap } from '../tracking'
 import Calculator from './Calculator'
 import ProfileForm from './ProfileForm'
@@ -19,6 +19,13 @@ export default function ActionView({ profile, onProfileChange, onClearProfile, s
   onSaved: () => void
 }) {
   const active = savedItems.filter(item => entryFor(tracking, item.id).status !== 'dropped')
+  function exportWeeklyReport() {
+    const blob = new Blob([buildWeeklyReport(savedItems, tracking)], { type: 'text/markdown' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url; link.download = 'earningrouter-weekly-report.md'; link.click()
+    URL.revokeObjectURL(url)
+  }
   const counts = FOLLOW_STATUSES.map(status => ({
     status,
     count: savedItems.filter(item => entryFor(tracking, item.id).status === status).length,
@@ -34,7 +41,10 @@ export default function ActionView({ profile, onProfileChange, onClearProfile, s
     <section className="action-overview" aria-label="跟进总览">
       <div className="profile-form-head">
         <h2><ListChecks size={19} />跟进总览</h2>
-        <button className="text-button" onClick={onSaved}>去我的收藏管理<ArrowRight size={14} /></button>
+        <span className="action-overview-actions">
+          <button className="text-button" onClick={exportWeeklyReport} disabled={!savedItems.length}>导出跟进周报（含备注）</button>
+          <button className="text-button" onClick={onSaved}>去我的收藏管理<ArrowRight size={14} /></button>
+        </span>
       </div>
       <div className="status-counts">
         {counts.map(({ status, count }) => <div key={status} className={`status-count status-${status}`}>

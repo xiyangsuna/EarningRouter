@@ -35,6 +35,7 @@ if (syncOnly) {
     try {
       if ((pathname === '/api/health' || pathname === '/health') && req.method === 'GET') { json(200, healthPayload(store.snapshot(), { running: true, lastTick: scheduler.lastTick })); return }
       if (pathname === '/api/catalog' && req.method === 'GET') { json(200, { ...store.snapshot(), scheduler: { running: true, activeSources: [...scheduler.running.keys()], lastTick: scheduler.lastTick, mode: 'local', jobIntervalHours: 6, platformIntervalHours: 24 } }); return }
+      if (pathname === '/api/sources' && req.method === 'GET') { const snapshot = store.snapshot(); json(200, { generatedAt: snapshot.generatedAt, stats: snapshot.stats, sources: snapshot.sources.map(({ cache, ...source }) => source), runs: snapshot.runs }); return }
       if (pathname === '/api/refresh' && req.method === 'POST') {
         if (req.headers.origin !== `http://${host}` || req.headers['x-earningrouter-action'] !== 'refresh') { json(403, { error: '仅允许本站发起更新检查。' }); return }
         if (Date.now() - lastRefresh < 10000) { json(429, { error: '请稍后再检查，采集仍遵守来源更新间隔。' }); return }

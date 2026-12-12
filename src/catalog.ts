@@ -43,10 +43,20 @@ export function normalizeCatalog(raw: unknown, mode: CatalogMode): Catalog {
   const generatedAt = typeof raw.generatedAt === 'string' && Number.isFinite(Date.parse(raw.generatedAt))
     ? raw.generatedAt
     : new Date(0).toISOString()
+  // Static index items omit heavy fields (description/steps/settlement/
+  // riskNote) until details.json loads; fill safe defaults so every view
+  // renders before/without the lazy payload.
+  const fillDefaults = (item: Record<string, unknown>) => ({
+    description: typeof item.descriptionExcerpt === 'string' ? item.descriptionExcerpt : '',
+    steps: [],
+    settlement: '',
+    riskNote: '',
+    ...item,
+  })
   return {
     ...(raw as Catalog),
-    items: items as Catalog['items'],
-    archived: archived as Catalog['archived'],
+    items: items.map(fillDefaults) as unknown as Catalog['items'],
+    archived: archived.map(fillDefaults) as unknown as Catalog['archived'],
     sources: sources as Catalog['sources'],
     runs: runs as Catalog['runs'],
     generatedAt,
@@ -55,7 +65,10 @@ export function normalizeCatalog(raw: unknown, mode: CatalogMode): Catalog {
       jobs: numberOr(stats.jobs, items.filter(item => item.kind === 'job').length),
       platforms: numberOr(stats.platforms, items.filter(item => item.kind === 'platform').length),
       connectedFeeds: numberOr(stats.connectedFeeds, 0),
+      feedTotal: numberOr(stats.feedTotal, 0),
       checkedPlatforms: numberOr(stats.checkedPlatforms, 0),
+      dedupedRemoved: numberOr(stats.dedupedRemoved, 0),
+      archivedTotal: numberOr(stats.archivedTotal, archived.length),
     },
     scheduler: {
       running: scheduler.running === true,
@@ -99,6 +112,35 @@ export async function loadCatalog(
     }
   }
   throw new Error(`数据暂时读不到（${failures.join('；')}）。请检查网络后重试，真实数据不会用虚构项目填充。`)
+}
+
+export type DetailsPayload = {
+  generatedAt: string
+  details: Record<string, { description?: string; steps?: string[]; settlement?: string; riskNote?: string }>
+}
+
+/** Merge lazy details into a catalog (pure; returns a new catalog). */
+export function mergeDetails(catalog: Catalog, payload: DetailsPayload): Catalog {
+  const restore = (item: Catalog['items'][number]) => {
+    const detail = payload.details[item.id]
+    return detail ? { ...item, ...detail } : item
+  }
+  return { ...catalog, items: catalog.items.map(restore), archived: catalog.archived.map(restore) }
+}
+
+/** Fetch details.json (relative path, sub-path safe) for the static site. */
+export async function loadDetails(
+  fetchFn: FetchLike,
+  { signal }: { signal?: AbortSignal } = {},
+): Promise<DetailsPayload> {
+  const response = await fetchFn('./details.json', { signal, cache: 'no-cache' })
+  if (!response.ok) throw new Error(`详情数据读取失败（HTTP ${response.status}）`)
+  const raw = await response.json()
+  if (!isRecord(raw) || !isRecord(raw.details)) throw new Error('详情数据格式不正确')
+  return {
+    generatedAt: typeof raw.generatedAt === 'string' ? raw.generatedAt : '',
+    details: raw.details as DetailsPayload['details'],
+  }
 }
 
 export function catalogModeLabel(mode: CatalogMode | null): string {

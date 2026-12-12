@@ -5,7 +5,7 @@ import { chromium, expect } from '@playwright/test'
 
 const baseURL = process.env.APP_URL || 'http://127.0.0.1:5186'
 const initial = await (await fetch(`${baseURL}/api/catalog`)).json()
-assert.equal(initial.stats.connectedFeeds, 3)
+assert.ok(initial.stats.connectedFeeds >= 3, 'at least the original three feeds connected')
 assert.ok(initial.stats.jobs > 0)
 assert.equal(initial.stats.platforms, 33)
 const browser = await chromium.launch({ channel: 'msedge', headless: true })
@@ -94,13 +94,13 @@ try {
   report.push('平台与参考模式：元数据和人工说明分开、48 条参考不混入真实数量、跨类收藏通过')
 
   await navigation.getByRole('button', { name: '收录与来源', exact: true }).click()
-  await expect(page.locator('.source-status-card')).toHaveCount(38)
+  await expect(page.locator('.source-status-card')).toHaveCount(41)
   const sourceGroups = page.getByRole('group', { name: '来源类型', exact: true })
   await sourceGroups.getByRole('button', { name: '招募 API', exact: true }).click()
-  await expect(page.locator('.source-status-card')).toHaveCount(5)
+  await expect(page.locator('.source-status-card')).toHaveCount(8)
   await expect(page.locator('[data-source-id="himalayas"]')).toContainText('检查成功')
   await expect(page.locator('[data-source-id="himalayas"]')).toContainText('部分覆盖')
-  await expect(page.locator('[data-source-id="arbeitnow"]')).toContainText('受限')
+  await expect(page.locator('[data-source-id="themuse"]')).toContainText('受限')
   const beforeUpdate = initial.sources.find(source => source.id === 'himalayas').lastSuccess
   await page.getByRole('button', { name: '检查到期更新' }).click()
   await expect(page.getByRole('status')).toContainText('已检查到期来源')

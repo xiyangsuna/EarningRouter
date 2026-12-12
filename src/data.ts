@@ -56,7 +56,16 @@ export type Opportunity = {
   employmentType?: string
   level?: string
   timezoneText?: string
-  salary?: { min: number | null; max: number | null; currency: string; period: string }
+  salary?: { min: number | null; max: number | null; currency: string; period: string; raw?: string }
+  // v0.4 enrichment (server/enrich.mjs): fixed-FX monthly CNY approximation,
+  // heuristic anti-scam assessment, cross-source duplicates merged here.
+  salaryNorm?: { minMonthlyCNY: number | null; maxMonthlyCNY: number | null; currency: string; period: string; note: string } | null
+  riskAssessment?: { level: 'low' | 'medium' | 'high'; score: number; reasons: string[]; note: string }
+  alsoSources?: { sourceId: string; name: string; url: string }[]
+  // Static index carries an excerpt; full description/steps load lazily
+  // from details.json when a detail opens (hasDetail marks that).
+  descriptionExcerpt?: string
+  hasDetail?: boolean
   metadata?: { title: string; description: string; finalURL: string } | null
   orderAccess?: string
 }
@@ -65,11 +74,13 @@ export type SourceState = {
   id: string; name: string; url: string; docs: string; kind: 'jobs' | 'platform'; scope: string
   attribution?: string; status: string; error: string | null; lastAttempt: string | null; lastSuccess: string | null
   nextRun: string | null; count: number; complete: boolean; totalAvailable?: number | null; intervalMs: number; disabled?: string
+  health?: { score: number; label: string; note: string }
 }
 export type Catalog = {
   items: Opportunity[]; archived: Opportunity[]; sources: SourceState[]; generatedAt: string
   runs: { sourceId: string; finishedAt: string; status: string; count: number; message: string | null }[]
-  stats: { jobs: number; platforms: number; connectedFeeds: number; checkedPlatforms: number }
+  stats: { jobs: number; platforms: number; connectedFeeds: number; feedTotal?: number; checkedPlatforms: number; dedupedRemoved?: number; archivedTotal?: number }
+  detailsFile?: string
   // 'local' = served by the Node data service; 'static' = public GitHub
   // Pages snapshot (docs/data.json, refreshed hourly by GitHub Actions).
   mode?: 'local' | 'static'

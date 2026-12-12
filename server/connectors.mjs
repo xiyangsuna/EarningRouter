@@ -3,6 +3,7 @@ import { lookup } from 'node:dns/promises'
 import { isIP } from 'node:net'
 import { load } from 'cheerio'
 import robotsParser from 'robots-parser'
+import { enrichItem, parseSalaryText } from './enrich.mjs'
 
 export function plainText(value, limit = 20000) {
   if (typeof value !== 'string') return ''
@@ -73,7 +74,7 @@ export async function request(url, { headers = {}, allowedHosts = [new URL(url).
 const regionMatchers = {
   CN: /\bchina\b|中国大陆/i,
   NA: /\b(united states|usa|u\.s\.|canada|north america|us|ca)\b/i,
-  EU: /\b(europe|european|united kingdom|uk|gb|ireland|germany|france|spain|italy|netherlands|poland|portugal|sweden|norway|finland|denmark|austria|switzerland|belgium|czech|romania|greece|ukraine|hungary|bulgaria|eea|eu)\b/i,
+  EU: /\b(europe|european|united kingdom|uk|gb|ireland|germany|france|spain|italy|netherlands|poland|portugal|sweden|norway|finland|denmark|austria|switzerland|belgium|czech|romania|greece|ukraine|hungary|bulgaria|eea|eu|berlin|munich|hamburg|amsterdam|paris|madrid|barcelona|lisbon|warsaw|dublin|london|zurich|vienna|prague|budapest|bucharest|athens|stockholm|oslo|helsinki|copenhagen|brussels|milan|rome|deutschland)\b/i,
   APAC: /\b(apac|asia|australia|new zealand|india|japan|singapore|philippines|indonesia|malaysia|vietnam|thailand|south korea|taiwan|hong kong|pakistan|bangladesh)\b/i,
   LATAM: /\b(latin america|latam|brazil|mexico|argentina|colombia|chile|peru|costa rica)\b/i,
   MENA: /\b(africa|middle east|emea|israel|south africa|egypt|nigeria|kenya|morocco|uae|united arab emirates|saudi|turkey)\b/i,
@@ -94,17 +95,17 @@ function timestamp(value) {
   return Number.isFinite(date.getTime()) ? date.toISOString() : null
 }
 function categoryFor(text) {
-  if (/design|designer|creative|illustrat|ux|ui\b/i.test(text)) return 'freelance'
-  if (/engineer|develop|software|data|product|it\b/i.test(text)) return 'digital'
-  if (/marketing|content|writer|editor|media/i.test(text)) return 'content'
-  if (/sales|commerce|supply|procurement/i.test(text)) return 'commerce'
+  if (/design|designer|creative|illustrat|ux|ui\b|设计/i.test(text)) return 'freelance'
+  if (/engineer|develop|software|data|product|it\b|开发|工程师|前端|后端|全栈|算法/i.test(text)) return 'digital'
+  if (/marketing|content|writer|editor|media|运营|文案|编辑/i.test(text)) return 'content'
+  if (/sales|commerce|supply|procurement|销售/i.test(text)) return 'commerce'
   return 'tasks'
 }
 const colors = { freelance: '#e9f4ef', digital: '#f0ebfa', commerce: '#fff1e7', content: '#fff0f1', local: '#eaf2ff', retail: '#f7efe3', rental: '#e8f5f3', tasks: '#eef0f6' }
 const numberOrNull = value => typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null
 export function normalizeJob(sourceId, raw) {
   if (!raw || typeof raw !== 'object') return null
-  let title, description, company, location, worldwide, url, originalId, publishedAt, expiresAt, employmentType, salary, level, tags
+  let title, description, company, location, worldwide, url, originalId, publishedAt, expiresAt, employmentType, salary, level, tags, mode = 'online', regionsOverride = null
   if (sourceId === 'himalayas') {
     if (!Array.isArray(raw.locationRestrictions)) return null
     title = raw.title; description = raw.description || raw.excerpt; company = raw.companyName
@@ -126,16 +127,62 @@ export function normalizeJob(sourceId, raw) {
     url = safeURL(raw.url, ['remoteok.com', 'www.remoteok.com']); originalId = raw.id
     publishedAt = timestamp(raw.date || raw.epoch); expiresAt = null; employmentType = ''; level = ''; tags = Array.isArray(raw.tags) ? raw.tags : []
     salary = { min: numberOrNull(raw.salary_min), max: numberOrNull(raw.salary_max), currency: '', period: '' }
+  } else if (sourceId === 'remotive') {
+    title = raw.title; description = raw.description; company = raw.company_name
+    location = raw.candidate_required_location || ''
+    worldwide = /worldwide|anywhere/i.test(location)
+    url = safeURL(raw.url, ['remotive.com', 'www.remotive.com']); originalId = raw.id
+    publishedAt = timestamp(raw.publication_date); expiresAt = null
+    employmentType = raw.job_type; level = ''
+    tags = [...(Array.isArray(raw.tags) ? raw.tags : []), ...(raw.category ? [raw.category] : [])]
+    salary = parseSalaryText(raw.salary) || { min: null, max: null, currency: '', period: '' }
+  } else if (sourceId === 'arbeitnow') {
+    title = raw.title; description = raw.description; company = raw.company_name
+    location = raw.location || ''
+    url = safeURL(raw.url, ['arbeitnow.com', 'www.arbeitnow.com', 'www.arbeitnow.co.uk', 'www.arbeitnow.fr', 'www.arbeitnow.ch', 'www.arbeitnow.nl']); originalId = raw.slug
+    publishedAt = timestamp(raw.created_at); expiresAt = null
+    employmentType = Array.isArray(raw.job_types) ? raw.job_types.join(', ') : raw.job_types; level = ''
+    tags = Array.isArray(raw.tags) ? raw.tags : []
+    mode = raw.remote ? 'online' : 'hybrid'
+    salary = parseSalaryText(`${raw.title} ${plainText(raw.description, 2000)}`) || { min: null, max: null, currency: '', period: '' }
+    if (salary.min && !salary.raw?.match(/[$€£¥]|\b(EUR|USD|GBP)\b/i)) salary = { min: null, max: null, currency: '', period: '' }
+  } else if (sourceId === 'weworkremotely') {
+    // raw is one RSS <item> already flattened by parseWwrRss below.
+    title = raw.title; description = raw.description; company = raw.company
+    location = raw.region || ''
+    worldwide = /anywhere|world/i.test(location)
+    url = safeURL(raw.link, ['weworkremotely.com', 'www.weworkremotely.com']); originalId = raw.guid || raw.link
+    publishedAt = timestamp(raw.pubDate); expiresAt = timestamp(raw.expiresAt)
+    employmentType = raw.type; level = ''
+    tags = [...(raw.skills ? String(raw.skills).split(/[,/]/).map(s => s.trim()).filter(Boolean) : []), ...(raw.category ? [raw.category] : [])]
+    salary = { min: null, max: null, currency: '', period: '' }
+  } else if (sourceId === 'v2ex') {
+    if (raw.deleted) return null
+    title = raw.title; description = raw.content
+    const username = plainText(raw.member?.username, 60)
+    company = username ? `V2EX 发布者 @${username}` : ''
+    location = '中国大陆 / 远程（以帖子为准）'
+    regionsOverride = /全球|anywhere|worldwide/i.test(`${raw.title} ${raw.content || ''}`) ? ['global', 'CN'] : ['CN']
+    url = safeURL(raw.url, ['v2ex.com', 'www.v2ex.com']); originalId = raw.id
+    publishedAt = timestamp(raw.created); expiresAt = null
+    employmentType = /兼职|part[- ]?time/i.test(`${raw.title} ${raw.content || ''}`) ? '兼职（帖子声明）' : /远程|remote/i.test(`${raw.title} ${raw.content || ''}`) ? '远程（帖子声明）' : '未披露'
+    level = ''; tags = []
+    // Parse only an explicit salary segment; bare numbers elsewhere in
+    // the post (phone fragments, headcounts) must not become salaries.
+    const salarySegment = `${raw.title}\n${String(raw.content || '').slice(0, 2000)}`
+      .match(/(?:薪资|月薪|年薪|工资|薪酬)[^\n]{0,40}|\d+\s*[-~至]\s*\d+\s*k|[¥￥]\s*[\d,]+\s*[-~至]\s*[\d,]+/i)?.[0]
+    salary = (salarySegment && parseSalaryText(salarySegment, { assumeCnyMonthly: true }))
+      || { min: null, max: null, currency: '', period: '' }
   } else return null
   title = plainText(title, 240); company = plainText(company, 180); location = plainText(location, 10000)
   if (!title || !url || !originalId || !company) return null
   if (/(casino|gambling|pyramid scheme|sports betting|adult entertainment)/i.test(`${title} ${company}`)) return null
-  const sourceName = { himalayas: 'Himalayas', jobicy: 'Jobicy', remoteok: 'Remote OK' }[sourceId]
+  const sourceName = { himalayas: 'Himalayas', jobicy: 'Jobicy', remoteok: 'Remote OK', remotive: 'Remotive', arbeitnow: 'Arbeitnow', weworkremotely: 'We Work Remotely', v2ex: 'V2EX 酷工作' }[sourceId]
   const category = categoryFor(`${title} ${tags.join(' ')}`)
-  return {
+  return enrichItem({
     id: `${sourceId}-${createHash('sha256').update(String(originalId)).digest('hex').slice(0, 20)}`, sourceId, originalId: String(originalId), kind: 'job',
-    title, subtitle: company, company, description: plainText(description), platform: sourceName, category, color: colors[category], mark: '', mode: 'online',
-    budget: 'unknown', difficulty: '未知', regions: regionsFor(location, worldwide), locationText: location || '来源未披露',
+    title, subtitle: company, company, description: plainText(description), platform: sourceName, category, color: colors[category], mark: '', mode,
+    budget: 'unknown', difficulty: '未知', regions: regionsOverride || regionsFor(location, worldwide), locationText: location || '来源未披露',
     skills: tags.filter(tag => typeof tag === 'string').map(tag => plainText(tag, 80)).slice(0, 8),
     revenue: '按劳动 / 服务合同结算', settlement: '具体支付周期、税务和用工关系以原始职位及正式合同为准。',
     risk: '中等', riskNote: '公开职位不代表已核实雇主或保证录用；核验劳动资格、公司主体及合同，拒绝入职付费和代收转账。',
@@ -143,8 +190,32 @@ export function normalizeJob(sourceId, raw) {
     source: { name: sourceName, url }, featured: false, publishedAt, expiresAt,
     employmentType: plainText(employmentType, 100) || '未披露', level: plainText(level, 100) || '未披露', salary,
     timezoneText: sourceId === 'himalayas' && Array.isArray(raw.timezoneRestrictions) && raw.timezoneRestrictions.length > 0 && raw.timezoneRestrictions.length < 25 ? `来源 UTC 时区：${raw.timezoneRestrictions.join(', ')}` : '时区条件请阅读原始职位',
-  }
+  })
 }
+
+/** Flatten one We Work Remotely RSS feed into raw rows for normalizeJob. */
+export function parseWwrRss(text) {
+  const $ = load(String(text || ''), { xmlMode: true })
+  const rows = []
+  $('item').each((_, element) => {
+    const item = $(element)
+    const field = name => item.children(name).first().text().trim()
+    const fullTitle = field('title')
+    const splitAt = fullTitle.indexOf(':')
+    const company = splitAt > 0 ? fullTitle.slice(0, splitAt).trim() : ''
+    const title = splitAt > 0 ? fullTitle.slice(splitAt + 1).trim() : fullTitle
+    rows.push({
+      title, company,
+      region: field('region'), category: field('category'), type: field('type'),
+      skills: field('skills'), description: field('description'),
+      pubDate: field('pubDate'), guid: field('guid'), link: field('guid') || field('link'),
+      expiresAt: field('expires_at') || null,
+    })
+  })
+  return rows
+}
+
+const FEED_CAPS = { himalayas: 500, jobicy: 500, remoteok: 200, remotive: 300, arbeitnow: 300, weworkremotely: 100, v2ex: 10 }
 
 export async function collectJobs(source, fetcher = request) {
   const items = []
@@ -152,26 +223,43 @@ export async function collectJobs(source, fetcher = request) {
   let cursor = null
   let complete = false
   let totalAvailable = null
+  const cap = FEED_CAPS[source.id] ?? 200
   const maxPages = source.id === 'himalayas' ? 25 : source.id === 'jobicy' ? 5 : 1
   for (let page = 0; page < maxPages; page++) {
     const url = new URL(source.url)
     if (source.id === 'himalayas') url.searchParams.set('limit', '20')
     if (source.id === 'jobicy') url.searchParams.set('count', '100')
+    if (source.id === 'remotive') url.searchParams.set('limit', String(cap))
     if (cursor) url.searchParams.set('cursor', cursor)
     const result = await fetcher(url.href)
-    let data
-    try { data = JSON.parse(result.text) } catch { throw new SourceError('来源没有返回有效 JSON；未覆盖已有快照。') }
-    const rows = source.id === 'remoteok' ? data : data?.jobs
-    if (!Array.isArray(rows) || (source.id === 'jobicy' && data.success === false)) throw new SourceError('来源数据结构不符合接口约定；未覆盖已有快照。')
-    for (const raw of rows) { const item = normalizeJob(source.id, raw); if (item) items.push(item) }
-    totalAvailable = typeof data?.totalCount === 'number' ? data.totalCount : null
-    cursor = data?.nextCursor || null
-    if (!cursor) { complete = source.id !== 'remoteok'; break }
+    let rows
+    if (source.id === 'weworkremotely') {
+      rows = parseWwrRss(result.text)
+      if (!rows.length) throw new SourceError('来源 RSS 没有有效条目；未覆盖已有快照。')
+    } else {
+      let data
+      try { data = JSON.parse(result.text) } catch { throw new SourceError('来源没有返回有效 JSON；未覆盖已有快照。') }
+      rows = source.id === 'remoteok' || source.id === 'v2ex' ? data
+        : source.id === 'arbeitnow' ? data?.data
+          : data?.jobs
+      if (!Array.isArray(rows) || (source.id === 'jobicy' && data.success === false)) throw new SourceError('来源数据结构不符合接口约定；未覆盖已有快照。')
+      totalAvailable = typeof data?.totalCount === 'number' ? data.totalCount
+        : typeof data?.['job-count'] === 'number' ? data['job-count'] : null
+      cursor = data?.nextCursor || null
+    }
+    for (const raw of rows.slice(0, cap)) { const item = normalizeJob(source.id, raw); if (item) items.push(item) }
+    if (!cursor) {
+      // Single-page feeds are partial by design (latest N), except Remotive
+      // whose API returns its full current list under the cap.
+      complete = source.id === 'remotive' ? rows.length < cap
+        : !['remoteok', 'arbeitnow', 'weworkremotely', 'v2ex'].includes(source.id)
+      break
+    }
     if (typeof cursor !== 'string' || cursor.length > 3000 || seenCursors.has(cursor)) throw new SourceError('来源分页游标异常；未覆盖已有快照。')
     seenCursors.add(cursor)
   }
   if (items.length === 0) throw new SourceError('来源没有有效记录，保留上次快照并等待下次检查。')
-  return { items: [...new Map(items.map(item => [item.id, item])).values()], complete, totalAvailable }
+  return { items: [...new Map(items.map(item => [item.id, item])).values()].slice(0, cap), complete, totalAvailable }
 }
 
 const robotsCache = new Map()

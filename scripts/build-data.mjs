@@ -55,7 +55,10 @@ export function trimCatalogForStatic(snapshot, { descriptionLimit = DESCRIPTION_
       jobs: items.filter(item => item.kind === 'job').length,
       platforms: items.filter(item => item.kind === 'platform').length,
       connectedFeeds: snapshot.stats?.connectedFeeds ?? 0,
+      feedTotal: snapshot.stats?.feedTotal ?? 0,
       checkedPlatforms: snapshot.stats?.checkedPlatforms ?? 0,
+      dedupedRemoved: snapshot.stats?.dedupedRemoved ?? 0,
+      archivedTotal: snapshot.stats?.archivedTotal ?? archived.length,
     },
     scheduler: {
       running: false,
@@ -65,6 +68,51 @@ export function trimCatalogForStatic(snapshot, { descriptionLimit = DESCRIPTION_
       jobIntervalHours: 1,
       platformIntervalHours: 24,
     },
+  }
+}
+
+export const EXCERPT_LIMIT = 160
+const DETAIL_FIELDS = ['description', 'steps', 'settlement', 'riskNote']
+
+/**
+ * Split the trimmed catalog into a light first-screen index (data.json)
+ * and heavy per-item details (details.json, lazy-loaded when a detail
+ * opens). Search still works on title/skills/excerpt before details load.
+ */
+export function splitStaticCatalog(data) {
+  const details = {}
+  const lighten = (item) => {
+    const copy = { ...item }
+    const detail = {}
+    for (const field of DETAIL_FIELDS) {
+      if (copy[field] !== undefined) detail[field] = copy[field]
+      delete copy[field]
+    }
+    copy.descriptionExcerpt = String(detail.description || '').slice(0, EXCERPT_LIMIT)
+    // Repeated long notes live in the frontend as constants, not per item.
+    if (copy.salaryNorm) { copy.salaryNorm = { ...copy.salaryNorm }; delete copy.salaryNorm.note }
+    if (copy.riskAssessment) { copy.riskAssessment = { ...copy.riskAssessment }; delete copy.riskAssessment.note }
+    copy.hasDetail = true
+    details[item.id] = detail
+    return copy
+  }
+  const index = {
+    ...data,
+    items: (data.items || []).map(lighten),
+    archived: (data.archived || []).map(lighten),
+    detailsFile: 'details.json',
+  }
+  return { index, details: { generatedAt: data.generatedAt, mode: 'static-details', details } }
+}
+
+/** Merge a light index + details payload back into full items (seeding). */
+export function mergeStaticDetails(index, detailsPayload) {
+  if (!index || !detailsPayload?.details) return index
+  const restore = item => ({ ...item, ...(detailsPayload.details[item.id] || {}) })
+  return {
+    ...index,
+    items: (index.items || []).map(restore),
+    archived: (index.archived || []).map(restore),
   }
 }
 
@@ -160,7 +208,14 @@ export function prepareDueSources(store, now = Date.now()) {
 
 async function readPrevious(seedPath) {
   if (seedPath && existsSync(seedPath)) {
-    try { return JSON.parse(await readFile(seedPath, 'utf8')) } catch { /* fall through to local DB */ }
+    try {
+      const index = JSON.parse(await readFile(seedPath, 'utf8'))
+      const detailsPath = path.join(path.dirname(seedPath), 'details.json')
+      if (existsSync(detailsPath)) {
+        try { return mergeStaticDetails(index, JSON.parse(await readFile(detailsPath, 'utf8'))) } catch { /* index alone still seeds */ }
+      }
+      return index
+    } catch { /* fall through to local DB */ }
   }
   // First local run: seed from the existing local collection DB if present.
   const localDb = path.join(root, 'data', 'earningrouter.sqlite')
@@ -183,12 +238,22 @@ export async function buildData({ outPath, seedPath } = {}) {
     const forced = prepareDueSources(store)
     const scheduler = new Scheduler(store, platforms)
     await scheduler.tick()
-    const data = validateStaticCatalog(trimCatalogForStatic(store.snapshot()))
+    const full = validateStaticCatalog(trimCatalogForStatic(store.snapshot()))
+    const { index: data, details } = splitStaticCatalog(full)
+    validateStaticCatalog(data)
+    const detailsSerialized = JSON.stringify(details)
+    for (const needle of FORBIDDEN) {
+      if (detailsSerialized.includes(needle)) throw new Error(`静态详情校验失败：含不应公开的内容：${needle}`)
+    }
     await mkdir(path.dirname(out), { recursive: true })
+    const detailsOut = path.join(path.dirname(out), 'details.json')
     const tmpOut = `${out}.tmp-${process.pid}`
+    const tmpDetails = `${detailsOut}.tmp-${process.pid}`
+    await writeFile(tmpDetails, `${detailsSerialized}\n`, 'utf8')
     await writeFile(tmpOut, `${JSON.stringify(data)}\n`, 'utf8')
+    await rename(tmpDetails, detailsOut)
     await rename(tmpOut, out)
-    return { data, seeded, forced, out }
+    return { data, details, seeded, forced, out, detailsOut }
   } finally {
     store.close()
   }
@@ -201,12 +266,19 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     return index >= 0 ? path.resolve(args[index + 1]) : undefined
   }
   try {
-    const { data, seeded, forced, out } = await buildData({ outPath: option('--out'), seedPath: option('--seed') })
+    const { data, details, seeded, forced, out } = await buildData({ outPath: option('--out'), seedPath: option('--seed') })
     const bytes = Buffer.byteLength(JSON.stringify(data))
+    const detailsBytes = Buffer.byteLength(JSON.stringify(details))
     const ready = data.sources.filter(source => source.status === 'ready').length
     const problem = data.sources.filter(source => !['ready', 'disabled'].includes(source.status))
-    console.log(`公网数据已生成：${path.relative(root, out)}（${(bytes / 1024).toFixed(0)} KiB）`)
-    console.log(`条目 ${data.items.length}（真实职位 ${data.stats.jobs} · 平台入口 ${data.stats.platforms} · 已归档 ${data.archived.length}），来源就绪 ${ready}/${data.sources.length}，种子条目 ${seeded.items}，本轮强制刷新职位源 ${forced} 个`)
+    console.log(`公网数据已生成：${path.relative(root, out)} 首屏索引（${(bytes / 1024).toFixed(0)} KiB）+ details.json 详情懒加载（${(detailsBytes / 1024).toFixed(0)} KiB）`)
+    console.log(`条目 ${data.items.length}（真实职位 ${data.stats.jobs} · 平台入口 ${data.stats.platforms} · 已归档 ${data.archived.length} · 跨源去重合并 ${data.stats.dedupedRemoved} 条），来源就绪 ${ready}/${data.sources.length}，种子条目 ${seeded.items}，本轮强制刷新职位源 ${forced} 个`)
+    for (const source of data.sources.filter(entry => entry.kind === 'jobs')) {
+      console.log(`职位源：${source.name} · ${source.status} · ${source.count} 条 · 健康度 ${source.health?.score ?? '—'}（${source.health?.label ?? ''}）`)
+    }
+    const riskCounts = { low: 0, medium: 0, high: 0 }
+    for (const item of data.items) if (item.riskAssessment) riskCounts[item.riskAssessment.level]++
+    console.log(`防骗风险分布（启发式）：低 ${riskCounts.low} · 中 ${riskCounts.medium} · 高 ${riskCounts.high}`)
     if (data.stats.jobs === 0) console.log('注意：本轮真实职位为 0（网络或来源限制），已如实输出，未用虚构数据填充。')
     for (const source of problem) console.log(`来源未就绪：${source.name} · ${source.status}${source.error ? ` · ${source.error}` : ''}（保留旧快照条目）`)
   } catch (error) {

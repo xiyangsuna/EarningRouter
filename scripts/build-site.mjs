@@ -17,19 +17,22 @@ export async function syncSite(distDir, docsDir) {
     throw new Error(`构建产物不完整：${distDir}/index.html 不存在，先运行 npm run build:site`)
   }
   const dataPath = path.join(docsDir, 'data.json')
+  const detailsPath = path.join(docsDir, 'details.json')
   const dataJson = existsSync(dataPath) ? await readFile(dataPath) : null
+  const detailsJson = existsSync(detailsPath) ? await readFile(detailsPath) : null
   if (!dataJson) {
     throw new Error('docs/data.json 不存在：先运行 npm run build:data 生成公网数据，再构建站点（避免上线一个没有数据的空站）。')
   }
   await mkdir(docsDir, { recursive: true })
   // Remove previous build output (old showcase page / stale hashed assets)
-  // but never the data snapshot.
+  // but never the data snapshot (index + lazy details).
   await rm(path.join(docsDir, 'assets'), { recursive: true, force: true })
   await rm(path.join(docsDir, 'index.html'), { force: true })
   await cp(distDir, docsDir, { recursive: true })
   await writeFile(dataPath, dataJson)
+  if (detailsJson) await writeFile(detailsPath, detailsJson)
   await writeFile(path.join(docsDir, '.nojekyll'), '')
-  return { preservedDataBytes: dataJson.length }
+  return { preservedDataBytes: dataJson.length + (detailsJson?.length || 0) }
 }
 
 function run(label, script, args) {

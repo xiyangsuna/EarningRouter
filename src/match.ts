@@ -4,6 +4,7 @@
 // The score is an explainable heuristic over the dimensions the user filled
 // in. It is NOT a hiring probability, order probability or income forecast,
 // and the UI must say so wherever a score is shown.
+import { canonicalSkill } from './insights.ts'
 
 export type ProfileBudget = '' | 'zero' | 'low' | 'medium' | 'high'
 export type ProfileRegion = '' | 'CN' | 'NA' | 'EU' | 'APAC' | 'LATAM' | 'MENA'
@@ -93,6 +94,9 @@ export type MatchableItem = {
   skills: string[]
   risk: string
   availability?: string
+  kind?: string
+  timezoneText?: string
+  salaryNorm?: { minMonthlyCNY: number | null; maxMonthlyCNY: number | null } | null
 }
 
 export type MatchResult = {
@@ -116,12 +120,35 @@ export const BUDGET_LABELS: Record<string, string> = {
 function skillHits(profile: Profile, item: MatchableItem): string[] {
   const haystack = [item.title, item.subtitle ?? '', item.description ?? '',
     item.platform ?? '', ...item.skills].join(' ').toLocaleLowerCase()
+  const itemCanonical = new Set(item.skills.map(skill => canonicalSkill(skill).toLocaleLowerCase()))
   return profile.skills.filter(skill => {
     const needle = skill.toLocaleLowerCase()
+    // Synonym-aware: profile "ReactJS" hits item skill "React",
+    // profile "前端" hits item skill "编程".
+    if (itemCanonical.has(canonicalSkill(skill).toLocaleLowerCase())) return true
     return haystack.includes(needle)
       || item.skills.some(tag => tag.toLocaleLowerCase().includes(needle)
         || needle.includes(tag.toLocaleLowerCase()))
   })
+}
+
+// Representative UTC offsets per profile region, for timezone-fit notes.
+const REGION_UTC: Record<string, number[]> = {
+  CN: [8], NA: [-8, -7, -6, -5, -4], EU: [0, 1, 2], APAC: [8, 9, 10],
+  LATAM: [-6, -5, -4, -3], MENA: [2, 3, 4],
+}
+
+function timezoneNote(profile: Profile, item: MatchableItem): string | null {
+  if (!profile.region || !item.timezoneText) return null
+  const match = item.timezoneText.match(/UTC 时区：([-\d,\s]+)/)
+  if (!match) return null
+  const offsets = match[1].split(',').map(value => Number(value.trim())).filter(Number.isFinite)
+  if (!offsets.length) return null
+  const mine = REGION_UTC[profile.region] ?? []
+  const compatible = offsets.some(offset => mine.some(own => Math.abs(offset - own) <= 3))
+  return compatible
+    ? `时区要求（UTC ${offsets.join('/')}）与${REGION_LABELS[profile.region]}工作时间大致兼容`
+    : `时区要求（UTC ${offsets.join('/')}）与${REGION_LABELS[profile.region]}时差较大，确认能否配合对方工作时间`
 }
 
 // Returns null when the profile is empty (no fake score). Otherwise scores
@@ -148,7 +175,14 @@ export function scoreOpportunity(profile: Profile, item: MatchableItem): MatchRe
   if (profile.budget) {
     const itemBudget = BUDGET_ORDER[item.budget]
     const limit = BUDGET_ORDER[profile.budget]
-    if (itemBudget === undefined) {
+    if (item.kind === 'job') {
+      // Jobs need no startup capital; compare against disclosed salary
+      // instead of pretending the unknown budget is a cost.
+      add(20, 1)
+      const monthly = item.salaryNorm?.maxMonthlyCNY ?? item.salaryNorm?.minMonthlyCNY
+      if (monthly) reasons.push(`职位无需启动资金；来源声明薪资折算约 ¥${monthly.toLocaleString()}/月（固定汇率估算，非到手收入）`)
+      else warnings.push('职位无需启动资金，但薪资来源未披露，申请前确认报酬与结算周期')
+    } else if (itemBudget === undefined) {
       add(20, 0.5)
       warnings.push('启动成本来源未披露，投入前先核验实际费用')
     } else if (itemBudget <= limit) {
@@ -177,6 +211,8 @@ export function scoreOpportunity(profile: Profile, item: MatchableItem): MatchRe
       add(20, 0)
       warnings.push(`地区可能不符：该机会标注为${item.regions.map(r => REGION_LABELS[r] ?? r).join('、')}`)
     }
+    const tz = timezoneNote(profile, item)
+    if (tz) (tz.includes('大致兼容') ? reasons : warnings).push(tz)
   }
 
   if (profile.modePreference !== 'any') {
