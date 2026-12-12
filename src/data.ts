@@ -70,7 +70,10 @@ export type Catalog = {
   items: Opportunity[]; archived: Opportunity[]; sources: SourceState[]; generatedAt: string
   runs: { sourceId: string; finishedAt: string; status: string; count: number; message: string | null }[]
   stats: { jobs: number; platforms: number; connectedFeeds: number; checkedPlatforms: number }
-  scheduler: { running: boolean; activeSources: string[]; lastTick: string | null; jobIntervalHours: number; platformIntervalHours: number }
+  // 'local' = served by the Node data service; 'static' = public GitHub
+  // Pages snapshot (docs/data.json, refreshed hourly by GitHub Actions).
+  mode?: 'local' | 'static'
+  scheduler: { running: boolean; activeSources: string[]; lastTick: string | null; mode?: 'local' | 'static'; jobIntervalHours: number; platformIntervalHours: number }
 }
 
 const sources = {

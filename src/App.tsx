@@ -13,6 +13,8 @@ import { decodeFilters, defaultFilters, encodeFilters, parsePresets } from './fi
 import type { FilterPreset, FilterState, FilterView } from './filters'
 import { FRESHNESS_LABELS, freshnessOf, isStaleOrExpired } from './freshness'
 import { formatDate, salaryText, sourceStatusNames } from './format'
+import { catalogModeLabel, loadCatalog } from './catalog'
+import type { CatalogMode } from './catalog'
 import ActionView from './components/ActionView'
 import Calculator from './components/Calculator'
 import ComparePanel from './components/ComparePanel'
@@ -74,6 +76,9 @@ function App() {
   const [mobileMenu, setMobileMenu] = useState(false)
   const [toast, setToast] = useState('')
   const [catalog, setCatalog] = useState<Catalog | null>(null)
+  const [catalogMode, setCatalogMode] = useState<CatalogMode | null>(null)
+  const catalogModeRef = useRef<CatalogMode | null>(null)
+  const lastStaticLoadRef = useRef(0)
   const [loadError, setLoadError] = useState('')
   const [loadVersion, setLoadVersion] = useState(0)
   const [selected, setSelected] = useState<Opportunity | null>(null)
@@ -115,19 +120,26 @@ function App() {
   useEffect(() => {
     const controller = new AbortController()
     let busy = false
-    const load = async () => {
+    const load = async (force = false) => {
       if (busy) return
+      // Public snapshot only changes hourly; don't re-download it every minute.
+      if (!force && catalogModeRef.current === 'static' && Date.now() - lastStaticLoadRef.current < 10 * 60000) return
       busy = true
       try {
-        const response = await fetch('/api/catalog', { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]) })
-        if (!response.ok) throw new Error('数据服务暂时不可用')
-        const data = await response.json() as Catalog
-        if (!controller.signal.aborted) { setCatalog(data); setLoadError('') }
+        const { catalog: data, mode } = await loadCatalog(
+          (url, init) => fetch(url, { ...init, signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]) }),
+          { preferredMode: catalogModeRef.current },
+        )
+        if (!controller.signal.aborted) {
+          catalogModeRef.current = mode
+          if (mode === 'static') lastStaticLoadRef.current = Date.now()
+          setCatalogMode(mode); setCatalog(data); setLoadError('')
+        }
       } catch (error) {
-        if (!controller.signal.aborted) setLoadError(error instanceof Error ? error.message : '读取数据失败')
+        if (!controller.signal.aborted) setLoadError(error instanceof Error ? error.message : '读取数据失败，请检查网络后重试。')
       } finally { busy = false }
     }
-    void load()
+    void load(true)
     const timer = window.setInterval(() => void load(), 60000)
     return () => { controller.abort(); window.clearInterval(timer) }
   }, [loadVersion])
@@ -323,7 +335,7 @@ function App() {
         {(view === 'explore' || view === 'saved') && <>
           {view === 'explore' ? <section className="hero"><div className="hero-copy"><div className="eyebrow"><span /><span>打开你的全球机会地图</span><ArrowUpRight size={13} /></div><h1>世界很大，<br />你的收入路径<span>不止一条。</span></h1><p>从线上技能到实体生意，发现适合你的赚钱机会。<br className="desktop-break" />少一点信息噪音，多一点值得开始的可能。</p><div className="hero-actions"><button className="primary-button" onClick={exploreAll}>探索全部项目<ArrowRight size={16} /></button><button className="hero-guide" onClick={() => navigate('action')}>先填画像看匹配<ArrowUpRight size={15} /></button></div></div><GlobeArtwork /></section> : <section className="saved-hero"><div className="eyebrow"><Bookmark size={15} />留住值得继续探索的机会</div><h1>我的收藏<span>.</span></h1><p>按跟进状态推进：感兴趣 → 准备中 → 已申请 → 沟通中。状态、备注与打卡只存本地。</p><span className="saved-total">{favorites.length}<small>个已收藏项目</small></span><div className="guide-actions"><button className="secondary-button" onClick={exportFavorites} disabled={!favorites.length}>导出收藏（含备注）</button><label className="secondary-button">导入收藏<input type="file" accept="application/json,.json" hidden onChange={event => { const file = event.target.files?.[0]; if (file) void importFavorites(file); event.target.value = '' }} /></label><button className="secondary-button" onClick={() => navigate('action')}>去我的行动<Target size={15} /></button></div></section>}
           <div className="stat-strip"><div><span className="stat-icon"><Compass size={19} /></span><div><strong>{catalog?.stats.platforms ?? '—'}</strong><span>官方平台入口 · 非订单</span></div></div><div><span className="stat-icon purple"><Boxes size={19} /></span><div><strong>{catalog?.stats.jobs ?? '—'}</strong><span>来源招募信息 · 非保证录用</span></div></div><div><span className="stat-icon blue"><Globe2 size={19} /></span><div><strong>{catalog?.stats.connectedFeeds ?? '—'}<span className="stat-word"> / 3</span></strong><span>公开招募 API 已连接</span></div></div><div><span className="stat-icon orange"><Store size={19} /></span><div><strong>{catalog?.stats.checkedPlatforms ?? '—'}</strong><span>平台入口检查成功</span></div></div></div>
-          <div className="sync-banner"><span><span className={`sync-dot ${catalog?.scheduler.activeSources.length ? 'working' : ''}`} />{!catalog ? '正在连接本地采集服务…' : catalog.scheduler.activeSources.length ? `正在检查 ${catalog.scheduler.activeSources.length} 个来源` : '本地自动采集已运行'}<small>招募 6 小时 / 入口 24 小时 · 服务关闭即停止</small></span><button onClick={() => navigate('sources')}>查看接入状态<ArrowUpRight size={14} /></button></div>
+          <div className="sync-banner"><span><span className={`sync-dot ${catalog?.scheduler.activeSources.length ? 'working' : ''}`} />{!catalog ? '正在读取机会数据…' : catalogMode === 'static' ? `公网版数据更新于 ${formatDate(catalog.generatedAt)}` : catalog.scheduler.activeSources.length ? `正在检查 ${catalog.scheduler.activeSources.length} 个来源` : '本地自动采集已运行'}<small>{catalogMode === 'static' ? '职位数据每小时自动更新 · 平台入口每 24 小时检查 · 个人数据只存浏览器' : '招募 6 小时 / 入口 24 小时 · 服务关闭即停止'}</small></span><button onClick={() => navigate('sources')}>查看接入状态<ArrowUpRight size={14} /></button></div>
           {view === 'explore' && (profileFilled
             ? <div className="profile-banner filled"><Target size={16} /><span>已按你的画像计算匹配分（启发式排序，非录用概率）。选择排序「最适合我」优先看高匹配机会。</span><button onClick={() => patchFilters({ sort: 'match' })}>按最适合我排序</button><button onClick={() => navigate('action')}>修改画像</button></div>
             : <div className="profile-banner"><Target size={16} /><span>填个人画像（技能/地区/预算/时间），每条机会会给出匹配分和人话解释；不填不显示假分数。</span><button onClick={() => navigate('action')}>去填写画像</button></div>)}
@@ -359,7 +371,7 @@ function App() {
             }}><option value="featured">默认排序</option><option value="match">最适合我</option><option value="latest">最近发布 / 变更</option><option value="budget">启动成本从低到高</option><option value="name">名称排序</option></select><ChevronDown size={13} /></label></div>
             <div className="result-count"><span>找到 <b>{filtered.length}</b> 个{view === 'saved' ? '收藏' : ''}项目{category !== 'all' && <span className="category-context"> · {categories.find(cat => cat.id === category)?.name}</span>}</span>{filterCount > 0 ? <button onClick={resetFilters}><X size={13} />清除筛选</button> : <span className="cost-note"><Info size={12} />{kind === 'reference' ? '成本为美元筹备估算，不含已有设备与工时' : '未知信息不估算；平台入口不代表当前订单'}</span>}</div>
             {view === 'saved' && unavailableFavorites.length > 0 && <div className="unavailable-favorites">{unavailableFavorites.map(id => <div key={id}><Info size={14} /><span>暂不可用的收藏：{id} · 数据可能未加载或来源已移除</span><button onClick={() => toggleFavorite(id)}>移除收藏</button></div>)}</div>}
-            {!catalog && kind !== 'reference' && view !== 'saved' && !loadError ? <div className="empty-state"><Globe2 size={30} /><h3>正在加载真实数据…</h3><p>首次启动正在检查公开来源，不会用虚构项目填充。</p></div>
+            {!catalog && kind !== 'reference' && view !== 'saved' && !loadError ? <div className="empty-state"><Globe2 size={30} /><h3>正在加载真实数据…</h3><p>{catalogMode === 'static' ? '正在读取公网数据快照，不会用虚构项目填充。' : '首次启动正在检查公开来源，不会用虚构项目填充。'}</p></div>
               : pageItems.length ? (view === 'saved' && statusFilter === 'all'
                 ? FOLLOW_STATUSES.map(status => {
                     const group = pageItems.filter(item => entryFor(tracking, item.id).status === status)
@@ -388,8 +400,8 @@ function App() {
           onSaved={() => navigate('saved')}
         />}
         {view === 'guide' && <Guide onExplore={exploreAll} onAction={() => navigate('action')} onBudget={() => patchFilters({ view: 'explore', kind: 'reference', budget: 'zero', category: 'all', mode: 'all', region: 'all', difficulty: 'all', source: 'all', query: '' })} />}
-        {view === 'sources' && <Sources catalog={catalog} onCheck={checkUpdates} />}
-        <footer className="footer"><div><Route size={15} /><b>盈路</b><span>为你的可能，找到一条路。</span></div><span>{catalog ? `快照 · ${formatDate(catalog.generatedAt)}` : '数据服务连接中'}<span className="footer-dot">·</span>非收益承诺</span></footer>
+        {view === 'sources' && <Sources catalog={catalog} mode={catalogMode} onCheck={checkUpdates} />}
+        <footer className="footer"><div><Route size={15} /><b>盈路</b><span>为你的可能，找到一条路。</span></div><span>{catalog ? `${catalogModeLabel(catalogMode)} · 数据 ${formatDate(catalog.generatedAt)}` : '数据连接中'}<span className="footer-dot">·</span>非收益承诺</span></footer>
       </main>
     </div>
 
@@ -511,10 +523,12 @@ function Guide({ onExplore, onBudget, onAction }: { onExplore: () => void; onBud
   ].map(({ number, icon: Icon, title, text }) => <section className="guide-card" key={number}><div><span>{number}</span><Icon size={24} /></div><h2>{title}</h2><p>{text}</p></section>)}</div><div className="guide-actions"><button className="primary-button" onClick={onAction}>填画像，看我的行动<ArrowRight size={16} /></button><button className="secondary-button" onClick={onExplore}>开始探索项目<ArrowRight size={15} /></button><button className="secondary-button" onClick={onBudget}>先看无需新增资金的项目<ArrowRight size={15} /></button></div><section className="standards-panel"><h2>防骗清单：出现任意一条，先停下核验</h2>{scamRedFlags.map(flag => <div key={flag}><ShieldCheck size={17} /><p>{flag}</p></div>)}<p>{safetyNote}</p></section><div className="guide-note"><Info size={19} /><p>“较低风险”不等于无风险，“全球”不等于所有国家开放。请始终以所在地法规与平台最新规则为准。</p></div></div>
 }
 
-function Sources({ catalog, onCheck }: { catalog: Catalog | null; onCheck: () => void }) {
+function Sources({ catalog, mode, onCheck }: { catalog: Catalog | null; mode: CatalogMode | null; onCheck: () => void }) {
   const [group, setGroup] = useState('all')
   const visible = (catalog?.sources || []).filter(source => group === 'all' || source.kind === group || group === 'problem' && source.status !== 'ready')
-  return <div className="editorial-page sources-page"><div className="eyebrow"><ShieldCheck size={15} />真实来源，清楚的更新状态</div><h1>每一条机会，<br />都能找到<span>它的出处。</span></h1><p className="editorial-intro">公开 API 招募、官方平台入口与人工参考模式分开展示。不承诺全平台覆盖，不绕过登录、验证码和访问限制。</p><div className="source-stats"><div><b>{catalog?.stats.jobs ?? '—'}</b><span>公开 API 招募记录</span></div><div><b>{catalog?.stats.platforms ?? '—'}</b><span>官方平台入口</span></div><div><b>{catalog?.stats.connectedFeeds ?? '—'} / 3</b><span>公开招募源已连接</span></div></div><div className="source-update-bar"><div><b>本机自动更新</b><p>招募每 6 小时 · 平台入口每 24 小时 · 后端每分钟检查到期计划</p></div><button className="primary-button" onClick={onCheck}>检查到期更新<ArrowRight size={15} /></button></div><div className="guide-note"><Info size={19} /><p>浏览器每分钟读取本地快照，关闭浏览器不会停止后台采集；关闭电脑或后端会停止。手动检查不绕过来源冷却或更新间隔，重启会恢复数据库和计划。</p></div><div className="source-group-tabs" role="group" aria-label="来源类型">{[['all', '全部来源'], ['jobs', '招募 API'], ['platform', '平台入口'], ['problem', '受限 / 待检查']].map(([value, label]) => <button key={value} className={group === value ? 'active' : ''} aria-pressed={group === value} onClick={() => setGroup(value)}>{label}</button>)}</div><div className="source-status-list">{visible.map(source => <SourceRow source={source} key={source.id} />)}</div><section className="standards-panel"><h2>数据与展示边界</h2><div><Check size={17} /><p><b>真实招募不等于录用保证。</b>职位来自公开 API，保留原始标题、地点、合同类型、薪资币种与周期。未知字段不补为零成本或全球开放，雇主和条件须单独核验。</p></div><div><Check size={17} /><p><b>平台入口不是实时订单。</b>人工说明与网页元数据分开展示，只检查公开页面。页面检查成功不代表注册、准入、收益或订单量已经核实。</p></div><div><Check size={17} /><p><b>采集失败不冒充更新。</b>保留最后成功快照并标注旧数据，429 遵守冷却，403 / robots 禁止时不绕过。部分分页未返回的职位不直接当作下架。</p></div><div><Check size={17} /><p><b>范围有界，来源署名。</b>Himalayas / Jobicy 每轮最多 500 条；Remote OK 读取最近公开 feed。保留来源申请链接，不向第三方转分发数据，不提供 JobPosting 索引。</p></div><div><Check size={17} /><p><b>参考模式不混入真实计数。</b>48 条原有参考模式单独保留，整理于 {compiledDate}。画像、收藏、跟进与备注仅在当前浏览器保存，服务器不收集用户简历或登录状态。</p></div></section>{catalog && <section className="run-log"><h2>最近同步记录</h2>{catalog.runs.slice(0, 8).map((run, index) => <div key={`${run.sourceId}-${index}`}><b>{catalog.sources.find(source => source.id === run.sourceId)?.name}</b><span>{sourceStatusNames[run.status] || run.status} · {run.count} 条</span><time>{formatDate(run.finishedAt)}</time></div>)}</section>}</div>
+  return <div className="editorial-page sources-page"><div className="eyebrow"><ShieldCheck size={15} />真实来源，清楚的更新状态</div><h1>每一条机会，<br />都能找到<span>它的出处。</span></h1><p className="editorial-intro">公开 API 招募、官方平台入口与人工参考模式分开展示。不承诺全平台覆盖，不绕过登录、验证码和访问限制。</p><div className="source-stats"><div><b>{catalog?.stats.jobs ?? '—'}</b><span>公开 API 招募记录</span></div><div><b>{catalog?.stats.platforms ?? '—'}</b><span>官方平台入口</span></div><div><b>{catalog?.stats.connectedFeeds ?? '—'} / 3</b><span>公开招募源已连接</span></div></div>{mode === 'static'
+    ? <><div className="source-update-bar"><div><b>公网版每小时自动更新</b><p>职位数据每小时由 GitHub Actions 采集刷新 · 平台入口每 24 小时检查 · 数据生成于 {catalog ? formatDate(catalog.generatedAt) : '—'}</p></div></div><div className="guide-note"><Info size={19} /><p>这是公网静态版：没有后端服务器，页面读取每小时更新的数据快照，所以没有「立即刷新」按钮。画像、收藏、跟进与备注只保存在当前浏览器，不会上传。想实时采集或手动刷新，可在自己电脑运行本地版。</p></div></>
+    : <><div className="source-update-bar"><div><b>本机自动更新</b><p>招募每 6 小时 · 平台入口每 24 小时 · 后端每分钟检查到期计划</p></div><button className="primary-button" onClick={onCheck}>检查到期更新<ArrowRight size={15} /></button></div><div className="guide-note"><Info size={19} /><p>浏览器每分钟读取本地快照，关闭浏览器不会停止后台采集；关闭电脑或后端会停止。手动检查不绕过来源冷却或更新间隔，重启会恢复数据库和计划。</p></div></>}<div className="source-group-tabs" role="group" aria-label="来源类型">{[['all', '全部来源'], ['jobs', '招募 API'], ['platform', '平台入口'], ['problem', '受限 / 待检查']].map(([value, label]) => <button key={value} className={group === value ? 'active' : ''} aria-pressed={group === value} onClick={() => setGroup(value)}>{label}</button>)}</div><div className="source-status-list">{visible.map(source => <SourceRow source={source} key={source.id} />)}</div><section className="standards-panel"><h2>数据与展示边界</h2><div><Check size={17} /><p><b>真实招募不等于录用保证。</b>职位来自公开 API，保留原始标题、地点、合同类型、薪资币种与周期。未知字段不补为零成本或全球开放，雇主和条件须单独核验。</p></div><div><Check size={17} /><p><b>平台入口不是实时订单。</b>人工说明与网页元数据分开展示，只检查公开页面。页面检查成功不代表注册、准入、收益或订单量已经核实。</p></div><div><Check size={17} /><p><b>采集失败不冒充更新。</b>保留最后成功快照并标注旧数据，429 遵守冷却，403 / robots 禁止时不绕过。部分分页未返回的职位不直接当作下架。</p></div><div><Check size={17} /><p><b>范围有界，来源署名。</b>Himalayas / Jobicy 每轮最多 500 条；Remote OK 读取最近公开 feed。保留来源申请链接，不向第三方转分发数据，不提供 JobPosting 索引。</p></div><div><Check size={17} /><p><b>参考模式不混入真实计数。</b>48 条原有参考模式单独保留，整理于 {compiledDate}。画像、收藏、跟进与备注仅在当前浏览器保存，不上传服务器，也不收集用户简历或登录状态。</p></div></section>{catalog && <section className="run-log"><h2>最近同步记录</h2>{catalog.runs.slice(0, 8).map((run, index) => <div key={`${run.sourceId}-${index}`}><b>{catalog.sources.find(source => source.id === run.sourceId)?.name}</b><span>{sourceStatusNames[run.status] || run.status} · {run.count} 条</span><time>{formatDate(run.finishedAt)}</time></div>)}</section>}</div>
 }
 
 function SourceRow({ source }: { source: SourceState }) {

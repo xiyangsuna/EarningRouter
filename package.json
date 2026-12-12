@@ -1,19 +1,22 @@
 {
   "name": "earning-router",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "dev": "node server/index.mjs --dev",
     "start": "node server/index.mjs",
     "sync": "node server/index.mjs --sync",
-    "test": "node --test tests/data.test.mjs tests/usability.test.mjs tests/v02.test.mjs",
-    "test:data": "node --test tests/data.test.mjs tests/usability.test.mjs tests/v02.test.mjs",
+    "test": "node --test tests/data.test.mjs tests/usability.test.mjs tests/v02.test.mjs tests/static-site.test.mjs",
+    "test:data": "node --test tests/data.test.mjs tests/usability.test.mjs tests/v02.test.mjs tests/static-site.test.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4186 --strictPort",
     "test:browser": "node tests/browser.test.mjs",
     "check": "node scripts/check.mjs",
-    "demo": "node scripts/check.mjs && node server/index.mjs --dev"
+    "demo": "node scripts/check.mjs && node server/index.mjs --dev",
+    "build:data": "node scripts/build-data.mjs",
+    "build:site": "node scripts/build-site.mjs",
+    "build:web": "npm run build:data && npm run build:site"
   },
   "dependencies": {
     "cheerio": "^1.2.0",
@@ -31,7 +34,7 @@
     "typescript": "^5.7.2",
     "vite": "^6.0.5"
   },
-  "description": "盈路 EarningRouter：探索全球实体与线上赚钱机会的本地仪表盘与数据服务（React + TypeScript + Node.js）",
+  "description": "盈路 EarningRouter：探索全球实体与线上赚钱机会的公网网站与本地仪表盘（React + TypeScript + Node.js）",
   "engines": {
     "node": ">=22.5"
   }

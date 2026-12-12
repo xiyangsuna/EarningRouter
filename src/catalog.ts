@@ -1,0 +1,108 @@
+import type { Catalog } from './data'
+
+export type CatalogMode = 'local' | 'static'
+
+export type LoadedCatalog = { catalog: Catalog; mode: CatalogMode }
+
+type FetchLike = (url: string, init?: RequestInit) => Promise<{
+  ok: boolean
+  status: number
+  json: () => Promise<unknown>
+}>
+
+const CANDIDATES: { mode: CatalogMode; url: string }[] = [
+  { mode: 'local', url: '/api/catalog' },
+  // Relative on purpose: the public site lives under the /EarningRouter/
+  // sub-path on GitHub Pages, so an absolute /data.json would 404 there.
+  { mode: 'static', url: './data.json' },
+]
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function numberOr(value: unknown, fallback: number): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : fallback
+}
+
+/**
+ * Validate and normalize a catalog payload from either the local API or the
+ * static data.json snapshot. Throws a human-readable error on bad shape so
+ * the caller can fall back / show a retry instead of rendering garbage.
+ */
+export function normalizeCatalog(raw: unknown, mode: CatalogMode): Catalog {
+  if (!isRecord(raw)) throw new Error('数据格式不正确（不是对象）')
+  if (!Array.isArray(raw.items)) throw new Error('数据格式不正确（缺少 items 列表）')
+  const items = raw.items.filter(isRecord)
+  if (items.length !== raw.items.length) throw new Error('数据格式不正确（items 中有无效条目）')
+  const archived = Array.isArray(raw.archived) ? raw.archived.filter(isRecord) : []
+  const sources = Array.isArray(raw.sources) ? raw.sources.filter(isRecord) : []
+  const runs = Array.isArray(raw.runs) ? raw.runs.filter(isRecord) : []
+  const stats = isRecord(raw.stats) ? raw.stats : {}
+  const scheduler = isRecord(raw.scheduler) ? raw.scheduler : {}
+  const generatedAt = typeof raw.generatedAt === 'string' && Number.isFinite(Date.parse(raw.generatedAt))
+    ? raw.generatedAt
+    : new Date(0).toISOString()
+  return {
+    ...(raw as Catalog),
+    items: items as Catalog['items'],
+    archived: archived as Catalog['archived'],
+    sources: sources as Catalog['sources'],
+    runs: runs as Catalog['runs'],
+    generatedAt,
+    mode,
+    stats: {
+      jobs: numberOr(stats.jobs, items.filter(item => item.kind === 'job').length),
+      platforms: numberOr(stats.platforms, items.filter(item => item.kind === 'platform').length),
+      connectedFeeds: numberOr(stats.connectedFeeds, 0),
+      checkedPlatforms: numberOr(stats.checkedPlatforms, 0),
+    },
+    scheduler: {
+      running: scheduler.running === true,
+      activeSources: Array.isArray(scheduler.activeSources)
+        ? scheduler.activeSources.filter((id): id is string => typeof id === 'string')
+        : [],
+      lastTick: typeof scheduler.lastTick === 'string' ? scheduler.lastTick : null,
+      mode,
+      jobIntervalHours: numberOr(scheduler.jobIntervalHours, mode === 'static' ? 1 : 6),
+      platformIntervalHours: numberOr(scheduler.platformIntervalHours, 24),
+    },
+  }
+}
+
+/**
+ * Load the catalog, preferring the local data service and falling back to
+ * the static snapshot. Once a mode is known, pass it as preferredMode so
+ * the public site does not probe /api/catalog (a guaranteed 404 on GitHub
+ * Pages) on every refresh.
+ */
+export async function loadCatalog(
+  fetchFn: FetchLike,
+  { preferredMode, signal }: { preferredMode?: CatalogMode | null; signal?: AbortSignal } = {},
+): Promise<LoadedCatalog> {
+  const candidates = preferredMode
+    ? CANDIDATES.filter(candidate => candidate.mode === preferredMode)
+    : CANDIDATES
+  const failures: string[] = []
+  for (const candidate of candidates) {
+    try {
+      const response = await fetchFn(candidate.url, {
+        signal,
+        cache: candidate.mode === 'static' ? 'no-cache' : 'no-store',
+      })
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      const catalog = normalizeCatalog(await response.json(), candidate.mode)
+      return { catalog, mode: candidate.mode }
+    } catch (error) {
+      if (signal?.aborted) throw error
+      failures.push(`${candidate.mode === 'local' ? '本地数据服务' : '公网数据文件'}：${error instanceof Error ? error.message : '读取失败'}`)
+    }
+  }
+  throw new Error(`数据暂时读不到（${failures.join('；')}）。请检查网络后重试，真实数据不会用虚构项目填充。`)
+}
+
+export function catalogModeLabel(mode: CatalogMode | null): string {
+  if (mode === 'static') return '公网版 · 每小时自动更新'
+  if (mode === 'local') return '本地版 · 本机自动采集'
+  return '正在连接数据…'
+}

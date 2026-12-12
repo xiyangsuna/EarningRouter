@@ -2,6 +2,9 @@ node_modules/
 dist/
 data/
 *.tsbuildinfo
+*.tmp-*
 .env
 .env.*
 .idea/
+# docs/ 是 GitHub Pages 公网站点产物（index.html + assets/ + data.json），
+# 必须提交进仓库，不要忽略。
