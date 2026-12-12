@@ -1,10 +1,10 @@
 # 盈路 EarningRouter · 找到你的下一条收入路径
 
-**公网展示页：https://ssz0231.github.io/EarningRouter/**（静态介绍与演示页；完整应用需在本地运行，见「快速开始」）
+**公网展示页：https://xiyangsuna.github.io/EarningRouter/**（静态介绍与演示页；完整应用需在本地运行，见「快速开始」）
 
 EarningRouter 是一个探索全球实体与线上赚钱机会的本地仪表盘与数据服务：把分散在各平台的变现入口、公开招募职位与人工整理的参考模式汇集到一个目录里，按地区、技能、启动成本、难度等维度筛选，并为每条机会标注商业模式、结算方式与风险提示，帮助你在投入时间和资金之前先看清全貌。
 
-> ⚠️ 重要区分：本仓库与个人学习聚合平台 [LearningRouter](https://github.com/ssz0231/LearningRouter)（公网页面：https://ssz0231.github.io/LearningRouter/）名称仅差一个字母，但为**两个完全不同的项目**，请勿混淆。LearningRouter 聚合学习信息；EarningRouter（盈路）探索赚钱机会。
+> ⚠️ 重要区分：本仓库与个人学习聚合平台 [LearningRouter](https://github.com/xiyangsuna/LearningRouter)（公网页面：https://xiyangsuna.github.io/LearningRouter/）名称仅差一个字母，但为**两个完全不同的项目**，请勿混淆。LearningRouter 聚合学习信息；EarningRouter（盈路）探索赚钱机会。
 
 ## 解决什么问题
 
