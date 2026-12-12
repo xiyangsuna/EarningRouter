@@ -31,6 +31,10 @@ export default function TrackingControls({ title, entry, onChange }: {
         onChange={event => { dirty.current = true; setDraft(event.target.value) }}
       />
     </label>
+    <label className="tracking-deadline"><span>截止日期（到期提醒徽标）</span>
+      <input type="date" aria-label={`${title}的截止日期`} value={entry.deadline || ''}
+        onChange={event => onChange({ deadline: event.target.value || null })} />
+    </label>
     {noteChanged && <button className="secondary-button tracking-save"
       onClick={() => { dirty.current = false; onChange({ note: draft.slice(0, MAX_NOTE_LENGTH) }) }}>
       <Check size={14} />保存备注

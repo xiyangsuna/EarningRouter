@@ -1,3 +1,5 @@
+import { signalSources } from './signals.mjs'
+
 const entries = [
   ['upwork', 'Upwork', '自由职业项目接单', 'freelance', 'online', 'https://www.upwork.com/resources/upwork-vs-fiverr', '开发、设计、翻译等专业服务，按合同项目或工时收费。', '跨地区平台；申请资格与收款地区须查阅最新条款'],
   ['fiverr', 'Fiverr', '产品化技能服务', 'freelance', 'online', 'https://www.fiverr.com/start_selling', '将设计、剪辑、开发等服务包装为明确的交付套餐。', '跨地区平台；卖家审核及收款资格需核验'],
@@ -31,6 +33,21 @@ const entries = [
   ['instacart', 'Instacart', '采购与配送服务', 'tasks', 'offline', 'https://shoppers.instacart.com/role/full-service', '了解全服务 shopper 的采购与配送注册要求。', '当前美国入口；需合法工作资格及符合车辆要求'],
   ['lalamove', 'Lalamove', '同城货运与配送', 'tasks', 'offline', 'https://www.lalamove.com/en-ph/driver', '在当地开放市场申请配送合作，计入车辆和保险成本。', '当前菲律宾入口；车辆与工作资格须核验'],
   ['grab', 'Grab', '本地出行合作', 'tasks', 'offline', 'https://www.grab.com/ph/driver/drive/', '了解当地司机合作规则与注册条件，按合规资格参与。', '当前菲律宾入口；驾驶、运营及保险要求须核验'],
+  ['proginn', '程序员客栈', '开发者自由接单', 'freelance', 'online', 'https://www.proginn.com/', '完善技术档案后接企业项目，按项目或按月结算，平台托管验收后付款。', '中国平台；偏中高端，需实名与技术认证'],
+  ['zbj', '猪八戒网', '企业服务开店接单', 'freelance', 'online', 'https://www.zbj.com/', '开店出售设计、开发、营销等企业服务，或在任务大厅接单；入驻走官网/App 内入口。', '中国平台；核验服务商规则与保证金'],
+  ['douyin-shop', '抖音电商（抖店）', '短视频直播卖货', 'commerce', 'hybrid', 'https://fxg.jinritemai.com/', '个人/个体工商户/企业开抖店，通过短视频、直播、商品卡卖货。', '中国平台；个人店类目受限，保证金按类目'],
+  ['xiaohongshu-pgy', '小红书蒲公英', '创作者品牌合作', 'content', 'online', 'https://pgy.xiaohongshu.com/', '创作者官方品牌合作平台，设置刊例价接品牌商单、发报备笔记。', '需实名、粉丝≥1000、开通专业号；扣综合服务费'],
+  ['wechat-shop', '微信小店', '视频号直播卖货', 'commerce', 'hybrid', 'https://channels.weixin.qq.com/shop', '企业/个体工商户开店，在视频号直播、短视频场景卖货。', '个人主体一般不可开；扫码登录办理'],
+  ['tiktok-shop', 'TikTok Shop 跨境', '跨境直播电商', 'commerce', 'hybrid', 'https://seller.tiktokglobalshop.com/account/register', '中国内地/香港企业主体跨境开店，卖货到东南亚、英国等市场。', '需营业执照与保证金；部分市场需邀请码'],
+  ['temu', 'Temu 卖家中心', '全托管/半托管跨境', 'commerce', 'hybrid', 'https://seller.kuajingmaihuo.com/login/register', '全托管供货或半托管海外仓自配送跨境卖货。', '需保证金；旧入口域名已失效，用新域名'],
+  ['aliexpress', '速卖通 AliExpress', '跨境零售开店', 'commerce', 'hybrid', 'https://sell.aliexpress.com/', '企业卖家跨境零售开店，面向海外消费者卖货。', '仅公司主体；需商标与类目保证金'],
+  ['alibaba-intl', '阿里巴巴国际站', 'B2B 外贸获客', 'commerce', 'hybrid', 'https://supplier.alibaba.com/form.htm', '企业 B2B 外贸批发获客，会员制开店由客户经理对接。', '付费会员年费较高，不适合个人副业试水'],
+  ['coze', '扣子 Coze', 'AI 智能体应用', 'digital', 'online', 'https://www.coze.cn/', '搭建 AI 智能体发布到抖音、飞书、微信小程序等渠道，对外提供 AI 应用/服务收费。', '平台未确认创作者直接分成，不要当作官方分成'],
+  ['poe', 'Poe', 'AI Bot 创作者变现', 'digital', 'online', 'https://poe.com/creators', 'Bot 创作者自设每条消息价格，用户发消息即赚取收益。', '中国大陆不在可变现地区名单内，收款资格须核验'],
+  ['kuaishou-shop', '快手小店', '直播短视频带货', 'commerce', 'hybrid', 'https://kwaixiaodian.com/', '个人/个体工商户/企业开快手小店，直播/短视频带货。', '个人店门槛低但类目与交易额受限，保证金按类目'],
+  ['goofish', '闲鱼', '二手与技能服务', 'commerce', 'hybrid', 'https://www.goofish.com/', '个人出售闲置二手物品与技能服务，登录后发布上架。', 'C2C 发布制；完整功能需 App 扫码登录'],
+  ['eleme', '饿了么（淘宝闪购）', '外卖门店入驻', 'local', 'offline', 'https://www.ele.me/', '餐饮/零售实体门店入驻外卖线上接单；入驻走商家版 App 内「我要开店」。', '需真实门店、营业执照与食品许可'],
+  ['huolala', '货拉拉', '同城货运接单', 'tasks', 'offline', 'https://huolala.cn/', '面包车/货车车主加入同城货运、搬家接单；司机注册走司机版 App。', '部分城市需运输证与从业资格，有会员费/保证金成本'],
   ['meituan', '美团配送', '骑手与本地配送', 'tasks', 'offline', 'https://peisong.meituan.com/rider', '通过官方招募入口了解配送形式、劳动保障和报名要求。', '中国大陆；当地供给与资格需核验'],
 ]
 
@@ -48,7 +65,8 @@ export const feedSources = [
   { id: 'arbeitnow', name: 'Arbeitnow', url: 'https://www.arbeitnow.com/api/job-board-api', docs: 'https://www.arbeitnow.com/blog/job-board-api', intervalMs: 6 * 3600000, kind: 'jobs', scope: '官方公开职位 API，每轮取最新一页最多 300 条（以欧洲/德国岗位为主，含远程与线下）', attribution: '保留 Arbeitnow 来源署名并回链原始职位。' },
   { id: 'weworkremotely', name: 'We Work Remotely', url: 'https://weworkremotely.com/remote-jobs.rss', docs: 'https://weworkremotely.com/remote-jobs.rss', intervalMs: 6 * 3600000, kind: 'jobs', scope: '官方 RSS，每轮最多 100 条最新远程职位', attribution: '保留 We Work Remotely 来源署名，申请跳转原始职位。' },
   { id: 'v2ex', name: 'V2EX 酷工作', url: 'https://www.v2ex.com/api/topics/show.json?node_name=jobs', docs: 'https://www.v2ex.com/go/jobs', intervalMs: 6 * 3600000, kind: 'jobs', scope: '公开 API 最新 10 条中文招聘帖；发布者主体未核验，薪资为帖子声明', attribution: '保留 V2EX 来源署名并回链原帖，联系前核验公司主体。' },
+  { id: 'workingnomads', name: 'Working Nomads', url: 'https://www.workingnomads.com/api/exposed_jobs/', docs: 'https://www.workingnomads.com/jobs', intervalMs: 6 * 3600000, kind: 'jobs', scope: '官方公开职位 API（robots 允许），每轮最多 100 条远程职位', attribution: '保留 Working Nomads 来源署名并回链原始职位。' },
   { id: 'themuse', name: 'The Muse', url: 'https://www.themuse.com/api/public/jobs?page=0', docs: 'https://www.themuse.com/api/public/jobs?page=0', intervalMs: 24 * 3600000, kind: 'jobs', scope: '公开接口返回 403 人机验证页，未启用采集', disabled: '受限', reason: '2026-12-12 实测公开 API 返回 403 验证页，尊重访问限制，不绕过验证。' },
 ]
 
-export const sources = [...feedSources, ...platforms.map(item => ({ id: item.id, name: item.platform, url: item.url, docs: item.url, intervalMs: 24 * 3600000, kind: 'platform', scope: '官方入驻 / 变现入口元数据，不是现有订单', attribution: item.orderAccess }))]
+export const sources = [...feedSources, ...signalSources, ...platforms.map(item => ({ id: item.id, name: item.platform, url: item.url, docs: item.url, intervalMs: 24 * 3600000, kind: 'platform', scope: '官方入驻 / 变现入口元数据，不是现有订单', attribution: item.orderAccess }))]

@@ -29,7 +29,7 @@ export function serializeExport(favorites: string[], tracking: TrackingMap): str
     exportedAt: new Date().toISOString(),
     favorites: ids.map(id => {
       const entry = entryFor(tracking, id)
-      return { id, status: entry.status, note: entry.note, stepsDone: entry.stepsDone }
+      return { id, status: entry.status, note: entry.note, stepsDone: entry.stepsDone, deadline: entry.deadline }
     }),
     note: '含你的跟进状态、备注与打卡进度（个人数据），请妥善保管，不要随意分享；导入后仍需自行核验每条机会的资格与风险。',
   }, null, 2)

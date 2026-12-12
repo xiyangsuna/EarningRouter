@@ -95,6 +95,9 @@ function timestamp(value) {
   return Number.isFinite(date.getTime()) ? date.toISOString() : null
 }
 function categoryFor(text) {
+  // Freelance/contract signals first: v0.4 mapped almost everything to
+  // digital/tasks and badly undercounted freelance work.
+  if (/freelance|contractor|contract\b|兼职|接单|外包|自由职业/i.test(text)) return 'freelance'
   if (/design|designer|creative|illustrat|ux|ui\b|设计/i.test(text)) return 'freelance'
   if (/engineer|develop|software|data|product|it\b|开发|工程师|前端|后端|全栈|算法/i.test(text)) return 'digital'
   if (/marketing|content|writer|editor|media|运营|文案|编辑/i.test(text)) return 'content'
@@ -173,11 +176,21 @@ export function normalizeJob(sourceId, raw) {
       .match(/(?:薪资|月薪|年薪|工资|薪酬)[^\n]{0,40}|\d+\s*[-~至]\s*\d+\s*k|[¥￥]\s*[\d,]+\s*[-~至]\s*[\d,]+/i)?.[0]
     salary = (salarySegment && parseSalaryText(salarySegment, { assumeCnyMonthly: true }))
       || { min: null, max: null, currency: '', period: '' }
+  } else if (sourceId === 'workingnomads') {
+    title = raw.title; description = raw.description; company = raw.company_name
+    location = raw.location || ''
+    worldwide = /anywhere|world/i.test(location)
+    url = safeURL(raw.url, ['workingnomads.com', 'www.workingnomads.com']); originalId = raw.url
+    publishedAt = timestamp(raw.pub_date); expiresAt = null
+    employmentType = '远程'; level = ''
+    tags = [...(raw.category_name ? [raw.category_name] : []),
+      ...(typeof raw.tags === 'string' ? raw.tags.split(',').map(tag => tag.trim()).filter(Boolean) : [])]
+    salary = { min: null, max: null, currency: '', period: '' }
   } else return null
   title = plainText(title, 240); company = plainText(company, 180); location = plainText(location, 10000)
   if (!title || !url || !originalId || !company) return null
   if (/(casino|gambling|pyramid scheme|sports betting|adult entertainment)/i.test(`${title} ${company}`)) return null
-  const sourceName = { himalayas: 'Himalayas', jobicy: 'Jobicy', remoteok: 'Remote OK', remotive: 'Remotive', arbeitnow: 'Arbeitnow', weworkremotely: 'We Work Remotely', v2ex: 'V2EX 酷工作' }[sourceId]
+  const sourceName = { himalayas: 'Himalayas', jobicy: 'Jobicy', remoteok: 'Remote OK', remotive: 'Remotive', arbeitnow: 'Arbeitnow', weworkremotely: 'We Work Remotely', v2ex: 'V2EX 酷工作', workingnomads: 'Working Nomads' }[sourceId]
   const category = categoryFor(`${title} ${tags.join(' ')}`)
   return enrichItem({
     id: `${sourceId}-${createHash('sha256').update(String(originalId)).digest('hex').slice(0, 20)}`, sourceId, originalId: String(originalId), kind: 'job',
@@ -215,7 +228,7 @@ export function parseWwrRss(text) {
   return rows
 }
 
-const FEED_CAPS = { himalayas: 500, jobicy: 500, remoteok: 200, remotive: 300, arbeitnow: 300, weworkremotely: 100, v2ex: 10 }
+const FEED_CAPS = { himalayas: 500, jobicy: 500, remoteok: 200, remotive: 300, arbeitnow: 300, weworkremotely: 100, v2ex: 10, workingnomads: 100 }
 
 export async function collectJobs(source, fetcher = request) {
   const items = []
@@ -239,7 +252,7 @@ export async function collectJobs(source, fetcher = request) {
     } else {
       let data
       try { data = JSON.parse(result.text) } catch { throw new SourceError('来源没有返回有效 JSON；未覆盖已有快照。') }
-      rows = source.id === 'remoteok' || source.id === 'v2ex' ? data
+      rows = source.id === 'remoteok' || source.id === 'v2ex' || source.id === 'workingnomads' ? data
         : source.id === 'arbeitnow' ? data?.data
           : data?.jobs
       if (!Array.isArray(rows) || (source.id === 'jobicy' && data.success === false)) throw new SourceError('来源数据结构不符合接口约定；未覆盖已有快照。')
@@ -252,7 +265,7 @@ export async function collectJobs(source, fetcher = request) {
       // Single-page feeds are partial by design (latest N), except Remotive
       // whose API returns its full current list under the cap.
       complete = source.id === 'remotive' ? rows.length < cap
-        : !['remoteok', 'arbeitnow', 'weworkremotely', 'v2ex'].includes(source.id)
+        : !['remoteok', 'arbeitnow', 'weworkremotely', 'v2ex', 'workingnomads'].includes(source.id)
       break
     }
     if (typeof cursor !== 'string' || cursor.length > 3000 || seenCursors.has(cursor)) throw new SourceError('来源分页游标异常；未覆盖已有快照。')

@@ -18,6 +18,7 @@ export type TrackingEntry = {
   note: string
   stepsDone: boolean[]
   updatedAt: string | null
+  deadline: string | null // YYYY-MM-DD follow-up deadline, local only
 }
 
 export type TrackingMap = Record<string, TrackingEntry>
@@ -28,7 +29,7 @@ export const MAX_NOTE_LENGTH = 500
 export const MAX_STEPS = 12
 
 export const defaultTrackingEntry = (): TrackingEntry => ({
-  status: 'interested', note: '', stepsDone: [], updatedAt: null,
+  status: 'interested', note: '', stepsDone: [], updatedAt: null, deadline: null,
 })
 
 // Validate one untrusted entry (localStorage / import file). Returns null
@@ -44,7 +45,9 @@ export function sanitizeTrackingEntry(value: unknown): TrackingEntry | null {
     ? raw.stepsDone.slice(0, MAX_STEPS).map(step => step === true) : []
   const updatedAt = typeof raw.updatedAt === 'string' && Number.isFinite(Date.parse(raw.updatedAt))
     ? raw.updatedAt : null
-  return { status, note, stepsDone, updatedAt }
+  const deadline = typeof raw.deadline === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.deadline)
+    && Number.isFinite(Date.parse(raw.deadline)) ? raw.deadline : null
+  return { status, note, stepsDone, updatedAt, deadline }
 }
 
 export function parseTracking(value: unknown): TrackingMap {
@@ -105,10 +108,22 @@ export function buildWeeklyReport(items: ReportItem[], tracking: TrackingMap, da
       lines.push(`### ${item.title}${item.platform ? ` · ${item.platform}` : ''}`)
       lines.push(`- 起步进度：${progress.done}/${progress.total} 步`)
       lines.push(`- 下一步：${next >= 0 ? item.steps[next] : '步骤已全部打卡，复盘真实成本与回款'}`)
+      if (entry.deadline) lines.push(`- 截止日期：${entry.deadline}${deadlineState(entry.deadline) === 'overdue' ? '（已逾期）' : deadlineState(entry.deadline) === 'due-soon' ? '（3 天内到期）' : ''}`)
       if (entry.note) lines.push(`- 备注：${entry.note}`)
       if (item.source?.url) lines.push(`- 来源：${item.source.url}`)
       lines.push('')
     }
   }
   return lines.join('\n')
+}
+
+/** Deadline urgency for badges: overdue / due within 3 days / later / none. */
+export function deadlineState(deadline: string | null, now = new Date()): 'overdue' | 'due-soon' | 'later' | null {
+  if (!deadline) return null
+  const target = Date.parse(`${deadline}T23:59:59`)
+  if (!Number.isFinite(target)) return null
+  const diff = target - now.getTime()
+  if (diff < 0) return 'overdue'
+  if (diff <= 3 * 86400000) return 'due-soon'
+  return 'later'
 }

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://xiyangsuna.github.io/EarningRouter/sitemap.xml

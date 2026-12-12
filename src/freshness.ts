@@ -26,7 +26,7 @@ function timeOf(value?: string | null): number | null {
 }
 
 export function freshnessOf(item: FreshnessItem, lastVisit: number | null, now: number): Freshness {
-  if (item.kind !== 'job') return null
+  if (item.kind !== 'job' && item.kind !== 'signal') return null
   if (item.availability === 'expired' || item.availability === 'stale') return null
   const published = timeOf(item.publishedAt) ?? timeOf(item.firstSeen)
   const changed = timeOf(item.changedAt)

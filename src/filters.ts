@@ -7,8 +7,8 @@
 // instead of breaking the page. Shared links contain filters only — never
 // profile, favorites or notes.
 
-export type FilterView = 'explore' | 'saved' | 'guide' | 'sources' | 'action'
-export type FilterKind = 'platform' | 'job' | 'reference'
+export type FilterView = 'explore' | 'discovery' | 'saved' | 'guide' | 'sources' | 'action'
+export type FilterKind = 'platform' | 'job' | 'reference' | 'signal'
 
 export type FilterState = {
   view: FilterView
@@ -23,18 +23,24 @@ export type FilterState = {
   sort: string // featured | match | latest | budget | name
   hideStale: boolean
   status: string // follow-up status filter on the saved view, or 'all'
+  topic: string // signal direction filter, or 'all'
+  employment: string // canonical employment type filter (jobs), or 'all'
+  level: string // canonical level filter (jobs), or 'all'
 }
 
 export const defaultFilters: FilterState = {
   view: 'explore', kind: 'platform', category: 'all', mode: 'all',
   budget: 'all', region: 'all', difficulty: 'all', source: 'all',
-  query: '', sort: 'featured', hideStale: false, status: 'all',
+  query: '', sort: 'featured', hideStale: false, status: 'all', topic: 'all', employment: 'all', level: 'all',
 }
 
 // Keep in sync with src/data.ts (a unit test cross-checks the category ids).
 export const FILTER_CATEGORIES = ['freelance', 'digital', 'commerce', 'content', 'local', 'retail', 'rental', 'tasks']
-const VIEWS: FilterView[] = ['explore', 'saved', 'guide', 'sources', 'action']
-const KINDS: FilterKind[] = ['platform', 'job', 'reference']
+const VIEWS: FilterView[] = ['explore', 'discovery', 'saved', 'guide', 'sources', 'action']
+const KINDS: FilterKind[] = ['platform', 'job', 'reference', 'signal']
+const TOPICS = ['副业', '远程工作', '跨境电商', 'AI变现', '自由职业', '内容创作', '本地生意']
+const EMPLOYMENTS = ['全职', '兼职', '合同制', '自由职业', '实习', '远程', '未披露']
+const LEVELS = ['入门', '中级', '高级', '专家/负责人', '未披露']
 const MODES = ['online', 'offline', 'hybrid']
 const BUDGETS = ['zero', 'low', 'medium', 'high', 'unknown']
 const REGIONS = ['global', 'CN', 'NA', 'EU', 'APAC', 'LATAM', 'MENA', 'unknown']
@@ -69,6 +75,9 @@ export function decodeFilters(search: string): FilterState {
     sort: pick(params.get('sort'), SORTS, 'featured'),
     hideStale: params.get('hide') === '1',
     status: pick(params.get('status'), STATUSES, 'all'),
+    topic: pick(params.get('topic'), TOPICS, 'all'),
+    employment: pick(params.get('emp'), EMPLOYMENTS, 'all'),
+    level: pick(params.get('level'), LEVELS, 'all'),
   }
 }
 
@@ -91,6 +100,9 @@ export function encodeFilters(state: FilterState): string {
   put('sort', state.sort, defaultFilters.sort)
   if (state.hideStale) params.set('hide', '1')
   put('status', state.status, 'all')
+  put('topic', state.topic, 'all')
+  put('emp', state.employment, 'all')
+  put('level', state.level, 'all')
   const text = params.toString()
   return text ? `?${text}` : ''
 }
@@ -115,6 +127,9 @@ export function sanitizeFilters(value: unknown): FilterState {
     sort: pick(text('sort'), SORTS, 'featured'),
     hideStale: raw.hideStale === true,
     status: pick(text('status'), STATUSES, 'all'),
+    topic: pick(text('topic'), TOPICS, 'all'),
+    employment: pick(text('employment'), EMPLOYMENTS, 'all'),
+    level: pick(text('level'), LEVELS, 'all'),
   }
 }
 
@@ -137,4 +152,42 @@ export function parsePresets(value: unknown): FilterPreset[] {
     if (presets.length >= MAX_PRESETS) break
   }
   return presets
+}
+
+export type PresetMatchItem = {
+  kind: string; category: string; mode: string; budget: string; regions: string[]
+  difficulty: string; sourceId?: string; signalTopic?: string
+  employmentType?: string; level?: string
+  publishedAt?: string | null; firstSeen?: string | null; availability?: string
+  title: string; subtitle?: string; platform?: string; skills: string[]
+}
+
+/** Does an item match a preset's filters? (for new-match badges) */
+export function matchesPreset(item: PresetMatchItem, filters: FilterState): boolean {
+  if (item.availability === 'expired' || item.availability === 'stale') return false
+  if (item.kind !== filters.kind) return false
+  if (filters.category !== 'all' && item.category !== filters.category) return false
+  if (filters.mode !== 'all' && item.mode !== filters.mode) return false
+  if (filters.budget !== 'all' && item.budget !== filters.budget) return false
+  if (filters.region !== 'all' && !item.regions.includes(filters.region)) return false
+  if (filters.difficulty !== 'all' && item.difficulty !== filters.difficulty) return false
+  if (filters.source !== 'all' && item.sourceId !== filters.source) return false
+  if (filters.topic !== 'all' && item.signalTopic !== filters.topic) return false
+  if (filters.employment !== 'all' && item.employmentType !== filters.employment) return false
+  if (filters.level !== 'all' && item.level !== filters.level) return false
+  const query = filters.query.trim().toLocaleLowerCase()
+  if (query) {
+    const haystack = [item.title, item.subtitle || '', item.platform || '', ...item.skills].join(' ').toLocaleLowerCase()
+    if (!haystack.includes(query)) return false
+  }
+  return true
+}
+
+/** Count items matching a preset that appeared after the last visit. */
+export function presetNewCount(items: PresetMatchItem[], filters: FilterState, lastVisit: number | null): number {
+  if (lastVisit === null) return 0
+  return items.filter(item => {
+    const time = Date.parse(item.publishedAt || item.firstSeen || '')
+    return Number.isFinite(time) && time > lastVisit && matchesPreset(item, filters)
+  }).length
 }

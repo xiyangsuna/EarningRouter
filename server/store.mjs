@@ -44,7 +44,7 @@ export class Store {
           ON CONFLICT(id) DO UPDATE SET document=excluded.document, fetched_at=excluded.fetched_at,
           changed_at=CASE WHEN items.hash<>excluded.hash THEN excluded.changed_at ELSE items.changed_at END,
           hash=excluded.hash, active=1`)
-        if (result.complete && source.kind === 'jobs') this.db.prepare('UPDATE items SET active=0 WHERE source_id=?').run(source.id)
+        if (result.complete && source.kind !== 'platform') this.db.prepare('UPDATE items SET active=0 WHERE source_id=?').run(source.id)
         for (const item of result.items || []) upsert.run(item.id, source.id, JSON.stringify(item), contentHash(item), now, now, now)
       } else this.db.prepare('UPDATE items SET fetched_at=? WHERE source_id=?').run(now, source.id)
       const count = this.db.prepare('SELECT COUNT(*) AS count FROM items WHERE source_id=? AND active=1').get(source.id).count
@@ -106,6 +106,7 @@ export class Store {
       generatedAt: new Date(now).toISOString(),
       stats: {
         jobs: dedupedItems.filter(item => item.kind === 'job').length,
+        signals: dedupedItems.filter(item => item.kind === 'signal').length,
         platforms: enriched.filter(item => item.kind === 'platform').length,
         connectedFeeds: feedSources.filter(source => source.lastSuccess).length,
         feedTotal: feedSources.filter(source => !source.disabled).length,

@@ -90,11 +90,11 @@ export const SKILL_DICTIONARY = {
   Vue: ['vue', 'vuejs', 'vue.js', 'vue3'],
   Angular: ['angular'],
   TypeScript: ['typescript'],
-  JavaScript: ['javascript', 'js'],
+  JavaScript: ['javascript'],
   Node: ['node', 'nodejs', 'node.js'],
   Python: ['python'],
   Java: ['java'],
-  Go: ['golang', 'go'],
+  Go: ['golang', 'go developer', 'go engineer', 'go语言'],
   Rust: ['rust'],
   PHP: ['php', 'laravel'],
   Ruby: ['ruby', 'rails'],
@@ -112,11 +112,11 @@ export const SKILL_DICTIONARY = {
   '内容写作': ['content writing', 'copywriting', 'technical writing', '文案', '写作'],
   '市场营销': ['marketing', 'growth marketing', 'seo', '市场营销', '运营推广'],
   '客户服务': ['customer support', 'customer service', '客户服务', '客服'],
-  '销售': ['sales', 'account executive', '销售'],
+  '销售': ['sales representative', 'sales manager', 'sales executive', 'account executive', '销售代表', '销售经理', '销售顾问'],
   '翻译': ['translation', 'translator', 'localization', '翻译', '本地化'],
   '教学': ['teaching', 'tutor', 'teacher', '教学', '教师'],
-  '财务会计': ['accounting', 'bookkeeping', 'finance', '会计', '财务'],
-  '人力资源': ['human resources', 'recruiting', 'recruiter', '人力资源', '招聘'],
+  '财务会计': ['accounting', 'bookkeeping', 'financial analyst', '会计', '出纳'],
+  '人力资源': ['human resources manager', 'hr manager', 'talent acquisition', 'recruiter', '人力资源经理', '招聘专员', '招聘经理'],
   '项目管理': ['project management', 'project manager', '项目管理'],
   '编程': ['software engineer', 'software developer', 'full stack', 'full-stack', 'backend', 'frontend', 'front-end', 'back-end', '编程', '开发工程师', '前端', '后端', '全栈'],
 }
@@ -199,7 +199,7 @@ export function assessRisk(item) {
 
 const normalizeKeyPart = value => String(value || '')
   .toLowerCase()
-  .replace(/\b(senior|junior|lead|staff|principal|remote|full[- ]?time|part[- ]?time|contract)\b/g, ' ')
+  .replace(/\b(senior|junior|lead|staff|principal|remote|full[-_ ]?time|part[-_ ]?time|contract)\b/g, ' ')
   .replace(/[^a-z0-9\u4e00-\u9fff]+/g, ' ')
   .trim()
   .replace(/\s+/g, ' ')
@@ -289,12 +289,70 @@ export function sourceHealth(source, now = Date.now()) {
   }
 }
 
-/** Enrich one job item in place-copy: skills, salaryNorm, risk. Idempotent. */
+// --- employmentType / level normalization (v0.5) ---------------------------
+// Raw feeds carry 40+ spellings (Full-Time / full_time / 德语长串…), which
+// made filtering unreliable. Canonical enums below are what the UI filters
+// on; the raw text is preserved in employmentTypeRaw / levelRaw.
+export const EMPLOYMENT_TYPES = ['全职', '兼职', '合同制', '自由职业', '实习', '远程', '未披露']
+export const LEVELS = ['入门', '中级', '高级', '专家/负责人', '未披露']
+
+export function normalizeEmploymentType(raw) {
+  const text = String(raw || '').trim()
+  if (!text || /未披露|unknown/i.test(text)) return '未披露'
+  if (/兼职|part[-_ ]?time|teilzeit|minijob/i.test(text)) return '兼职'
+  if (/实习|intern(ship)?|praktikum|werkstudent/i.test(text)) return '实习'
+  if (/自由职业|freelance|self[- ]?employed/i.test(text)) return '自由职业'
+  if (/全职|full[-_ ]?time|vollzeit|permanent|unbefristet/i.test(text)) return '全职'
+  if (/合同|contract|(?<!un)befristet|temporary|temp\b/i.test(text)) return '合同制'
+  if (/远程|remote/i.test(text)) return '远程'
+  return '未披露'
+}
+
+export function normalizeLevel(raw) {
+  const text = String(raw || '').trim()
+  if (!text || /未披露|unknown/i.test(text)) return '未披露'
+  if (/principal|staff|lead|head|director|vp|chief|负责人|专家|总监/i.test(text)) return '专家/负责人'
+  if (/senior|sr\.?|高级|资深/i.test(text)) return '高级'
+  if (/junior|jr\.?|entry|入门|初级|助理/i.test(text)) return '入门'
+  if (/mid|intermediate|中级/i.test(text)) return '中级'
+  return '未披露'
+}
+
+// Signal-specific anti-scam rules: course-selling / 私域引流 patterns that
+// are the main risk in social content (distinct from job scams).
+const SIGNAL_RISK_RULES = [
+  { points: 40, reason: '出现保证收益/稳赚/躺赚类承诺话术（卖课割韭菜常见）', pattern: /保证收益|稳赚|躺赚|日入过千|月入过万|guaranteed (income|profit)|get rich quick|easy money/i },
+  { points: 30, reason: '出现付费课程/社群强引流信号（限时名额、老师带单、私域催付）', pattern: /限时名额|老师带单|带你赚钱|付费(课程|社群|圈子).{0,10}(报名|加入|名额)|私信.{0,6}(报名|领取|加入)|加(我)?(微信|v信).{0,10}(领取|报名|带你)/i },
+  { points: 35, reason: '出现刷单/垫付/代收转账等涉嫌违法信号', pattern: /刷单|垫付|代收|跑分|出租(银行卡|支付账户)/i },
+  { points: 20, reason: '出现收益截图式宣传（截图不可核验，不代表真实收入）', pattern: /收益截图|到账截图|提现截图|晒收益/i },
+]
+
+export function assessSignalRisk(item) {
+  const text = `${item.title || ''}\n${item.description || ''}`
+  const reasons = []
+  let score = 0
+  for (const rule of SIGNAL_RISK_RULES) {
+    if (rule.pattern.test(text)) { score += rule.points; reasons.push(rule.reason) }
+  }
+  const level = score >= 40 ? 'high' : score >= 20 ? 'medium' : 'low'
+  return { level, score, reasons, note: '启发式风险提示，非作者定性；卖课/引流内容先核验主体、合同与退款规则。' }
+}
+
+/** Enrich one job/signal item in place-copy. Idempotent. */
 export function enrichItem(item) {
+  if (item.kind === 'signal') {
+    return { ...item, riskAssessment: assessSignalRisk(item) }
+  }
   if (item.kind !== 'job') return item
   const skills = extractSkills(`${item.title} ${item.description || ''}`, item.skills || [])
   const salaryNorm = item.salaryNorm ?? normalizeSalary(item.salary)
-  const enriched = { ...item, skills, salaryNorm }
+  const enriched = {
+    ...item, skills, salaryNorm,
+    employmentTypeRaw: item.employmentTypeRaw ?? item.employmentType,
+    levelRaw: item.levelRaw ?? item.level,
+    employmentType: normalizeEmploymentType(item.employmentTypeRaw ?? item.employmentType),
+    level: normalizeLevel(item.levelRaw ?? item.level),
+  }
   enriched.riskAssessment = assessRisk(enriched)
   return enriched
 }

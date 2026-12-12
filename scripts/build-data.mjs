@@ -19,6 +19,8 @@ import { contentHash } from '../server/connectors.mjs'
 import { platforms, sources } from '../server/platforms.mjs'
 import { Scheduler } from '../server/scheduler.mjs'
 import { Store } from '../server/store.mjs'
+import { aggregateDiscovery } from '../src/discovery.ts'
+import { opportunities as referenceSeeds } from '../src/data.ts'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 export const DESCRIPTION_LIMIT = 1500
@@ -53,6 +55,7 @@ export function trimCatalogForStatic(snapshot, { descriptionLimit = DESCRIPTION_
     mode: 'static',
     stats: {
       jobs: items.filter(item => item.kind === 'job').length,
+      signals: items.filter(item => item.kind === 'signal').length,
       platforms: items.filter(item => item.kind === 'platform').length,
       connectedFeeds: snapshot.stats?.connectedFeeds ?? 0,
       feedTotal: snapshot.stats?.feedTotal ?? 0,
@@ -60,6 +63,8 @@ export function trimCatalogForStatic(snapshot, { descriptionLimit = DESCRIPTION_
       dedupedRemoved: snapshot.stats?.dedupedRemoved ?? 0,
       archivedTotal: snapshot.stats?.archivedTotal ?? archived.length,
     },
+    // 商机发现聚合：由本轮真实收集数据计算（启发式趋势，非市场调研）
+    discovery: aggregateDiscovery([...items, ...referenceSeeds]),
     scheduler: {
       running: false,
       activeSources: [],
@@ -196,7 +201,7 @@ export function seedStoreFromCatalog(store, previous) {
 export function prepareDueSources(store, now = Date.now()) {
   let forced = 0
   for (const source of store.sources()) {
-    if (source.disabled || source.kind !== 'jobs') continue
+    if (source.disabled || source.kind === 'platform') continue
     const coolingDown = ['limited', 'blocked'].includes(source.status)
       && source.nextRun && Date.parse(source.nextRun) > now
     if (coolingDown) continue
@@ -226,6 +231,35 @@ async function readPrevious(seedPath) {
   return null
 }
 
+const xmlEscape = value => String(value || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+/** Own RSS feed: latest jobs + signals, static-generated each build. Pure. */
+export function buildFeedXml(data, { limit = 50 } = {}) {
+  const entries = [...(data.items || [])]
+    .filter(item => (item.kind === 'job' || item.kind === 'signal') && item.source?.url)
+    .sort((a, b) => String(b.publishedAt || b.changedAt || '').localeCompare(String(a.publishedAt || a.changedAt || '')))
+    .slice(0, limit)
+  const items = entries.map(item => `    <item>
+      <title>${xmlEscape(`[${item.kind === 'signal' ? '全网信号' : '真实招募'}] ${item.title}`)}</title>
+      <link>${xmlEscape(item.source.url)}</link>
+      <guid isPermaLink="false">${xmlEscape(item.id)}</guid>
+      <pubDate>${new Date(item.publishedAt || item.changedAt || data.generatedAt).toUTCString()}</pubDate>
+      <description>${xmlEscape(`${item.platform} · ${item.subtitle || ''}。${String(item.descriptionExcerpt || item.description || '').slice(0, 300)}（盈路聚合，来源声明，非收益承诺）`)}</description>
+    </item>`).join('\n')
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>盈路 EarningRouter · 每日新机会与全网信号</title>
+    <link>https://xiyangsuna.github.io/EarningRouter/</link>
+    <description>公开来源聚合的赚钱机会与全网信号（YouTube/Telegram 等），每小时更新，非收益承诺。</description>
+    <language>zh-CN</language>
+    <lastBuildDate>${new Date(data.generatedAt).toUTCString()}</lastBuildDate>
+${items}
+  </channel>
+</rss>
+`
+}
+
 export async function buildData({ outPath, seedPath } = {}) {
   const out = outPath || path.join(root, 'docs', 'data.json')
   const seed = seedPath || out
@@ -249,6 +283,7 @@ export async function buildData({ outPath, seedPath } = {}) {
     const detailsOut = path.join(path.dirname(out), 'details.json')
     const tmpOut = `${out}.tmp-${process.pid}`
     const tmpDetails = `${detailsOut}.tmp-${process.pid}`
+    await writeFile(path.join(path.dirname(out), 'feed.xml'), buildFeedXml(data), 'utf8')
     await writeFile(tmpDetails, `${detailsSerialized}\n`, 'utf8')
     await writeFile(tmpOut, `${JSON.stringify(data)}\n`, 'utf8')
     await rename(tmpDetails, detailsOut)
@@ -272,9 +307,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const ready = data.sources.filter(source => source.status === 'ready').length
     const problem = data.sources.filter(source => !['ready', 'disabled'].includes(source.status))
     console.log(`公网数据已生成：${path.relative(root, out)} 首屏索引（${(bytes / 1024).toFixed(0)} KiB）+ details.json 详情懒加载（${(detailsBytes / 1024).toFixed(0)} KiB）`)
-    console.log(`条目 ${data.items.length}（真实职位 ${data.stats.jobs} · 平台入口 ${data.stats.platforms} · 已归档 ${data.archived.length} · 跨源去重合并 ${data.stats.dedupedRemoved} 条），来源就绪 ${ready}/${data.sources.length}，种子条目 ${seeded.items}，本轮强制刷新职位源 ${forced} 个`)
-    for (const source of data.sources.filter(entry => entry.kind === 'jobs')) {
-      console.log(`职位源：${source.name} · ${source.status} · ${source.count} 条 · 健康度 ${source.health?.score ?? '—'}（${source.health?.label ?? ''}）`)
+    console.log(`条目 ${data.items.length}（真实职位 ${data.stats.jobs} · 全网信号 ${data.stats.signals ?? 0} · 平台入口 ${data.stats.platforms} · 已归档 ${data.archived.length} · 跨源去重合并 ${data.stats.dedupedRemoved} 条），来源就绪 ${ready}/${data.sources.length}，种子条目 ${seeded.items}，本轮强制刷新职位源 ${forced} 个`)
+    for (const source of data.sources.filter(entry => entry.kind !== 'platform')) {
+      console.log(`来源：${source.name} · ${source.status} · ${source.count} 条 · 健康度 ${source.health?.score ?? '—'}（${source.health?.label ?? ''}）`)
     }
     const riskCounts = { low: 0, medium: 0, high: 0 }
     for (const item of data.items) if (item.riskAssessment) riskCounts[item.riskAssessment.level]++

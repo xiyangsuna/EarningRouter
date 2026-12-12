@@ -63,6 +63,7 @@ export function normalizeCatalog(raw: unknown, mode: CatalogMode): Catalog {
     mode,
     stats: {
       jobs: numberOr(stats.jobs, items.filter(item => item.kind === 'job').length),
+      signals: numberOr(stats.signals, items.filter(item => item.kind === 'signal').length),
       platforms: numberOr(stats.platforms, items.filter(item => item.kind === 'platform').length),
       connectedFeeds: numberOr(stats.connectedFeeds, 0),
       feedTotal: numberOr(stats.feedTotal, 0),

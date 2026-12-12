@@ -115,7 +115,7 @@ test('seeding keeps last-good items and hourly forcing respects cooldown', async
     // Last-good job survives in the snapshot even though nothing collected.
     const snapshot = store.snapshot()
     assert.ok(snapshot.items.some(item => item.id === 'himalayas-old'))
-    assert.equal(snapshot.stats.platforms, 33)
+    assert.equal(snapshot.stats.platforms, 48)
   } finally { store.close() }
 })
 

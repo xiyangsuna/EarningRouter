@@ -3,7 +3,10 @@ export type Mode = 'online' | 'offline' | 'hybrid'
 export type Budget = 'zero' | 'low' | 'medium' | 'high' | 'unknown'
 export type Region = 'global' | 'CN' | 'NA' | 'EU' | 'APAC' | 'LATAM' | 'MENA' | 'unknown'
 export type Difficulty = '入门' | '进阶' | '专业' | '未知'
-export type OpportunityKind = 'platform' | 'job' | 'reference'
+export type OpportunityKind = 'platform' | 'job' | 'reference' | 'signal'
+// 信号来源方式：auto 自动收集（YouTube RSS / Telegram 公开预览）、
+// directory 精选目录（X/小红书/抖音/B站/知乎账号+官方链接）、imported 用户导入链接。
+export type SignalOrigin = 'auto' | 'directory' | 'imported'
 
 export const categories: { id: CategoryId; name: string; short: string; description: string }[] = [
   { id: 'freelance', name: '技能接单', short: '技能接单', description: '把你的专业，变成客户需要的服务' },
@@ -19,7 +22,9 @@ export const categories: { id: CategoryId; name: string; short: string; descript
 export const regionNames: Record<Region, string> = { global: '明确全球远程', CN: '中国大陆', NA: '北美', EU: '欧洲', APAC: '亚太', LATAM: '拉美', MENA: '非洲 / 中东', unknown: '地区待核验' }
 export const modeNames: Record<Mode, string> = { online: '线上项目', offline: '实体项目', hybrid: '线上 + 线下' }
 export const budgetNames: Record<Budget, string> = { zero: '无需新增资金', low: '低于 $100', medium: '$100–1,000', high: '$1,000 以上', unknown: '来源未披露' }
-export const kindNames: Record<OpportunityKind, string> = { platform: '平台变现', job: '真实招募', reference: '参考模式' }
+export const kindNames: Record<OpportunityKind, string> = { platform: '平台变现', job: '真实招募', reference: '参考模式', signal: '全网信号' }
+export const signalOriginNames: Record<SignalOrigin, string> = { auto: '自动收集', directory: '精选目录', imported: '我的导入' }
+export const signalTopics = ['副业', '远程工作', '跨境电商', 'AI变现', '自由职业', '内容创作', '本地生意'] as const
 
 export type Opportunity = {
   id: string
@@ -68,10 +73,16 @@ export type Opportunity = {
   hasDetail?: boolean
   metadata?: { title: string; description: string; finalURL: string } | null
   orderAccess?: string
+  employmentTypeRaw?: string
+  levelRaw?: string
+  // 全网信号字段（kind === 'signal'）
+  origin?: SignalOrigin
+  signalPlatform?: string
+  signalTopic?: string
 }
 
 export type SourceState = {
-  id: string; name: string; url: string; docs: string; kind: 'jobs' | 'platform'; scope: string
+  id: string; name: string; url: string; docs: string; kind: 'jobs' | 'platform' | 'signals'; scope: string
   attribution?: string; status: string; error: string | null; lastAttempt: string | null; lastSuccess: string | null
   nextRun: string | null; count: number; complete: boolean; totalAvailable?: number | null; intervalMs: number; disabled?: string
   health?: { score: number; label: string; note: string }
@@ -79,8 +90,9 @@ export type SourceState = {
 export type Catalog = {
   items: Opportunity[]; archived: Opportunity[]; sources: SourceState[]; generatedAt: string
   runs: { sourceId: string; finishedAt: string; status: string; count: number; message: string | null }[]
-  stats: { jobs: number; platforms: number; connectedFeeds: number; feedTotal?: number; checkedPlatforms: number; dedupedRemoved?: number; archivedTotal?: number }
+  stats: { jobs: number; signals?: number; platforms: number; connectedFeeds: number; feedTotal?: number; checkedPlatforms: number; dedupedRemoved?: number; archivedTotal?: number }
   detailsFile?: string
+  discovery?: unknown
   // 'local' = served by the Node data service; 'static' = public GitHub
   // Pages snapshot (docs/data.json, refreshed hourly by GitHub Actions).
   mode?: 'local' | 'static'
@@ -118,6 +130,10 @@ const seeds: Record<CategoryId, Seed[]> = {
     ['ebooks', '实用电子书与指南', '把经验整理成可交付的答案', 'Gumroad', 'online', 'zero', '入门', '数字内容销售', ['写作', '领域经验'], '围绕具体问题制作电子书、工作手册或指南，先验证读者需求，再通过样章展示实际内容。'],
     ['micro-saas', '轻量 SaaS 工具', '从一个小问题，做一款小产品', '独立网站', 'online', 'medium', '专业', '订阅 / 使用量收费', ['编程', '产品设计'], '为细分用户提供在线软件，如预约、报表或行业管理工具。先验证付费需求，再投入开发与云服务。'],
     ['plugins', '浏览器扩展与插件', '在熟悉的工具里，增加一点效率', '开发者商店', 'online', 'low', '专业', '付费功能 / 授权销售', ['编程', '用户体验'], '开发解决具体工作需求的浏览器扩展或软件插件，遵守商店规则，尤其注意用户数据权限。'],
+    ['ai-agent-store', 'AI 智能体应用', '把提示词与流程，做成可复用的助手', '扣子 / Poe', 'online', 'low', '进阶', '应用分成 / 订阅收入', ['AI工具', '产品设计'], '在扣子、Poe 等平台搭建面向具体场景的 AI 智能体（客服、写作、学习助手），靠平台分成或订阅变现；先验证真实使用量，核验平台分成与内容政策，不把调用量宣传当收入。'],
+    ['ai-design-service', 'AI 辅助设计服务', '用 AI 提速，交付仍靠专业把关', '独立接单', 'online', 'low', '进阶', '按项目收费', ['AI工具', '平面设计'], '用 AI 生成初稿再人工精修，交付海报、商品图与社媒素材；明确商用授权与素材来源，客户付费买的是可交付成果不是提示词。'],
+    ['prompt-products', '提示词与工作流模板', '把验证过的方法，打包出售', 'Gumroad', 'online', 'zero', '入门', '模板销售收入', ['AI工具', '写作'], '把自己真实验证过的提示词、工作流与自动化模板整理成产品出售，附使用说明与效果边界，不承诺照做必赚钱。'],
+    ['ai-data-service', 'AI 数据与标注服务', '为模型应用，准备干净的数据', '数据服务平台', 'online', 'zero', '入门', '按任务 / 工时结算', ['细心', '规则理解'], '为合规平台做数据标注、质检与内容审核，核验任务内容与结算，不支付入职押金，不接触来路不明的敏感数据。'],
     ['spreadsheets', '表格与工作流产品', '把复杂工作，变成清晰的模板', 'Gumroad', 'online', 'zero', '进阶', '模板销售 / 定制收费', ['表格', '业务分析'], '制作预算、库存、经营分析等表格模板，提供示例数据与使用说明，不将模板宣传为投资决策保证。'],
   ],
   commerce: [
@@ -134,6 +150,8 @@ const seeds: Record<CategoryId, Seed[]> = {
     ['newsletter', '垂直领域邮件通讯', '让值得读的信息，抵达对的人', '独立邮件工具', 'online', 'low', '进阶', '订阅 / 赞助收入', ['写作', '领域经验'], '围绕明确主题持续编写通讯，以公开内容建立信任，再提供付费订阅或合规赞助，遵守邮件与隐私法规。'],
     ['online-course', '专业技能在线课程', '教会别人，你真正擅长的事', 'Udemy', 'online', 'low', '进阶', '课程销售 / 平台分成', ['教学', '领域经验'], '把可以演示和练习的专业技能制作成课程，核验平台教学规范、促销及收入分成，不夸大学习成果。'],
     ['podcast', '垂直播客制作', '用声音，建立更长久的连接', '播客分发平台', 'online', 'medium', '进阶', '赞助 / 会员 / 服务收入', ['音频制作', '采访'], '围绕具体行业或兴趣制作原创播客，积累稳定听众后探索赞助与会员，使用获得许可的音乐与录音。'],
+    ['ai-short-video', 'AI 辅助短视频账号', '用 AI 提速生产，靠内容留住人', '抖音 / 视频号', 'online', 'low', '进阶', '广告 / 带货佣金 / 赞助', ['视频制作', 'AI工具'], '用 AI 辅助选题、脚本与剪辑运营垂直账号，变现靠平台激励、带货佣金或赞助；遵守平台 AI 内容标识规则，不搬运洗稿，不承诺涨粉变现。'],
+    ['live-commerce-host', '直播带货主播服务', '帮商家把直播间跑起来', '抖音 / 快手', 'hybrid', 'low', '进阶', '时薪 / 销售分成', ['表达能力', '选品'], '为商家提供直播讲解与场控服务，按时薪或分成结算；核验商品资质与宣传合规，拒绝虚假宣传与刷单，收入随场次与转化变化。'],
     ['brand-content', '品牌 UGC 内容制作', '不必有大流量，也能做好内容', '独立接单', 'hybrid', 'low', '进阶', '按内容 / 授权范围收费', ['视频制作', '商品表达'], '为品牌制作真实的产品展示和使用内容，收入来自制作与素材授权，而非保证曝光，不提供虚假评价。'],
   ],
   local: [
@@ -142,6 +160,10 @@ const seeds: Record<CategoryId, Seed[]> = {
     ['pet-care', '宠物照看与遛狗', '把耐心和责任，变成一份服务', 'Rover / 本地服务', 'offline', 'low', '进阶', '按次 / 天收费', ['宠物照护', '客户沟通'], '为有需求的宠物家庭提供照看、寄养或遛狗，核验当地法规、平台覆盖、保险以及应急处理能力。'],
     ['local-tutoring', '语言与技能辅导', '把一项专长，教给身边的人', '本地预约', 'hybrid', 'low', '进阶', '按课时 / 课程收费', ['教学', '领域经验'], '为成人提供语言、乐器或办公技能辅导，按当地法规开展，涉及未成年人或职业认证需额外核验资格。'],
     ['event-photography', '活动与商业摄影', '记录重要时刻，交付专业影像', '独立摄影服务', 'offline', 'high', '专业', '拍摄费 + 使用授权费', ['摄影', '客户沟通'], '承接活动、产品或人像摄影，约定拍摄时长、交付数量、肖像授权和恶劣天气等实际执行条件。'],
+    ['elder-companion', '银发陪诊与陪护', '陪老人把就医这件事办顺', '本地预约', 'offline', 'low', '进阶', '按次 / 按天收费', ['客户服务', '耐心'], '陪同就医、取药与日常陪护，明确服务边界（不替代医疗护理），核验当地对陪诊服务的要求与责任保险，先从熟人转介小规模开始。'],
+    ['moving-help', '搬家与大件搬运', '用体力和靠谱，换真实订单', '本地服务', 'offline', 'medium', '入门', '按单收费', ['动手能力', '安全驾驶'], '承接同城搬家与大件搬运，计入车辆、油费与人工成本，约定物品损坏责任与楼层费用，核验货运相关许可。'],
+    ['home-organizing', '上门收纳整理', '让家恢复秩序，也是一种服务', '本地预约', 'offline', 'low', '进阶', '按小时 / 按空间收费', ['收纳', '客户服务'], '提供衣橱、厨房等空间收纳服务，先做样板案例积累口碑，明确服务范围与贵重物品处理方式，尊重客户隐私。'],
+    ['stall-helper', '市集摊位代运营', '帮摊主把周末市集跑起来', '本地市集', 'hybrid', 'low', '入门', '服务费 / 销售分成', ['选品', '客户服务'], '为手作或农产品摊主提供选品、陈列与售卖支持，按服务费或分成结算；先核验市集规则与摊位资格，不囤货不垫资。'],
     ['garden-care', '园艺与庭院维护', '为一方小院，提供持续照料', '本地服务', 'offline', 'medium', '进阶', '单次 / 定期维护收费', ['园艺', '动手能力'], '提供基础修剪、种植和庭院养护，避免超出资质的树木高空作业与农药处理，核验工具与责任保险。'],
   ],
   retail: [
@@ -150,6 +172,11 @@ const seeds: Record<CategoryId, Seed[]> = {
     ['repair-workshop', '小型维修工作室', '延长物品寿命，提供实际价值', '本地商圈', 'offline', 'high', '专业', '维修服务费 + 配件毛利', ['维修', '经营管理'], '围绕熟悉的设备或物品提供维修，约定检测费、保修与客户数据处理，不承接无资质的高风险项目。'],
     ['creative-workshops', '手作体验工作坊', '让一门手艺，成为一种体验', '本地活动', 'hybrid', 'medium', '进阶', '活动门票 / 材料包销售', ['手工制作', '教学'], '举办小班手作、插画或园艺活动，先以合规共享场地试运行，计入材料、场地、安全和退款成本。'],
     ['weekend-market', '周末市集小摊', '用小规模试卖，验证你的商品', '本地市集', 'offline', 'medium', '入门', '商品销售毛利', ['选品', '客户服务'], '通过合法市集售卖原创或授权商品，先核验摊位条件与客流，控制备货，食品类需单独许可。'],
+    ['community-group-buy', '社区团购团长', '用邻里信任，做小而稳的分发', '团购平台', 'hybrid', 'low', '入门', '销售佣金', ['社群运营', '客户服务'], '在合规团购平台担任团长，负责推广、收货与售后协调；佣金随单量变化，先核验平台规则与自提点条件，不囤货压资金。'],
+    ['snack-stall', '夜市小吃摊', '从一道招牌，验证真实人流', '夜市 / 市集', 'offline', 'medium', '进阶', '餐饮销售毛利', ['餐饮', '经营管理'], '在允许经营的夜市或市集售卖单一招牌小吃，先测人流与复购，核验食品经营许可、摊位费与水电条件，控制备货损耗。'],
+    ['flower-studio', '花艺工作室', '用审美和时令，做有温度的生意', '本地预约', 'hybrid', 'medium', '进阶', '花礼销售 / 活动布置收费', ['花艺', '客户服务'], '预约制花礼与小型活动布置，按订单采购鲜花减少损耗；先积累作品与企业客户，计入花材损耗与配送成本。'],
+    ['pet-grooming', '宠物洗护小店', '围绕毛孩子，做复购生意', '本地商圈', 'offline', 'high', '进阶', '洗护 / 寄养收费', ['宠物照护', '经营管理'], '提供宠物洗澡、美容与寄养，核验当地经营许可、动物防疫与责任保险，租金与人工是主要固定成本，先验证周边养宠密度。'],
+    ['vending-route', '自助售货机点位', '选对点位，让机器替你守店', '线下点位', 'hybrid', 'high', '进阶', '商品销售毛利', ['选品', '资产管理'], '在写字楼、宿舍等合规点位投放售货机，核验点位合同、电费与补货成本；点位质量决定成败，不盲目多点扩张。'],
     ['recommerce-shop', '社区二手寄售店', '让闲置流动，也让社区连接', '本地商圈', 'hybrid', 'high', '进阶', '寄售佣金 / 购销差价', ['鉴别', '经营管理'], '为社区提供二手物品寄售，明确所有权、佣金、保管和未售出处理，租金与仓储是主要固定成本。'],
   ],
   rental: [
