@@ -39,6 +39,14 @@ try {
   await expect(page.locator('.project-card').first()).toBeVisible()
   await expect(page.locator('.sync-banner')).toContainText('公网版数据更新于')
 
+  // 真实项目库 is the default tab with platform filter; 全平台 view lists tiers
+  await expect(page.locator('.kind-tabs button.active')).toContainText('真实项目库')
+  await page.getByLabel('来源平台').selectOption('X')
+  await expect(page.locator('.project-card').first()).toBeVisible()
+  await page.getByRole('button', { name: /全平台/ }).first().click()
+  await expect(page.locator('.platform-card').first()).toBeVisible()
+  await page.getByRole('button', { name: /发现项目/ }).first().click()
+
   // 全网信号 tab: keyword search entries + import form + signal cards
   await page.getByRole('group', { name: '数据类型' }).getByRole('button', { name: /全网信号/ }).click()
   await expect(page.locator('.signal-panel')).toBeVisible()

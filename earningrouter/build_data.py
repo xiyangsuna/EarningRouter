@@ -58,6 +58,9 @@ def trim_catalog_for_static(snapshot: dict, description_limit=DESCRIPTION_LIMIT,
         "stats": {
             "jobs": sum(1 for it in items if it["kind"] == "job"),
             "signals": sum(1 for it in items if it["kind"] == "signal"),
+            "projects": sum(1 for it in items if it["kind"] == "project"),
+            "projectByPlatform": stats.get("projectByPlatform", {}),
+            "projectByCategory": stats.get("projectByCategory", {}),
             "platforms": sum(1 for it in items if it["kind"] == "platform"),
             "connectedFeeds": stats.get("connectedFeeds", 0),
             "feedTotal": stats.get("feedTotal", 0),
@@ -249,12 +252,12 @@ def _rfc822(iso: str) -> str:
 def build_feed_xml(data: dict, limit: int = 50) -> str:
     entries = sorted(
         [it for it in data.get("items") or []
-         if it.get("kind") in ("job", "signal") and (it.get("source") or {}).get("url")],
+         if it.get("kind") in ("job", "signal", "project") and (it.get("source") or {}).get("url")],
         key=lambda it: str(it.get("publishedAt") or it.get("changedAt") or ""), reverse=True,
     )[:limit]
     items = "\n".join(
         f"""    <item>
-      <title>{_xml_escape(f"[{'全网信号' if it['kind'] == 'signal' else '真实招募'}] {it['title']}")}</title>
+      <title>{_xml_escape(f"[{'真实项目' if it['kind'] == 'project' else '全网信号' if it['kind'] == 'signal' else '真实招募'}] {it['title']}")}</title>
       <link>{_xml_escape(it['source']['url'])}</link>
       <guid isPermaLink="false">{_xml_escape(it['id'])}</guid>
       <pubDate>{_rfc822(it.get('publishedAt') or it.get('changedAt') or data['generatedAt'])}</pubDate>
@@ -315,7 +318,7 @@ def print_build_report(result: dict) -> None:
     print(f"公网数据已生成：{result['out']} 首屏索引（{size / 1024:.0f} KiB）"
           f"+ details.json 详情懒加载（{details_size / 1024:.0f} KiB）")
     stats = data["stats"]
-    print(f"条目 {len(data['items'])}（真实职位 {stats['jobs']} · 全网信号 {stats['signals']} · "
+    print(f"条目 {len(data['items'])}（真实项目卡 {stats.get('projects', 0)} · 真实职位 {stats['jobs']} · 全网信号 {stats['signals']} · "
           f"平台入口 {stats['platforms']} · 已归档 {len(data['archived'])} · "
           f"跨源去重合并 {stats['dedupedRemoved']} 条），来源就绪 {ready}/{len(data['sources'])}，"
           f"种子条目 {result['seeded']['items']}，本轮强制刷新职位源 {result['forced']} 个")

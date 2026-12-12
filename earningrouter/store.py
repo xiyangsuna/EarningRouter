@@ -7,6 +7,7 @@ import time
 
 from .connectors import content_hash, platform_item
 from .enrich import dedupe_jobs, enrich_item, source_health
+from .projects import build_project_library
 from .textutil import iso_now, parse_iso_ms
 
 ARCHIVED_LIMIT = 300
@@ -170,6 +171,10 @@ class Store:
             if not prior or str(item.get("fetchedAt") or "") > str(prior.get("fetchedAt") or ""):
                 by_url[key] = item
         deduped = dedupe_jobs(list(by_url.values()))
+        # 真实项目库：信号加工 + 精选帖子，每张卡带原文链接（见 projects.py）
+        project_cards, project_stats = build_project_library(
+            deduped["items"], iso_now(now)[:10])
+        deduped = {**deduped, "items": [*deduped["items"], *project_cards]}
         archive = sorted(archive_all, key=lambda it: str(it.get("changedAt") or ""),
                          reverse=True)[:ARCHIVED_LIMIT]
         feed_sources = [s for s in sources if s["kind"] == "jobs"]
@@ -184,6 +189,9 @@ class Store:
             "stats": {
                 "jobs": sum(1 for it in deduped["items"] if it["kind"] == "job"),
                 "signals": sum(1 for it in deduped["items"] if it["kind"] == "signal"),
+                "projects": project_stats["total"],
+                "projectByPlatform": project_stats["byPlatform"],
+                "projectByCategory": project_stats["byCategory"],
                 "platforms": sum(1 for it in enriched if it["kind"] == "platform"),
                 "connectedFeeds": sum(1 for s in feed_sources if s.get("lastSuccess")),
                 "feedTotal": sum(1 for s in feed_sources if not s.get("disabled")),

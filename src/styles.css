@@ -820,3 +820,24 @@ html[data-theme="dark"] .signal-keywords b, html[data-theme="dark"] .signal-impo
 html[data-theme="dark"] .discovery-card { background: #1c2420; border-color: #33413a; }
 html[data-theme="dark"] .discovery-card-head h2, html[data-theme="dark"] .discovery-steps b { color: #d8e4dc; }
 html[data-theme="dark"] .discovery-filters select { background: #1c2420; color: #d8e4dc; border-color: #33413a; }
+
+/* 真实项目库 */
+.project-filter-row { margin-top: 10px; }
+.project-source-cta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 14px 0; }
+.project-source-cta span { font-size: 12px; opacity: .75; }
+.kind-project .card-title-button h3 { line-height: 1.35; }
+
+/* 全平台视图 */
+.platform-group { margin: 28px 0; }
+.platform-group h2 { font-size: 20px; display: flex; gap: 10px; align-items: baseline; }
+.platform-group h2 span { font-size: 12px; opacity: .65; font-weight: 400; }
+.platform-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin-top: 14px; }
+.platform-card { border: 1px solid var(--border, #e3e8e3); border-radius: 14px; padding: 16px; background: var(--card, transparent); }
+.platform-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.tier-tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+.tier-project { color: #1d7a4f; } .tier-auto { color: #2563eb; }
+.tier-directory { color: #b45309; } .tier-entry { color: #6b7280; }
+.platform-card p { font-size: 13px; opacity: .8; line-height: 1.55; min-height: 40px; }
+.platform-counts { display: flex; gap: 14px; font-size: 12px; opacity: .85; margin: 8px 0; }
+.platform-actions { display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; }
+.platform-actions button, .platform-actions a { display: inline-flex; align-items: center; gap: 3px; background: none; border: none; cursor: pointer; color: inherit; text-decoration: underline; padding: 0; font-size: 13px; }

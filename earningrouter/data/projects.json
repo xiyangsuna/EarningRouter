@@ -1,0 +1,709 @@
+{
+ "note": "精选真实项目帖子：逐条公开核验链接/作者，收益为作者自述未核验；X 经第三方引用页逐字核验 status 链接，小红书经引用页核验（3条具体笔记+3条账号入口已标注）。",
+ "projects": [
+  {
+   "platform": "X",
+   "author": "@tibo_maker",
+   "url": "https://x.com/tibo_maker/status/2045460847833551084",
+   "publishedAt": null,
+   "title": "Revid.ai 等 AI 产品组合",
+   "summary": "收购 Typeframes（当时 $2K MRR）改造成 AI 短视频产品 Revid.ai，扩充 Outrank/SuperX/Feather 产品组合。",
+   "revenueClaim": "$600,000/mo（作者自述，引用页 as of 2026-04-18）",
+   "category": "AI工具变现",
+   "steps": [
+    "收购已有小产品 Typeframes",
+    "改造成 AI 短视频产品并扩充产品组合"
+   ],
+   "riskNote": "收入为作者自述经第三方引用，未独立审计；收购小产品需尽调真实收入与代码质量",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "X",
+   "author": "@damengchen",
+   "url": "https://x.com/damengchen/status/1993489819167866938",
+   "publishedAt": null,
+   "title": "Testimonial.to 与 PDF.ai 独立开发",
+   "summary": "从零做 Testimonial.to 解决收集用户评价痛点，后收购 PDF.ai，2021 年辞职全职独立开发。",
+   "revenueClaim": "$109,000/mo（作者自述，as of 2025-11-25）",
+   "category": "AI工具变现",
+   "steps": [
+    "从零做解决具体痛点的小产品",
+    "收购相邻产品扩充产品线"
+   ],
+   "riskNote": "作者自述经第三方引用，未审计；多年积累不可速成复制",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "X",
+   "author": "@yongfook",
+   "url": "https://x.com/yongfook/status/1969022369336356874",
+   "publishedAt": null,
+   "title": "Bannerbear 图片/视频生成 API",
+   "summary": "面向开发者的自动化图片和视频生成 API，简单技术栈长期维护单个产品。",
+   "revenueClaim": "$83,333/mo（作者自述，as of 2025-09-19）",
+   "category": "AI工具变现",
+   "steps": [
+    "做面向开发者的生成 API",
+    "简单技术栈长期维护单产品"
+   ],
+   "riskNote": "作者自述经第三方引用；API 产品需持续运维与客户支持",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "X",
+   "author": "@levelsio",
+   "url": "https://x.com/levelsio/status/1899596115210891751",
+   "publishedAt": "2025-03-11",
+   "title": "fly.pieter.com 浏览器飞行游戏广告变现",
+   "summary": "免费多人浏览器飞行游戏上线 17 天，靠游戏内品牌飞机/飞艇/广告牌广告位变现，Stripe 付款链接月订阅出售。",
+   "revenueClaim": "$87,000 MRR（作者自述，2025-03-11）",
+   "category": "AI工具变现",
+   "steps": [
+    "用 AI 编程工具快速做免费浏览器游戏并公开构建",
+    "游戏内设置品牌广告位",
+    "Stripe 付款链接按月出售广告位"
+   ],
+   "riskNote": "个案爆发不可复制；广告收入依赖流量与品牌预算",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "X",
+   "author": "@levelsio",
+   "url": "https://x.com/levelsio/status/1896690611257844116",
+   "publishedAt": null,
+   "title": "AI 游戏卖广告位 10 天收入",
+   "summary": "AI 飞行模拟游戏先卖升级，后卖飞艇广告位，大额订单带动其他品牌跟进。",
+   "revenueClaim": "$38,360 / 10 天（作者自述，经 HN 转述）",
+   "category": "内容带货",
+   "steps": [
+    "上线 AI 游戏获取流量",
+    "出售游戏内升级与品牌广告位",
+    "借大额订单带动品牌跟进"
+   ],
+   "riskNote": "作者自述转述；流量爆发为个案",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "X",
+   "author": "@marclou",
+   "url": "https://x.com/marclou/status/2096911867516252385",
+   "publishedAt": null,
+   "title": "36 个创业项目累计收入复盘",
+   "summary": "公开宣称 36 个项目、单人无投资人，约 50% 项目零收入，高频小项目组合下注。",
+   "revenueClaim": "约 $3M 累计收入 / 36 个项目（作者自述）",
+   "category": "数字产品",
+   "steps": [
+    "高频做小项目组合下注",
+    "公开构建分享收入数字获客",
+    "失败项目快速放弃"
+   ],
+   "riskNote": "半数项目零收入；累计口径非月收入",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "X",
+   "author": "@marclou",
+   "url": "https://x.com/marclou/status/1947082314468798520",
+   "publishedAt": null,
+   "title": "单功能产品 + Stripe + 全渠道发布打法",
+   "summary": "做单功能产品、落地页放 Stripe 付款链接、在各平台发布的方法帖。",
+   "revenueClaim": null,
+   "category": "数字产品",
+   "steps": [
+    "只做一个功能的产品",
+    "落地页放 Stripe 付款链接",
+    "Product Hunt/HN/Reddit/X 全渠道发布"
+   ],
+   "riskNote": "方法帖无该帖收入数字；发布不等于有需求",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "X",
+   "author": "@yasser_elsaid_",
+   "url": "https://x.com/yasser_elsaid_/status/2056394356769366166",
+   "publishedAt": null,
+   "title": "Chatbase 达到 $10M ARR",
+   "summary": "从 ChatGPT for PDF 演示起步，两周 MVP、X 发演示视频立即开放付费，扩展为客服 Agent 平台。",
+   "revenueClaim": "$10M ARR（作者自述，2026 年 5 月）",
+   "category": "AI工具变现",
+   "steps": [
+    "抓 API 窗口做两周 MVP",
+    "X 发演示视频并立即开放付费",
+    "扩展为客服 Agent 平台"
+   ],
+   "riskNote": "窗口期个案；竞争与模型成本风险",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "X",
+   "author": "@yihui_indie",
+   "url": "https://x.com/yihui_indie/status/2121263652007444616",
+   "publishedAt": "2026-11-13",
+   "title": "中文独立开发：个人产品 MRR 过 $6k",
+   "summary": "Skillry（Agent Skill 库）与 BizPeel（带 MCP 增长研究库）；先用内容和课程积累分发。",
+   "revenueClaim": "个人 MRR 刚超 $6,000（作者自述，TrustMRR 公开合计约 $7,388 可部分对照）",
+   "category": "AI工具变现",
+   "steps": [
+    "先用内容积累分发资产",
+    "给 Agent 做 Skill 库与 MCP 数据工具",
+    "开发前先想清获客"
+   ],
+   "riskNote": "卖课数字无法核实；独立开发前期基本无收入",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "X",
+   "author": "@jongall45",
+   "url": "https://x.com/jongall45/status/2120567744244408372",
+   "publishedAt": "2026-11-11",
+   "title": "Frontrun 突破 $10k MRR",
+   "summary": "监控 X 关注关系提前发现融资前创业公司的 B2B 数据工具，零付费广告。",
+   "revenueClaim": "$10,139.25 MRR（作者自述截图，2026-11-11）",
+   "category": "AI工具变现",
+   "steps": [
+    "把手工 deal sourcing 流程自动化",
+    "$99/$199 月订阅面向 B2B",
+    "X 发信号收据获客+程序化 SEO"
+   ],
+   "riskNote": "B2B 数据合规与平台规则风险",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "X",
+   "author": "@bowlcutWiz",
+   "url": "https://x.com/bowlcutWiz/status/2002984742040617078",
+   "publishedAt": "2025-12-22",
+   "title": "AI Designer vibe coding 展示",
+   "summary": "用 Cursor/Claude Code 做 AI UI 设计工具，公开构建每日更新。",
+   "revenueClaim": "后续 TrustMRR 同步 $8,338 MRR（2026-11-02，非本帖宣称）",
+   "category": "AI工具变现",
+   "steps": [
+    "用 AI 编程工具做设计工具",
+    "公开构建每日更新 MRR"
+   ],
+   "riskNote": "收入为后续第三方同步，非本帖宣称",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "X",
+   "author": "@DanielSmidstrup",
+   "url": "https://x.com/DanielSmidstrup/status/2111860161870532857",
+   "publishedAt": "2026-10-18",
+   "title": "5 天做出 ClimbX 基础版",
+   "summary": "X 增长助手，$29/月订阅；作者称收入大头来自 X 付费帖而非产品。",
+   "revenueClaim": "后续 TrustMRR 同步 $1,276 MRR（2026-11-02，非本帖宣称）",
+   "category": "AI工具变现",
+   "steps": [
+    "AI 编程约 5 天做基础版",
+    "订阅收费+低价试用"
+   ],
+   "riskNote": "增长难，收入结构与宣称需区分",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "X",
+   "author": "@bridgemindai",
+   "url": "https://x.com/bridgemindai/status/2108204998664626480",
+   "publishedAt": "2026-10-08",
+   "title": "直播 vibe coding 第 238 天 ARR 公布",
+   "summary": "BridgeMind 并行运行 AI Agent 的桌面工作区，每日直播公开构建。",
+   "revenueClaim": "ARR $250,772（作者自述，2026-10-08）",
+   "category": "AI工具变现",
+   "steps": [
+    "每日直播公开构建积累观众",
+    "ARR 写进直播标题持续曝光",
+    "砍副线专注核心应用"
+   ],
+   "riskNote": "直播获客耗时；ARR 为自述",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "X",
+   "author": "@KrisRChase",
+   "url": "https://x.com/KrisRChase/status/2110030902919311382",
+   "publishedAt": "2026-10-13",
+   "title": "PeptIQ 单人 AI 构建达 $14K MRR",
+   "summary": "肽类追踪应用，首单来自 Reddit 谈论，公开构建晒数字。",
+   "revenueClaim": "$14K MRR、1,400+ 付费订阅（作者自述）",
+   "category": "AI工具变现",
+   "steps": [
+    "单人用 AI 做垂直追踪应用",
+    "Reddit 社区拿首单",
+    "X 公开构建"
+   ],
+   "riskNote": "健康类应用合规与审核风险",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "X",
+   "author": "@OptimaArchGames",
+   "url": "https://x.com/OptimaArchGames/status/2121818614571622489",
+   "publishedAt": "2026-11-15",
+   "title": "Slotbound 上线 48 小时 Steam 收入",
+   "summary": "独立游戏 $9.99 无发行商自发行，先发免费 Demo 积累愿望单，代码多由 AI 写。",
+   "revenueClaim": "48 小时毛收入 $356,000+（作者自述截图）",
+   "category": "数字产品",
+   "steps": [
+    "AI 辅助开发游戏",
+    "免费 Demo 积累愿望单",
+    "自发行并公布销售数字"
+   ],
+   "riskNote": "爆款个案；Steam 分成与退款未扣",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "X",
+   "author": "@ericsmith1302",
+   "url": "https://x.com/ericsmith1302/status/1818801651446120696",
+   "publishedAt": "2024-07-31",
+   "title": "AutoShorts.ai 半年达 $1M ARR",
+   "summary": "为无脸频道自动生成发布短视频的订阅产品，联盟推广+广告获客。",
+   "revenueClaim": "$83.3K MRR / $1M ARR（作者自述，2024-07-31）",
+   "category": "内容带货",
+   "steps": [
+    "手工短视频工具链自动化成订阅产品",
+    "联盟推广与广告获客",
+    "按反馈加平台集成"
+   ],
+   "riskNote": "无脸内容平台政策与版权风险",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "X",
+   "author": "@sandiegocausa",
+   "url": "https://x.com/sandiegocausa/status/2119984222714966187",
+   "publishedAt": null,
+   "title": "Dropshipping 店换 AI 落地页转化提升",
+   "summary": "用 Claude 重做落地页后转化率 2-3% 升到 5%，同流量同广告费对比。",
+   "revenueClaim": "收入示例约 $2,500 → 约 $4,200（作者自述，未注明周期，非利润）",
+   "category": "跨境电商",
+   "steps": [
+    "用 AI 重做电商店铺落地页",
+    "保持流量广告费不变对比转化"
+   ],
+   "riskNote": "未给周期/广告费/利润，不可外推",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "X",
+   "author": "@priymrj",
+   "url": "https://x.com/priymrj/status/2079631496676245834",
+   "publishedAt": "2026-07-21",
+   "title": "Vid.AI 无脸视频工具 MRR",
+   "summary": "自动写稿配音剪辑无脸视频工具，订阅/点数包收费。",
+   "revenueClaim": "约 $65k MRR（作者自述，未独立验证）",
+   "category": "AI工具变现",
+   "steps": [
+    "做无脸视频自动生成工具收费"
+   ],
+   "riskNote": "创始人自述未验证；内容版权风险",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "X",
+   "author": "@shivanshco",
+   "url": "https://x.com/shivanshco/status/2085375869112254566",
+   "publishedAt": null,
+   "title": "Faceless.so 达 $10,000 MRR",
+   "summary": "自动生成并每日发布无脸短视频到各平台的 AI 工具。",
+   "revenueClaim": "$10,000 MRR（作者自述，as of 2026-08-06）",
+   "category": "内容带货",
+   "steps": [
+    "做无脸短视频自动生成与发布工具"
+   ],
+   "riskNote": "里程碑帖未点名产品，归属经主页确认",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "X",
+   "author": "@BuildingWaves",
+   "url": "https://x.com/BuildingWaves/status/2118266663972003930",
+   "publishedAt": null,
+   "title": "RomeoSEO 突破 $1K MRR",
+   "summary": "SEO 工具硬付费墙+3 天绑卡试用，$69/月起。",
+   "revenueClaim": "$1K MRR（作者自述，2026 年 11 月）",
+   "category": "AI工具变现",
+   "steps": [
+    "做 SEO 工具定价 $69/月起",
+    "硬付费墙筛选付费用户"
+   ],
+   "riskNote": "SEO 工具效果承诺需核验",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "抖音",
+   "author": "郭小妹卤味美滋滋",
+   "url": "https://www.douyin.com/video/7548690047529225506",
+   "publishedAt": "2025-09-11",
+   "title": "摆摊卖卤味实操：进货量、赠送试吃与成本利润",
+   "summary": "按地域经验定进货量、赠送口味吸引回头客，上午制作下午出摊。",
+   "revenueClaim": "页面测算 20 斤成本约 180-200 元、售完营业额约 410-420 元、净利润约 200 元（页面口径）",
+   "category": "实体小生意",
+   "steps": [
+    "新手先备约 20 斤混合卤味多品类少量尝试",
+    "清洗焯水+卤制后出摊 1-2 小时",
+    "赠送小份试吃引导复购"
+   ],
+   "riskNote": "食品安全、摊位合规与损耗；利润为页面测算",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "抖音",
+   "author": "毛炸炸摆摊日记",
+   "url": "https://www.douyin.com/video/7401420724054904083",
+   "publishedAt": "2024-08-10",
+   "title": "新手摆摊剩余商品处理：赠送、打包清仓与试吃拓客",
+   "summary": "剩余商品赠送做人情、打包优惠清库存、小杯试吃拓客积累回头客。",
+   "revenueClaim": "页面摘要称日销可达七八百（页面口径，未核实）",
+   "category": "实体小生意",
+   "steps": [
+    "购买后多送一杯引导复购",
+    "剩余多时打包优惠清库存",
+    "少量分杯试吃拓客"
+   ],
+   "riskNote": "赠送可能拉低价格预期；因品类点位而异",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "抖音",
+   "author": "老王言商不胡说",
+   "url": "https://www.douyin.com/video/7577407481828232484",
+   "publishedAt": "2025-11-27",
+   "title": "00后摆摊卖染发膏：县城加乡镇赶集流动摆摊",
+   "summary": "老年经济品类固定点客群固化后转乡镇大集流动摆摊。",
+   "revenueClaim": "自述一个半月挣七八千；月入10万为预期话术非实绩",
+   "category": "实体小生意",
+   "steps": [
+    "选老年经济品类摆摊",
+    "固定点转流动赶集模式",
+    "拍赶集销售场景短视频"
+   ],
+   "riskNote": "预期话术须与实绩区分；产品合规售后",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "抖音",
+   "author": "沉默寡严先生",
+   "url": "https://www.douyin.com/video/7714657870479184057",
+   "publishedAt": "2026-12-02",
+   "title": "4000粉丝小博主一个月收入复盘",
+   "summary": "广告、工具台、打赏、带货佣金四笔收入摊开复盘，前四个月仅 30 元。",
+   "revenueClaim": "作者自述月总收入 985.58 元（广告720/工具台200/打赏50.91/佣金14.67）",
+   "category": "内容带货",
+   "steps": [
+    "持续发内容积累粉丝",
+    "接简单广告避开先付款陷阱",
+    "把自媒体当副业复盘迭代"
+   ],
+   "riskNote": "收入低且波动大；广告合作诈骗风险",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "抖音",
+   "author": "蘭格格（实体经营分享）",
+   "url": "https://www.douyin.com/video/7343602059976953138",
+   "publishedAt": "2024-03-07",
+   "title": "小资金实体项目推荐：早餐店、剧本杀与垂类餐饮",
+   "summary": "适合普通人小资金实体项目推荐与控制预算、先打工学习要点。",
+   "revenueClaim": "案例口径非作者收入（早餐店/剧本杀/餐饮案例估算）",
+   "category": "实体小生意",
+   "steps": [
+    "控制创业预算避免过度投入",
+    "先进入目标行业打工学习",
+    "考虑加盟成熟品牌降试错"
+   ],
+   "riskNote": "项目推荐非经营复盘；房租证照加盟费风险",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "B站",
+   "author": "猎人出海",
+   "url": "https://www.bilibili.com/video/BV1DA3c6JEqd",
+   "publishedAt": "2026-07-27",
+   "title": "在家给老外网店回消息：远程电商客服全流程",
+   "summary": "远程文字客服不用露脸打电话，涵盖接单入口、工具练习、Payoneer 收款与避坑。",
+   "revenueClaim": "标题宣称月入一两千美金（作者自述）",
+   "category": "远程工作",
+   "steps": [
+    "在电鸭/WWR/Freelancer 等入口找机会",
+    "练习客服工具与话术模板",
+    "Payoneer 收款"
+   ],
+   "riskNote": "导流倾向；收入个人案例宣称",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "B站",
+   "author": "猎人出海",
+   "url": "https://www.bilibili.com/video/BV1JJNq6XErh",
+   "publishedAt": "2026-07-15",
+   "title": "帮老外代购中国货：反向代购副业全流程",
+   "summary": "帮外国人买中国商品赚服务费，赚语言支付物流信息差，警告假名牌与关税。",
+   "revenueClaim": "一单服务费大概几十美金（作者自述）",
+   "category": "跨境电商",
+   "steps": [
+    "选品：对方买不到、单价高、分量轻",
+    "收款后报价代付",
+    "QC 拍照确认集运发货"
+   ],
+   "riskNote": "关税进口限制与假货合规风险",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "B站",
+   "author": "了了一家",
+   "url": "https://www.bilibili.com/video/BV14s7zznEpC",
+   "publishedAt": "2025-06-01",
+   "title": "摆摊拉一车4000斤西瓜三天卖完算账",
+   "summary": "夫妻摆摊生活记录，可见文本未给出进货价售价利润。",
+   "revenueClaim": null,
+   "category": "实体小生意",
+   "steps": [
+    "未知：可见文本未给出进货选址定价步骤"
+   ],
+   "riskNote": "生鲜损耗天气摊位合规风险高",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "B站",
+   "author": "七七AI绘画教学",
+   "url": "https://www.bilibili.com/video/BV1cb5vzHEJp",
+   "publishedAt": "2025-04-17",
+   "title": "辞职第二天自由接稿（AI绘画）",
+   "summary": "AI 绘画自由接稿主题，无简介文本，同系列批量副业赚钱标题。",
+   "revenueClaim": "标题宣称副业太赚了，无具体金额（作者自述）",
+   "category": "AI工具变现",
+   "steps": [
+    "未知：可见文本未给出接单步骤"
+   ],
+   "riskNote": "高风险卖课倾向，无收入证据，勿据此辞职付费",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "B站",
+   "author": "海归出海",
+   "url": "https://www.bilibili.com/video/BV1PouX67Esu",
+   "publishedAt": "2026-08-10",
+   "title": "Fiverr 卖虚拟产品做一次反复卖",
+   "summary": "卖提示词包模板封面图等虚拟产品，Fiverr 抽 20%，新号头月大多 0-50 美元。",
+   "revenueClaim": "标题宣称日入50美金；简介称新号头月大多 $0-50（作者自述）",
+   "category": "数字产品",
+   "steps": [
+    "选很窄细分品类",
+    "做成三档套餐产品化 gig",
+    "优化标题首图攒好评"
+   ],
+   "riskNote": "标题与简介区间差距大；版权平台规则风险",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "B站",
+   "author": "博文出海",
+   "url": "https://www.bilibili.com/en/video/BV1nrba6iEmK/",
+   "publishedAt": "2026-08-24",
+   "title": "Preply 教中文出海赚美金全拆解",
+   "summary": "按小时教中文，定价抽成阶梯官方收入分布与提现规则拆解。",
+   "revenueClaim": "常见成交 8-25 美元/小时（作者转述官方数据）",
+   "category": "技能接单",
+   "steps": [
+    "官方入口准备教师主页",
+    "录 2 分钟自我介绍视频",
+    "设置时间表并定价"
+   ],
+   "riskNote": "试课抽 100%、冷启动慢、缺席规则",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "知乎",
+   "author": "知乎专栏作者（未标注）",
+   "url": "https://zhuanlan.zhihu.com/p/355820833",
+   "publishedAt": null,
+   "title": "Upwork 小白初体验：接单复盘",
+   "summary": "2021 年注册后投递翻译、Connects 消耗、首单、退款纠纷、到账周期复盘。",
+   "revenueClaim": "作者自述 2021 年约挣 600 美元（扣佣后）",
+   "category": "技能接单",
+   "steps": [
+    "完善真实背景匹配推送",
+    "优先投申请人数少的工作",
+    "只选高评分 payment verified 雇主",
+    "预留 2-3 周到账周期"
+   ],
+   "riskNote": "2021-2022 经验规则可能已变；勿效仿违规注册",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "知乎",
+   "author": "三石出海",
+   "url": "https://zhuanlan.zhihu.com/p/2049258781549369141",
+   "publishedAt": null,
+   "title": "谷歌 SEO 外链赚钱完整拆解",
+   "summary": "帮海外网站做 SEO 外链：买家类型定价分级、攒资源、Fiverr 上架流程。",
+   "revenueClaim": "市场区间自述 5-2000+ 美元/单（非个人收入证明）",
+   "category": "技能接单",
+   "steps": [
+    "搜客座博客或扒竞品外链攒资源",
+    "Fiverr 创建 Gig 三档定价",
+    "只承诺可交付动作不承诺排名"
+   ],
+   "riskNote": "导流付费视频；灰产外链降权风险",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "知乎",
+   "author": "予安",
+   "url": "https://zhuanlan.zhihu.com/p/147342365",
+   "publishedAt": null,
+   "title": "摆地摊搞流量做社区团购 IP",
+   "summary": "反速富论：爆品低价引流到微信做社区团购，再靠分销广告变现。",
+   "revenueClaim": "宣称 5 个群收益可达摆摊 10 倍，无金额证据",
+   "category": "本地服务",
+   "steps": [
+    "应季爆品进价出售换加微信",
+    "建群做社区团购",
+    "积攒用户后谈分销广告"
+   ],
+   "riskNote": "文章较旧；引流裂变合规风险",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "知乎",
+   "author": "知乎专栏作者（未标注）",
+   "url": "https://zhuanlan.zhihu.com/p/2105735417303668671",
+   "publishedAt": null,
+   "title": "Java 程序员业余接私活渠道整理",
+   "summary": "国内外接单渠道整理与按类型选平台、提高接单率建议。",
+   "revenueClaim": null,
+   "category": "远程工作",
+   "steps": [
+    "英语一般先国内平台",
+    "完善技术档案展示项目",
+    "先接小功能积累信任",
+    "书面明确需求交付付款验收"
+   ],
+   "riskNote": "清单类无个人收入证据；低价内卷回款风险",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "知乎",
+   "author": "知乎专栏作者（未标注）",
+   "url": "https://zhuanlan.zhihu.com/p/2043057534760646277",
+   "publishedAt": null,
+   "title": "零基础入局跨境电商：亚马逊从0到1手册",
+   "summary": "模式、开店、Listing、FBA、广告、选品成本核算与数据复盘手册。",
+   "revenueClaim": "示例单品利润率 15%（测算示例非真实店铺）",
+   "category": "跨境电商",
+   "steps": [
+    "备资料开店",
+    "选轻小低售后无侵权产品",
+    "Listing+FBA 入仓",
+    "自动广告挖词转手动精准"
+   ],
+   "riskNote": "手册式长文作者日期未确认；库存广告亏损风险",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "小红书",
+   "author": "爱吃火锅的小明",
+   "url": "http://xhslink.com/m/45OgYdbVvaL",
+   "publishedAt": null,
+   "title": "低粉探店商单：130+粉丝接到付费探店单",
+   "summary": "女生+重庆生活+财务+好物定位，周更 1-2 条，先置换商单后接到直接打款探店单（具体商单笔记链接）。",
+   "revenueClaim": "第一次直接打款探店单金额未公开；此前 2 个置换无现金",
+   "category": "内容带货",
+   "steps": [
+    "定内容定位周更 1-2 条",
+    "先接置换商单积累案例",
+    "合作资源+后台咨询获商单",
+    "完成探店拍摄发布"
+   ],
+   "riskNote": "依赖私教合作资源不可复制；标题日期未核验",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "小红书",
+   "author": "红姐姐的数码小屋",
+   "url": "https://xhslink.cn/o/48BHB0HH4jV",
+   "publishedAt": null,
+   "title": "AI 做小红书数码号涨粉接广告（账号入口）",
+   "summary": "用 AI 做数码种草笔记涨粉接广告，1.1 万粉丝；链接为主页入口非单篇笔记。",
+   "revenueClaim": "变现 4.5w（引用页课程标题说法，周期未注明）",
+   "category": "AI工具变现",
+   "steps": [
+    "起数码垂类号",
+    "AI 拆对标生成图文发布包",
+    "千粉后官方平台接广告"
+   ],
+   "riskNote": "主页链接；卖课项目口径无流水核验",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "小红书",
+   "author": "橙光-独立开发搞钱思维",
+   "url": "http://xhslink.com/o/9cxY1Lu2cdI",
+   "publishedAt": null,
+   "title": "单纯靠打工的程序员，正被双向绞杀",
+   "summary": "独立开发副业搞钱具体笔记：10 多个项目前期基本无收入，后几个项目合计可不焦虑失业。",
+   "revenueClaim": "未公开金额；自述项目收入合计可基本不焦虑失业",
+   "category": "AI工具变现",
+   "steps": [
+    "下班做独立开发小产品",
+    "接受前期无收入阶段",
+    "补获客与商业化",
+    "踩坑做成内容持续更新"
+   ],
+   "riskNote": "收入无具体数字不可外推",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "小红书",
+   "author": "Cubee",
+   "url": "http://xhslink.com/B/IHGwsM",
+   "publishedAt": null,
+   "title": "台北韩食小店探店笔记",
+   "summary": "台北韩食小店探店，视频版小红书/IG、图文转载；是否商单未披露。",
+   "revenueClaim": null,
+   "category": "内容带货",
+   "steps": [
+    "选本地餐饮小店实地探店",
+    "视频发小红书图文同步转载",
+    "标题带城市品类便于同城搜索"
+   ],
+   "riskNote": "是否付费商单收入日期未确认",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "小红书",
+   "author": "赛博螃蟹🦀Clawdbob",
+   "url": "https://xhslink.com/m/7YC4UKrxBys",
+   "publishedAt": null,
+   "title": "AI Agent 全托管小红书卖货（账号入口）",
+   "summary": "账号完全由 AI agent 发帖，模式为 OpenClaw 全托管做自媒体卖货；链接为主页入口。",
+   "revenueClaim": "嘉宾被称已赚钱金额未公开",
+   "category": "AI工具变现",
+   "steps": [
+    "用 OpenClaw 搭建自动化账号",
+    "AI 自动发帖做内容",
+    "内容卖货/卖技能包变现"
+   ],
+   "riskNote": "主页链接；AI 自动发帖封号同质化风险",
+   "verifiedAt": "2026-12-12"
+  },
+  {
+   "platform": "小红书",
+   "author": "The Weekend Baker",
+   "url": "http://xhslink.com/n/2cmiU75rsZk",
+   "publishedAt": "2025-09-02",
+   "title": "私房烘焙预订制接单（账号入口）",
+   "summary": "槟城宝妈私房烘焙酸奶瑞士卷预订制周六自取，小红书发创业日常引流；链接为账号入口。",
+   "revenueClaim": null,
+   "category": "实体小生意",
+   "steps": [
+    "定单一爆品预订制生产",
+    "小红书发创业日常引流",
+    "WhatsApp 接单周六自取控产能"
+   ],
+   "riskNote": "账号入口非单篇笔记；食品许可；海外案例",
+   "verifiedAt": "2026-12-12"
+  }
+ ]
+}

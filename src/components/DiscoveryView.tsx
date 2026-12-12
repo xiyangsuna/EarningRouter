@@ -82,6 +82,7 @@ export default function DiscoveryView({ items, favorites, matches, profileFilled
           </div>
           <p>{result.theme.description}</p>
           <div className="discovery-evidence-counts">
+            <span>真实项目 <b>{result.counts.projects}</b></span>
             <span>信号 <b>{result.counts.signals}</b></span>
             <span>真实职位 <b>{result.counts.jobs}</b></span>
             <span>平台入口 <b>{result.counts.platforms}</b></span>

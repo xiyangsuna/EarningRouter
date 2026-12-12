@@ -7,8 +7,8 @@
 // instead of breaking the page. Shared links contain filters only — never
 // profile, favorites or notes.
 
-export type FilterView = 'explore' | 'discovery' | 'saved' | 'guide' | 'sources' | 'action'
-export type FilterKind = 'platform' | 'job' | 'reference' | 'signal'
+export type FilterView = 'explore' | 'discovery' | 'platforms' | 'saved' | 'guide' | 'sources' | 'action'
+export type FilterKind = 'platform' | 'job' | 'reference' | 'signal' | 'project'
 
 export type FilterState = {
   view: FilterView
@@ -26,18 +26,22 @@ export type FilterState = {
   topic: string // signal direction filter, or 'all'
   employment: string // canonical employment type filter (jobs), or 'all'
   level: string // canonical level filter (jobs), or 'all'
+  pcat: string // project-library category, or 'all'
+  pform: string // project-library platform (X/Telegram/YouTube/小红书/抖音/B站/知乎), or 'all'
 }
 
 export const defaultFilters: FilterState = {
-  view: 'explore', kind: 'platform', category: 'all', mode: 'all',
+  view: 'explore', kind: 'project', category: 'all', mode: 'all',
   budget: 'all', region: 'all', difficulty: 'all', source: 'all',
-  query: '', sort: 'featured', hideStale: false, status: 'all', topic: 'all', employment: 'all', level: 'all',
+  query: '', sort: 'featured', hideStale: false, status: 'all', topic: 'all', employment: 'all', level: 'all', pcat: 'all', pform: 'all',
 }
 
 // Keep in sync with src/data.ts (a unit test cross-checks the category ids).
 export const FILTER_CATEGORIES = ['freelance', 'digital', 'commerce', 'content', 'local', 'retail', 'rental', 'tasks']
-const VIEWS: FilterView[] = ['explore', 'discovery', 'saved', 'guide', 'sources', 'action']
-const KINDS: FilterKind[] = ['platform', 'job', 'reference', 'signal']
+const VIEWS: FilterView[] = ['explore', 'discovery', 'platforms', 'saved', 'guide', 'sources', 'action']
+const KINDS: FilterKind[] = ['project', 'platform', 'job', 'reference', 'signal']
+const PROJECT_CATEGORIES = ['AI工具变现', '跨境电商', '内容带货', '技能接单', '数字产品', '本地服务', '实体小生意', '平台任务', '远程工作']
+const PROJECT_PLATFORMS = ['X', 'Telegram', 'YouTube', '小红书', '抖音', 'B站', '知乎']
 const TOPICS = ['副业', '远程工作', '跨境电商', 'AI变现', '自由职业', '内容创作', '本地生意']
 const EMPLOYMENTS = ['全职', '兼职', '合同制', '自由职业', '实习', '远程', '未披露']
 const LEVELS = ['入门', '中级', '高级', '专家/负责人', '未披露']
@@ -64,7 +68,7 @@ export function decodeFilters(search: string): FilterState {
   const source = params.get('src') ?? ''
   return {
     view: pick(params.get('view'), VIEWS, 'explore') as FilterView,
-    kind: pick(params.get('kind'), KINDS, 'platform') as FilterKind,
+    kind: pick(params.get('kind'), KINDS, 'project') as FilterKind,
     category: pick(params.get('cat'), FILTER_CATEGORIES, 'all'),
     mode: pick(params.get('mode'), MODES, 'all'),
     budget: pick(params.get('budget'), BUDGETS, 'all'),
@@ -78,6 +82,8 @@ export function decodeFilters(search: string): FilterState {
     topic: pick(params.get('topic'), TOPICS, 'all'),
     employment: pick(params.get('emp'), EMPLOYMENTS, 'all'),
     level: pick(params.get('level'), LEVELS, 'all'),
+    pcat: pick(params.get('pcat'), PROJECT_CATEGORIES, 'all'),
+    pform: pick(params.get('pform'), PROJECT_PLATFORMS, 'all'),
   }
 }
 
@@ -103,6 +109,8 @@ export function encodeFilters(state: FilterState): string {
   put('topic', state.topic, 'all')
   put('emp', state.employment, 'all')
   put('level', state.level, 'all')
+  put('pcat', state.pcat, 'all')
+  put('pform', state.pform, 'all')
   const text = params.toString()
   return text ? `?${text}` : ''
 }
@@ -116,7 +124,7 @@ export function sanitizeFilters(value: unknown): FilterState {
   const source = text('source') ?? ''
   return {
     view: pick(text('view'), VIEWS, 'explore') as FilterView,
-    kind: pick(text('kind'), KINDS, 'platform') as FilterKind,
+    kind: pick(text('kind'), KINDS, 'project') as FilterKind,
     category: pick(text('category'), FILTER_CATEGORIES, 'all'),
     mode: pick(text('mode'), MODES, 'all'),
     budget: pick(text('budget'), BUDGETS, 'all'),
@@ -130,6 +138,8 @@ export function sanitizeFilters(value: unknown): FilterState {
     topic: pick(text('topic'), TOPICS, 'all'),
     employment: pick(text('employment'), EMPLOYMENTS, 'all'),
     level: pick(text('level'), LEVELS, 'all'),
+    pcat: pick(text('pcat'), PROJECT_CATEGORIES, 'all'),
+    pform: pick(text('pform'), PROJECT_PLATFORMS, 'all'),
   }
 }
 

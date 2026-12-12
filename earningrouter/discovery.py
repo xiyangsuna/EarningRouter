@@ -91,6 +91,7 @@ def aggregate_discovery(items, now_ms: float | None = None) -> list:
             "theme": theme,
             "counts": {
                 "signals": sum(1 for it in matched if it.get("kind") == "signal"),
+                "projects": sum(1 for it in matched if it.get("kind") == "project"),
                 "jobs": sum(1 for it in matched if it.get("kind") == "job"),
                 "platforms": sum(1 for it in matched if it.get("kind") == "platform"),
                 "references": len(references),

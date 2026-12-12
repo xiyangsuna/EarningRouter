@@ -3,10 +3,10 @@ export type Mode = 'online' | 'offline' | 'hybrid'
 export type Budget = 'zero' | 'low' | 'medium' | 'high' | 'unknown'
 export type Region = 'global' | 'CN' | 'NA' | 'EU' | 'APAC' | 'LATAM' | 'MENA' | 'unknown'
 export type Difficulty = '入门' | '进阶' | '专业' | '未知'
-export type OpportunityKind = 'platform' | 'job' | 'reference' | 'signal'
+export type OpportunityKind = 'platform' | 'job' | 'reference' | 'signal' | 'project'
 // 信号来源方式：auto 自动收集（YouTube RSS / Telegram 公开预览）、
 // directory 精选目录（X/小红书/抖音/B站/知乎账号+官方链接）、imported 用户导入链接。
-export type SignalOrigin = 'auto' | 'directory' | 'imported'
+export type SignalOrigin = 'auto' | 'directory' | 'imported' | 'curated'
 
 export const categories: { id: CategoryId; name: string; short: string; description: string }[] = [
   { id: 'freelance', name: '技能接单', short: '技能接单', description: '把你的专业，变成客户需要的服务' },
@@ -22,8 +22,10 @@ export const categories: { id: CategoryId; name: string; short: string; descript
 export const regionNames: Record<Region, string> = { global: '明确全球远程', CN: '中国大陆', NA: '北美', EU: '欧洲', APAC: '亚太', LATAM: '拉美', MENA: '非洲 / 中东', unknown: '地区待核验' }
 export const modeNames: Record<Mode, string> = { online: '线上项目', offline: '实体项目', hybrid: '线上 + 线下' }
 export const budgetNames: Record<Budget, string> = { zero: '无需新增资金', low: '低于 $100', medium: '$100–1,000', high: '$1,000 以上', unknown: '来源未披露' }
-export const kindNames: Record<OpportunityKind, string> = { platform: '平台变现', job: '真实招募', reference: '参考模式', signal: '全网信号' }
-export const signalOriginNames: Record<SignalOrigin, string> = { auto: '自动收集', directory: '精选目录', imported: '我的导入' }
+export const kindNames: Record<OpportunityKind, string> = { project: '真实项目库', platform: '平台入口', job: '真实招募', reference: '参考模式', signal: '全网信号' }
+export const projectCategories = ['AI工具变现', '跨境电商', '内容带货', '技能接单', '数字产品', '本地服务', '实体小生意', '平台任务', '远程工作'] as const
+export const projectPlatforms = ['X', 'Telegram', 'YouTube', '小红书', '抖音', 'B站', '知乎'] as const
+export const signalOriginNames: Record<SignalOrigin, string> = { auto: '自动收集', directory: '精选目录', imported: '我的导入', curated: '精选核验收录' }
 export const signalTopics = ['副业', '远程工作', '跨境电商', 'AI变现', '自由职业', '内容创作', '本地生意'] as const
 
 export type Opportunity = {
@@ -79,6 +81,13 @@ export type Opportunity = {
   origin?: SignalOrigin
   signalPlatform?: string
   signalTopic?: string
+  // 真实项目库字段（kind === 'project'）：每张卡必须有原文链接
+  projectCategory?: string
+  projectPlatform?: string
+  author?: string
+  revenueClaim?: string | null
+  stepSource?: string
+  verifiedAt?: string
 }
 
 export type SourceState = {
@@ -90,7 +99,7 @@ export type SourceState = {
 export type Catalog = {
   items: Opportunity[]; archived: Opportunity[]; sources: SourceState[]; generatedAt: string
   runs: { sourceId: string; finishedAt: string; status: string; count: number; message: string | null }[]
-  stats: { jobs: number; signals?: number; platforms: number; connectedFeeds: number; feedTotal?: number; checkedPlatforms: number; dedupedRemoved?: number; archivedTotal?: number }
+  stats: { jobs: number; signals?: number; projects?: number; projectByPlatform?: Record<string, number>; projectByCategory?: Record<string, number>; platforms: number; connectedFeeds: number; feedTotal?: number; checkedPlatforms: number; dedupedRemoved?: number; archivedTotal?: number }
   detailsFile?: string
   discovery?: unknown
   // 'local' = served by the Node data service; 'static' = public GitHub

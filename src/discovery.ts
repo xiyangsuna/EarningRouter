@@ -96,7 +96,7 @@ export type DiscoveryEvidence = {
 
 export type DiscoveryResult = {
   theme: DiscoveryTheme
-  counts: { signals: number; jobs: number; platforms: number; references: number; total: number }
+  counts: { signals: number; projects: number; jobs: number; platforms: number; references: number; total: number }
   channels: string[]
   channelCount: number
   latestAt: string | null
@@ -161,7 +161,7 @@ export function aggregateDiscovery(items: Opportunity[], now = Date.now()): Disc
     }
     const references = matched.filter(item => item.kind === 'reference')
     const evidence = [...matched]
-      .sort((a, b) => String(b.publishedAt || '').localeCompare(String(a.publishedAt || '')))
+      .sort((a, b) => Number(b.kind === 'project') - Number(a.kind === 'project') || String(b.publishedAt || '').localeCompare(String(a.publishedAt || '')))
       .slice(0, 12)
       .map(item => ({
         id: item.id, kind: item.kind, title: item.title, platform: item.platform,
@@ -171,6 +171,7 @@ export function aggregateDiscovery(items: Opportunity[], now = Date.now()): Disc
       theme,
       counts: {
         signals: matched.filter(item => item.kind === 'signal').length,
+        projects: matched.filter(item => item.kind === 'project').length,
         jobs: matched.filter(item => item.kind === 'job').length,
         platforms: matched.filter(item => item.kind === 'platform').length,
         references: references.length,
@@ -195,7 +196,7 @@ export function discoveryItem(result: DiscoveryResult): Opportunity {
     id: `discovery-${theme.id}`,
     title: theme.name,
     subtitle: `商机发现 · ${theme.direction} · ${result.trend}`,
-    description: `${theme.description}\n\n证据聚合（本站真实收集数据）：信号 ${counts.signals} 条、真实职位 ${counts.jobs} 条、平台入口 ${counts.platforms} 个、参考模式 ${counts.references} 条，覆盖渠道：${result.channels.join('、') || '暂无'}。${result.trendNote}`,
+    description: `${theme.description}\n\n证据聚合（本站真实收集数据）：真实项目卡 ${counts.projects} 张、信号 ${counts.signals} 条、真实职位 ${counts.jobs} 条、平台入口 ${counts.platforms} 个、参考模式 ${counts.references} 条，覆盖渠道：${result.channels.join('、') || '暂无'}。${result.trendNote}`,
     category: theme.category,
     platform: '商机发现',
     mark: '', color: '#e9f4ef', mode: theme.category === 'local' || theme.category === 'retail' ? 'hybrid' : 'online',

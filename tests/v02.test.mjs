@@ -74,7 +74,7 @@ test('break-even scenarios are arithmetic on user assumptions', () => {
 test('tracking entries sanitize status, notes and step progress', () => {
   const tracking = parseTracking({
     'a-1': { status: 'applied', note: '已投递', stepsDone: [true, false, 'yes'] },
-    'BAD ID': { status: 'applied', topic: 'all', employment: 'all', level: 'all' },
+    'BAD ID': { status: 'applied', topic: 'all', employment: 'all', level: 'all', pcat: 'all', pform: 'all' },
     'b-2': { status: 'nope', note: 42, stepsDone: 'x' },
   })
   assert.deepEqual(Object.keys(tracking).sort(), ['a-1', 'b-2'])
@@ -86,9 +86,9 @@ test('tracking entries sanitize status, notes and step progress', () => {
 })
 
 test('filters round-trip through the URL and reject unknown values', () => {
-  const state = { view: 'saved', kind: 'job', category: 'freelance', mode: 'online', budget: 'low', region: 'CN', difficulty: '入门', source: 'remoteok', query: '设计', sort: 'match', hideStale: true, status: 'applied', topic: 'all', employment: 'all', level: 'all' }
+  const state = { view: 'saved', kind: 'job', category: 'freelance', mode: 'online', budget: 'low', region: 'CN', difficulty: '入门', source: 'remoteok', query: '设计', sort: 'match', hideStale: true, status: 'applied', topic: 'all', employment: 'all', level: 'all', pcat: 'all', pform: 'all' }
   assert.deepEqual(decodeFilters(encodeFilters(state)), state)
-  assert.equal(encodeFilters({ view: 'explore', kind: 'platform', category: 'all', mode: 'all', budget: 'all', region: 'all', difficulty: 'all', source: 'all', query: '', sort: 'featured', hideStale: false, status: 'all' }), '')
+  assert.equal(encodeFilters({ view: 'explore', kind: 'project', category: 'all', mode: 'all', budget: 'all', region: 'all', difficulty: 'all', source: 'all', query: '', sort: 'featured', hideStale: false, status: 'all' }), '')
   const dirty = decodeFilters('?view=evil&kind=job&cat=../etc&src=UPPER&q=' + 'x'.repeat(200))
   assert.equal(dirty.view, 'explore')
   assert.equal(dirty.category, 'all')
