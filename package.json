@@ -7,6 +7,7 @@
     "dev": "node server/index.mjs --dev",
     "start": "node server/index.mjs",
     "sync": "node server/index.mjs --sync",
+    "test": "npm run test:data",
     "test:data": "node --test tests/data.test.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4186 --strictPort",
@@ -27,5 +28,9 @@
     "@vitejs/plugin-react": "^4.3.4",
     "typescript": "^5.7.2",
     "vite": "^6.0.5"
+  },
+  "description": "盈路 EarningRouter：探索全球实体与线上赚钱机会的本地仪表盘与数据服务（React + TypeScript + Node.js）",
+  "engines": {
+    "node": ">=22.5"
   }
 }

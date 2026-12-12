@@ -10,7 +10,8 @@ import { platforms, sources } from './platforms.mjs'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const development = process.argv.includes('--dev')
 const syncOnly = process.argv.includes('--sync')
-const port = Number(process.env.PORT || 5186)
+const requestedPort = Number(process.env.PORT || 5186)
+const port = Number.isInteger(requestedPort) && requestedPort > 0 && requestedPort <= 65535 ? requestedPort : 5186
 await mkdir(path.join(root, 'data'), { recursive: true })
 const store = new Store(path.join(root, 'data', 'earningrouter.sqlite'), sources, platforms)
 const scheduler = new Scheduler(store, platforms)

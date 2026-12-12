@@ -26,7 +26,7 @@ export class SourceError extends Error {
   constructor(message, status = 'error', retryAfter = null) { super(message); this.status = status; this.retryAfter = retryAfter }
 }
 function privateIP(ip) {
-  if (ip.includes(':')) return ip === '::' || ip === '::1' || /^(fc|fd|fe8|fe9|fea|feb)/i.test(ip) || ip.toLowerCase().startsWith('::ffff:')
+  if (ip.includes(':')) return ip === '::' || ip === '::1' || /^(fc|fd|fe8|fe9|fea|feb)/i.test(ip) || /^2001:0?db8:/i.test(ip) || /^64:ff9b:/i.test(ip) || /^100:/i.test(ip) || ip.toLowerCase().startsWith('::ffff:')
   const [a, b] = ip.split('.').map(Number)
   return a === 0 || a === 10 || a === 127 || a >= 224 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127)
 }
@@ -98,6 +98,7 @@ function categoryFor(text) {
 const colors = { freelance: '#e9f4ef', digital: '#f0ebfa', commerce: '#fff1e7', content: '#fff0f1', local: '#eaf2ff', retail: '#f7efe3', rental: '#e8f5f3', tasks: '#eef0f6' }
 const numberOrNull = value => typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null
 export function normalizeJob(sourceId, raw) {
+  if (!raw || typeof raw !== 'object') return null
   let title, description, company, location, worldwide, url, originalId, publishedAt, expiresAt, employmentType, salary, level, tags
   if (sourceId === 'himalayas') {
     if (!Array.isArray(raw.locationRestrictions)) return null
@@ -106,19 +107,19 @@ export function normalizeJob(sourceId, raw) {
     url = safeURL(raw.applicationLink, ['himalayas.app', 'www.himalayas.app']); originalId = raw.guid
     publishedAt = timestamp(raw.pubDate); expiresAt = timestamp(raw.expiryDate)
     employmentType = raw.employmentType; level = Array.isArray(raw.seniority) ? raw.seniority.join(', ') : raw.seniority
-    tags = [...(raw.categories || []), ...(raw.parentCategories || [])]
+    tags = [...(Array.isArray(raw.categories) ? raw.categories : []), ...(Array.isArray(raw.parentCategories) ? raw.parentCategories : [])]
     salary = { min: numberOrNull(raw.minSalary), max: numberOrNull(raw.maxSalary), currency: typeof raw.currency === 'string' ? raw.currency.slice(0, 10) : '', period: raw.salaryPeriod || 'annual' }
   } else if (sourceId === 'jobicy') {
     title = raw.jobTitle; description = raw.jobDescription || raw.jobExcerpt; company = raw.companyName
     location = raw.jobGeo || ''; url = safeURL(raw.url, ['jobicy.com', 'www.jobicy.com']); originalId = raw.id
     publishedAt = timestamp(raw.pubDate); expiresAt = timestamp(raw.expiryDate)
     employmentType = Array.isArray(raw.jobType) ? raw.jobType.join(', ') : raw.jobType; level = raw.jobLevel
-    tags = raw.jobIndustry || []
+    tags = Array.isArray(raw.jobIndustry) ? raw.jobIndustry : []
     salary = { min: numberOrNull(raw.salaryMin), max: numberOrNull(raw.salaryMax), currency: typeof raw.salaryCurrency === 'string' ? raw.salaryCurrency.slice(0, 10) : '', period: raw.salaryPeriod || '' }
   } else if (sourceId === 'remoteok') {
     title = raw.position; description = raw.description; company = raw.company; location = raw.location || ''
     url = safeURL(raw.url, ['remoteok.com', 'www.remoteok.com']); originalId = raw.id
-    publishedAt = timestamp(raw.date || raw.epoch); expiresAt = null; employmentType = ''; level = ''; tags = raw.tags || []
+    publishedAt = timestamp(raw.date || raw.epoch); expiresAt = null; employmentType = ''; level = ''; tags = Array.isArray(raw.tags) ? raw.tags : []
     salary = { min: numberOrNull(raw.salary_min), max: numberOrNull(raw.salary_max), currency: '', period: '' }
   } else return null
   title = plainText(title, 240); company = plainText(company, 180); location = plainText(location, 10000)

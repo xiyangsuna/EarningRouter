@@ -32,6 +32,8 @@ test('source normalization preserves country restrictions and undisclosed fields
   assert.equal(remote.salary.currency, '')
   const latin = normalizeJob('jobicy', { id: 2, jobTitle: 'Editor', companyName: 'Example', url: 'https://jobicy.com/jobs/2', jobGeo: 'Brazil, Argentina', jobIndustry: [], jobType: ['Part-Time'] })
   assert.deepEqual(latin.regions, ['LATAM'])
+  assert.equal(normalizeJob('jobicy', null), null)
+  assert.deepEqual(normalizeJob('jobicy', { id: 3, jobTitle: 'Writer', companyName: 'Example', url: 'https://jobicy.com/jobs/3', jobGeo: 'Worldwide', jobIndustry: 'Writing' }).skills, [])
 })
 
 test('cursor pagination is bounded, stable and validates every response', async () => {
