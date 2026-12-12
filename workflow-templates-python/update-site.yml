@@ -1,0 +1,58 @@
+name: 更新盈路公网网站
+
+# v0.6 起数据生成改跑 Python（python -m earningrouter build-data，零第三方依赖），
+# 前端构建仍用 Node/Vite。失败不提交半成品，线上保留上一版。
+# 注意：本文件基于本地副本 .github/workflows/update-site.yml 改写；
+# 若远程版本步骤已不同（例如拆分脚本），补加时请先对账再替换采集步骤。
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-site
+  cancel-in-progress: false
+
+jobs:
+  update-site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 设置 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: 安装前端依赖
+        run: npm ci
+
+      - name: 采集并生成公网数据（Python）
+        run: python -m earningrouter build-data
+
+      - name: 构建静态站点到 docs/
+        run: npm run build:site
+
+      - name: 有变化时提交并推送
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs
+          if git diff --cached --quiet; then
+            echo "站点无变化，跳过提交。"
+            exit 0
+          fi
+          git commit -m "chore: 每小时更新盈路公网数据 [skip ci]"
+          git push

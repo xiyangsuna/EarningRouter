@@ -40,7 +40,19 @@ EarningRouter 是一个探索全球实体与线上赚钱机会的公网网站与
 
 **直接用公网版**：打开 https://xiyangsuna.github.io/EarningRouter/ 即可，无需安装。数据每小时自动更新（页面与来源页会显示数据生成时间），没有「立即刷新」按钮；个人数据只存当前浏览器。
 
-**本地版**（实时采集、可手动检查更新）：环境要求 Node.js ≥ 22.5（服务端使用内置 `node:sqlite`）。
+**本地版**（实时采集、可手动检查更新）：v0.6 起后端与采集为 Python（≥3.10，零第三方依赖），前端仍为 React+TypeScript（构建需 Node.js ≥ 22.5）。
+
+```bash
+python -m earningrouter doctor     # 自检：缺什么直接告诉你下一步
+python -m earningrouter demo       # 零配置演示：用现有公网快照起服务，不采集
+npm install && npm run build       # 构建前端到 dist/（首次）
+python -m earningrouter serve      # 本地服务 http://127.0.0.1:5186/（API + 前端 + 定时采集）
+python -m earningrouter collect    # 只采集一轮到期来源并打印统计
+python -m earningrouter build-data # 生成公网数据 docs/data.json 等（失败来源保留旧快照）
+python -m unittest discover -s tests_py  # Python 后端单测（固定样本，不打网络）
+```
+
+Node 版后端保留在 `server/` 与 `scripts/` 作回退（数据文件格式与 SQLite schema 与 Python 版兼容）：
 
 ```bash
 npm install        # 安装依赖
@@ -61,7 +73,8 @@ npm run build:web  # 上面两步连跑（GitHub Actions 每小时自动执行�
 ## 测试
 
 ```bash
-npm test               # 数据层 + 可用性 + v0.2 + 静态站点 + v0.4 + v0.5 测试（58 个，等同 npm run test:data）
+npm test               # 前端/数据层测试（58 个，等同 npm run test:data）
+python -m unittest discover -s tests_py  # Python 后端单测（30 个，固定样本不打网络）
 npm run test:e2e       # Playwright 对静态 docs/ 子路径跑 E2E（CI 可跑，需先 npx playwright install chromium）
 npm run test:data      # node --test：URL/SSRF 防护、数据规范化、分页、存储、调度、robots 合规
 npm run test:browser   # Playwright 浏览器测试（需先启动服务且已完成一轮真实采集；使用本机 Edge 通道）
@@ -89,7 +102,20 @@ src/
   safety.ts         防骗红旗清单与免责说明
   main.tsx          React 入口
   styles.css        全局样式
-server/
+earningrouter/       Python 后端与采集（v0.6，零第三方依赖）
+  cli.py            命令行：collect / build-data / serve / doctor / demo
+  connectors.py     8 个职位源采集与规范化、平台入口检查（SSRF/robots 合规）
+  signals.py        YouTube RSS / Telegram 公开预览信号采集
+  enrich.py         薪资标准化、技能提取、防骗评分、跨源去重、来源健康度
+  discovery.py      商机发现聚合（与前端 discovery.ts 对齐）
+  store.py          SQLite 存储（schema 与 Node 版兼容）
+  scheduler.py      到期来源调度
+  build_data.py     生成公网数据 data.json/details.json/feed.xml
+  server.py         本地 HTTP 服务（标准库，只绑 127.0.0.1）
+  data/             平台入口、参考模式、商机主题数据（与前端同步）
+tests_py/            Python 单测（unittest）
+workflow-templates-python/  Python 版工作流（待网页端补加，未生效）
+server/              Node 版后端（保留回退）
   index.mjs         本地 HTTP 服务（/api/catalog、/api/health、/api/refresh、静态文件与私有路径拦截）
   health.mjs        健康检查载荷（纯函数，可测）
   connectors.mjs    来源采集：SSRF 防护、robots 合规、7 个职位源规范化、平台元数据读取

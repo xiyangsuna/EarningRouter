@@ -1,0 +1,185 @@
+"""合规 HTTP 客户端：SSRF 白名单、私网拦截、robots、限流冷却。
+
+与 Node 版 server/connectors.mjs 的 request()/collectPlatform 边界一致：
+只访问 https 公开地址，跳转逐跳校验，429 进入冷却，401/403 标记
+blocked，绝不绕过登录/验证码/访问限制。零第三方依赖。
+"""
+from __future__ import annotations
+
+import ipaddress
+import re
+import socket
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import timezone
+from email.utils import parsedate_to_datetime
+
+USER_AGENT = "EarningRouter/1.0 (public-source-reader)"
+
+
+class SourceError(Exception):
+    def __init__(self, message: str, status: str = "error", retry_after: float | None = None):
+        super().__init__(message)
+        self.status = status
+        self.retry_after = retry_after  # epoch 毫秒
+
+
+def safe_url(value, hosts=None) -> str | None:
+    try:
+        url = urllib.parse.urlsplit(str(value))
+    except (ValueError, AttributeError):
+        return None
+    if url.scheme != "https" or url.username or url.password:
+        return None
+    try:
+        port = url.port
+    except ValueError:
+        return None
+    if port and port != 443:
+        return None
+    host = (url.hostname or "").lower()
+    if not host or host == "localhost" or "." not in host or host.endswith(".local"):
+        return None
+    try:
+        ipaddress.ip_address(host)
+        return None  # IP 直连一律拒绝
+    except ValueError:
+        pass
+    if hosts and host not in hosts:
+        return None
+    # JS URL 会把主机名小写化
+    netloc = host + (f":{port}" if port else "")
+    return urllib.parse.urlunsplit(url._replace(netloc=netloc))
+
+
+def _is_private_ip(ip: str) -> bool:
+    # 与 Node 版 privateIP() 逐段一致（注意：不含 198.18.0.0/15 基准测试段，
+    # 部分网络环境用它做 fake-IP 代理 DNS，Node 版同样放行）。
+    if ":" in ip:
+        low = ip.lower()
+        return (low in ("::", "::1") or low.startswith("::ffff:")
+                or bool(re.match(r"^(fc|fd|fe8|fe9|fea|feb)", low))
+                or low.startswith("2001:db8:") or low.startswith("2001:0db8:")
+                or low.startswith("64:ff9b:") or low.startswith("100:"))
+    try:
+        a, b = (int(part) for part in ip.split(".")[:2])
+    except ValueError:
+        return True
+    return (a == 0 or a == 10 or a == 127 or a >= 224
+            or (a == 169 and b == 254) or (a == 172 and 16 <= b <= 31)
+            or (a == 192 and b == 168) or (a == 100 and 64 <= b <= 127))
+
+
+class Response:
+    def __init__(self, status: int, headers, text: str, url: str):
+        self.status = status
+        self.headers = headers  # email.message.Message，可 .get()
+        self.text = text
+        self.url = url
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+_OPENER = urllib.request.build_opener(_NoRedirect)
+
+
+def request(url: str, headers: dict | None = None, allowed_hosts=None,
+            max_bytes: int = 8_000_000, timeout: float = 18.0) -> Response:
+    """GET 公开来源。跳转最多 3 跳，逐跳做白名单与私网校验。"""
+    if allowed_hosts is None:
+        allowed_hosts = [urllib.parse.urlsplit(url).hostname]
+    current = url
+    for _hop in range(4):
+        if not safe_url(current, allowed_hosts):
+            raise SourceError("来源或跳转域名不在允许范围。", "blocked")
+        host = urllib.parse.urlsplit(current).hostname
+        try:
+            infos = socket.getaddrinfo(host, 443, proto=socket.IPPROTO_TCP)
+        except OSError as error:
+            raise SourceError(f"来源域名解析失败：{error.strerror or error}")
+        if any(_is_private_ip(info[4][0]) for info in infos):
+            raise SourceError("拒绝访问非公开网络地址。", "blocked")
+        req = urllib.request.Request(current, method="GET", headers={
+            "User-Agent": USER_AGENT,
+            "Accept": "application/json,text/html,text/plain;q=0.8",
+            **(headers or {}),
+        })
+        try:
+            with _OPENER.open(req, timeout=timeout) as resp:
+                status, resp_headers = resp.status, resp.headers
+                if status == 304:
+                    return Response(304, resp_headers, "", current)
+                declared = resp_headers.get("Content-Length")
+                if declared and declared.isdigit() and int(declared) > max_bytes:
+                    raise SourceError("响应超过采集大小限制。")
+                body = resp.read(max_bytes + 1)
+                if len(body) > max_bytes:
+                    raise SourceError("响应超过采集大小限制。")
+                return Response(status, resp_headers, body.decode("utf-8", "replace"), current)
+        except urllib.error.HTTPError as error:
+            status, resp_headers = error.code, error.headers
+            if status in (301, 302, 303, 307, 308):
+                location = resp_headers.get("Location") if resp_headers else None
+                if not location:
+                    raise SourceError("来源跳转缺少目标。")
+                current = urllib.parse.urljoin(current, location)
+                continue
+            if status == 304:
+                return Response(304, resp_headers, "", current)
+            if status == 429:
+                raw = resp_headers.get("Retry-After") if resp_headers else None
+                seconds = 3600.0
+                if raw and raw.strip().isdigit():
+                    seconds = float(raw.strip())
+                elif raw:
+                    try:
+                        dt = parsedate_to_datetime(raw)
+                        if dt.tzinfo is None:
+                            dt = dt.replace(tzinfo=timezone.utc)
+                        seconds = max(0.0, dt.timestamp() - time.time())
+                    except (TypeError, ValueError):
+                        pass
+                raise SourceError(
+                    "平台限流，已进入冷却，不绕过限制。", "limited",
+                    time.time() * 1000 + max(60000.0, seconds * 1000),
+                )
+            raise SourceError(
+                f"来源返回 HTTP {status}。",
+                "blocked" if status in (401, 403) else "error",
+            )
+        except (urllib.error.URLError, TimeoutError, OSError) as error:
+            raise SourceError(f"来源请求失败：{getattr(error, 'reason', error)}")
+    raise SourceError("来源跳转次数超过限制。")
+
+
+# --- robots.txt -----------------------------------------------------------
+_robots_cache: dict[str, tuple[object, float]] = {}
+
+
+def robots_allowed(url: str, allowed_hosts, fetcher=request) -> bool:
+    """按 robots.txt 判断是否允许采集；404 视为无限制，其余错误上抛。"""
+    import urllib.robotparser
+
+    parts = urllib.parse.urlsplit(url)
+    origin = f"{parts.scheme}://{parts.netloc}"
+    cached = _robots_cache.get(origin)
+    if not cached or cached[1] < time.time():
+        parser = urllib.robotparser.RobotFileParser()
+        try:
+            resp = fetcher(f"{origin}/robots.txt", allowed_hosts=allowed_hosts, max_bytes=500_000)
+            if "text/html" in (resp.headers.get("Content-Type") or ""):
+                raise SourceError("robots 返回验证页面，暂不采集。", "blocked")
+            parser.parse(resp.text.splitlines())
+        except SourceError as error:
+            if "HTTP 404" in str(error):
+                parser.parse([])
+            else:
+                raise
+        cached = (parser, time.time() + 86400)
+        _robots_cache[origin] = cached
+    return cached[0].can_fetch("EarningRouter", url)

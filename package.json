@@ -1,7 +1,7 @@
 {
   "name": "earning-router",
   "private": true,
-  "version": "0.5.0",
+  "version": "0.6.0",
   "type": "module",
   "scripts": {
     "dev": "node server/index.mjs --dev",
@@ -35,7 +35,7 @@
     "typescript": "^5.7.2",
     "vite": "^6.0.5"
   },
-  "description": "盈路 EarningRouter：探索全球实体与线上赚钱机会的公网网站与本地仪表盘（React + TypeScript + Node.js）",
+  "description": "盈路 EarningRouter：探索全球实体与线上赚钱机会的公网网站与本地仪表盘（React + TypeScript 前端，Python 后端与采集，Node 版保留回退）",
   "engines": {
     "node": ">=22.5"
   }

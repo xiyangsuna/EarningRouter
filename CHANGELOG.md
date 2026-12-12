@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0（2026-12-12）
+- 后端与采集迁 Python（混合方案）：前端保留 React+TypeScript，新增零第三方依赖 Python 包 `earningrouter/`（标准库 urllib/sqlite3/http.server/xml），与 TuneForge/LearningRouter 风格统一。
+  - 采集：8 个职位源、YouTube/Telegram 信号、48 个平台入口检查，合规边界（robots、限流冷却、SSRF 白名单、不绕登录/验证码/403/429、失败保留旧快照）与 Node 版一致。
+  - 业务：规范化枚举、跨源去重、薪资标准化（固定汇率标注）、技能词典+同义词、防骗评分、来源健康、商机聚合（8 主题）、归档；SQLite schema 与 Node 版兼容。
+  - CLI：`python -m earningrouter collect / build-data / serve / doctor / demo`；本地服务提供 /api/health、/api/catalog、/api/sources、刷新接口与静态托管，只绑 127.0.0.1。
+  - 双跑对比（同一时段、同一颗种子快照）：Node 与 Python 输出条目 1871=1871（职位 1583、信号 240、入口 48）、各来源条数/风险分布/商机聚合完全一致，离线管线变换零字段差异；差异仅为采集耗时（Python 约 94s vs Node 约 23s，每小时任务可接受）与内容哈希算法细节（仅内部变更检测）。
+  - Node 后端保留不删作回退；新版工作流（每小时改跑 Python、CI 加 Python 测试）写在 `workflow-templates-python/`，待网页端补加后生效，未切换前线上仍跑 Node 版。
+  - Python 单测 30 个（固定样本不打网络）；前端 npm test 58 个保持全过。
+
 ## 0.5.0（2026-12-12）
 - 全网信号层（核心）：新类型 signal 与职位/入口/参考严格区分，新增「全网信号」页签。每条标注来源方式：自动收集 / 精选目录 / 我的导入。
   - YouTube 自动收集：11 个精选频道官方 RSS（副业/远程/跨境/AI/内容/自由职业，逐个实测 RSS 可达），只收标题/频道/时间/链接/摘要。
