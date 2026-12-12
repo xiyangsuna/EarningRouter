@@ -35,6 +35,14 @@ export function importedProjectItems(signals: ImportedSignal[]): Opportunity[] {
     const platform = detectSignalPlatform(signal.url)?.platform || '其他'
     const title = signal.title || `${platform} 收藏项目（未命名）`
     const category = classifyProjectCategory(`${title} ${signal.topic} ${signal.tags.join(' ')}`)
+    // 打卡清单（steps）与 detail.firstWeek 共用同一组核验动作文案，
+    // 保证详情页「按天计划」与下方打卡下标一一对应。
+    const steps = [
+      `打开原文链接，核对作者的方法、条件与时间背景（出处：${platform} 原帖/原视频）`,
+      '原文工具与成本未知，从原文里核对所需工具、账号资格与启动成本',
+      '用最小成本复刻一遍核心动作，记录工时与真实回款',
+      '验证有真实需求后再放大；出现付费解锁、押金、代收转账立即停下核验',
+    ]
     return {
       id: `project-imported-${signal.id.replace(/^imported-/, '')}`,
       title,
@@ -57,13 +65,33 @@ export function importedProjectItems(signals: ImportedSignal[]): Opportunity[] {
       settlement: '以原文平台结算规则为准；本站不经手资金',
       risk: '中等',
       riskNote: '自己导入的链接也要核验作者主体、付费话术与退款规则',
-      steps: [
-        `打开原文链接，核对作者的方法、条件与时间背景（出处：${platform} 原帖/原视频）`,
-        '原文工具与成本未知，从原文里核对所需工具、账号资格与启动成本',
-        '用最小成本复刻一遍核心动作，记录工时与真实回款',
-        '验证有真实需求后再放大；出现付费解锁、押金、代收转账立即停下核验',
-      ],
+      steps,
       stepSource: '导入卡步骤为核验动作，原文方法以原帖为准',
+      // 导入卡不抓取原文内容：深度拆解只能如实标未知（infoLevel limited），
+      // 作者做法/启动条件/成本/时间线留空不渲染，第一周只给核验动作。
+      detail: {
+        oneLiner: '未知：这是你导入的真实项目链接，本站未抓取原文内容，项目具体做什么请打开原文确认。',
+        businessModel: '未知：原文的变现方式未经核验，不要按标题或收益话术推断；先在原文核对谁付费、为什么付费、通过什么渠道结算。',
+        // 作者做法未知，不编造：这里给的是从原文还原做法的核验动作。
+        howAuthorDid: [
+          { step: '作者具体做法未知：打开原文，逐段记录作者实际做过的动作，不要按标题推断', source: `${platform} 原文（待你核对）` },
+          { step: '把原文里可验证的证据（数据、截图、时间）与宣传话术分开标注，再决定是否复刻', source: '核验动作，非作者自述' },
+        ],
+        prerequisites: { skills: [], tools: [], accounts: [], budget: '' },
+        costRevenue: { startup: '', fixed: '', incomeSources: [] },
+        timeline: [],
+        pitfalls: [
+          '原文的方法、成本与收益均未经本站核验，标题里的数字不能当作可复刻的结果。',
+          '出现付费解锁、入职押金、代收转账或要求提供验证码/银行卡信息，立即停下核验主体与退款规则。',
+        ],
+        firstWeek: [
+          { day: '第 1 天', action: steps[0] },
+          { day: '第 1–2 天', action: steps[1] },
+          { day: '第 3–5 天', action: steps[2] },
+          { day: '第 6–7 天', action: steps[3] },
+        ],
+        infoLevel: 'limited',
+      },
       source: { name: `${platform} 原文 · 我的导入`, url: signal.url },
       featured: false,
       kind: 'project',

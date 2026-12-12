@@ -28,6 +28,24 @@ export const projectPlatforms = ['X', 'Telegram', 'YouTube', '小红书', '抖�
 export const signalOriginNames: Record<SignalOrigin, string> = { auto: '自动收集', directory: '精选目录', imported: '我的导入', curated: '精选核验收录' }
 export const signalTopics = ['副业', '远程工作', '跨境电商', 'AI变现', '自由职业', '内容创作', '本地生意'] as const
 
+// v0.8 真实项目深度拆解（kind === 'project'）：由后端生成，公网版经
+// details.json 懒加载合并到卡片上；旧数据/未生成时 detail 缺失，前端按
+// 现有渲染兜底。数组为空、字符串为空或为「原文未披露」类占位时不渲染
+// 对应小节，不凑数。steps 与 firstWeek 对齐由后端负责（steps 为第一周
+// 打卡清单文案），前端打卡仍按 steps 下标走 trackingEntry.stepsDone。
+export type ProjectDetail = {
+  oneLiner: string
+  businessModel: string
+  howAuthorDid: { step: string; source: string }[]
+  prerequisites: { skills: string[]; tools: string[]; accounts: string[]; budget: string }
+  costRevenue: { startup: string; fixed: string; incomeSources: string[] }
+  timeline: string[]
+  pitfalls: string[]
+  firstWeek: { day: string; action: string }[]
+  infoLevel: 'deep' | 'limited'
+  relatedIds?: string[]
+}
+
 export type Opportunity = {
   id: string
   title: string
@@ -88,6 +106,8 @@ export type Opportunity = {
   revenueClaim?: string | null
   stepSource?: string
   verifiedAt?: string
+  // v0.8 深度拆解（见 ProjectDetail）；仅 kind === 'project' 时有值
+  detail?: ProjectDetail
 }
 
 export type SourceState = {

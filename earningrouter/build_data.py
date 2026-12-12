@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DESCRIPTION_LIMIT = 1500
 ARCHIVED_LIMIT = 300
 EXCERPT_LIMIT = 160
-_DETAIL_FIELDS = ["description", "steps", "settlement", "riskNote"]
+_DETAIL_FIELDS = ["description", "steps", "settlement", "riskNote", "detail"]
 _SNAPSHOT_ONLY_FIELDS = ["availability", "sourceStatus", "firstSeen", "fetchedAt",
                          "changedAt", "descriptionTruncated"]
 _FORBIDDEN = ["/home/", "earningrouter-profile", "earningrouter-tracking",

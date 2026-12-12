@@ -117,7 +117,7 @@ export async function loadCatalog(
 
 export type DetailsPayload = {
   generatedAt: string
-  details: Record<string, { description?: string; steps?: string[]; settlement?: string; riskNote?: string }>
+  details: Record<string, { description?: string; steps?: string[]; settlement?: string; riskNote?: string; detail?: import('./data.ts').ProjectDetail }>
 }
 
 /** Merge lazy details into a catalog (pure; returns a new catalog). */

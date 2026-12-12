@@ -235,7 +235,7 @@ function App() {
     const syncFromUrl = () => {
       setFilters(decodeFilters(window.location.search))
       const item = allItems.find(entry => `#project/${entry.id}` === window.location.hash) ?? null
-      setSelected(current => current && item && current.id === item.id && current.description === item.description ? current : item)
+      setSelected(current => current && item && current.id === item.id && current.description === item.description && current.detail === item.detail && current.steps === item.steps ? current : item)
     }
     syncFromUrl()
     window.addEventListener('popstate', syncFromUrl)
@@ -574,7 +574,7 @@ function App() {
       onTrackingChange={patch => updateTracking(selected.id, patch)}
       onToggleStep={index => toggleStep(selected, index)}
       onFillProfile={() => { closeDetail(); navigate('action') }}
-      similar={similarItems(selected, opportunities, 4)}
+      similar={selected.detail?.relatedIds?.length ? selected.detail.relatedIds.map(id => opportunities.find(entry => entry.id === id)).filter((entry): entry is Opportunity => Boolean(entry)) : similarItems(selected, opportunities, 4)}
       detailsPending={catalogMode === 'static' && !detailsLoaded}
       onOpenSimilar={item => openDetail(item)}
     /></div></div>}
@@ -639,6 +639,101 @@ function DetailBody({ item, saved, match, profileFilled, freshness, trackingEntr
   similar: Opportunity[]; detailsPending: boolean; onOpenSimilar: (item: Opportunity) => void
 }) {
   const progress = stepProgress(trackingEntry, item.steps.length)
+  // v0.8 项目深度拆解：detail 由后端生成、经 details.json 懒加载合并。
+  // 运行时数据可能缺字段/类型不齐，这里统一清洗：空数组、空字符串与
+  // 「原文未披露」类占位一律不渲染对应小节，不占位凑数。无 detail 的
+  // 项目卡（旧数据）走原有渲染，不受影响。
+  const rawDetail = item.kind === 'project' && item.detail && typeof item.detail === 'object' ? item.detail : undefined
+  const cleanText = (value: unknown) => typeof value === 'string' ? value.trim() : ''
+  const meaningful = (value: unknown) => {
+    const text = cleanText(value)
+    return /^(原文)?(未披露|未知|未提及|暂无|无|—|-+)$/.test(text) ? '' : text
+  }
+  const cleanList = (value: unknown) => Array.isArray(value) ? value.map(entry => meaningful(entry)).filter(Boolean) : []
+  const detail = rawDetail ? {
+    oneLiner: meaningful(rawDetail.oneLiner),
+    businessModel: meaningful(rawDetail.businessModel),
+    howAuthorDid: (Array.isArray(rawDetail.howAuthorDid) ? rawDetail.howAuthorDid : [])
+      .map(entry => ({ step: cleanText(entry?.step), source: cleanText(entry?.source) }))
+      .filter(entry => entry.step),
+    prerequisites: {
+      skills: cleanList(rawDetail.prerequisites?.skills),
+      tools: cleanList(rawDetail.prerequisites?.tools),
+      accounts: cleanList(rawDetail.prerequisites?.accounts),
+      budget: meaningful(rawDetail.prerequisites?.budget),
+    },
+    costRevenue: {
+      startup: meaningful(rawDetail.costRevenue?.startup),
+      fixed: meaningful(rawDetail.costRevenue?.fixed),
+      incomeSources: cleanList(rawDetail.costRevenue?.incomeSources),
+    },
+    timeline: cleanList(rawDetail.timeline),
+    pitfalls: cleanList(rawDetail.pitfalls),
+    firstWeek: (Array.isArray(rawDetail.firstWeek) ? rawDetail.firstWeek : [])
+      .map(entry => ({ day: cleanText(entry?.day), action: cleanText(entry?.action) }))
+      .filter(entry => entry.action),
+    limited: rawDetail.infoLevel === 'limited',
+  } : undefined
+  const platformName = item.projectPlatform || item.platform
+  const originLabel = item.origin === 'curated' ? '精选核验收录' : item.origin === 'imported' ? '我的导入' : '自动收集加工'
+  const description = cleanText(item.description)
+  const showWhat = Boolean(detail && (detail.oneLiner || detail.businessModel || description))
+  const prerequisiteGroups = detail ? [
+    { label: '技能', values: detail.prerequisites.skills },
+    { label: '工具', values: detail.prerequisites.tools },
+    { label: '账号 / 资格', values: detail.prerequisites.accounts },
+  ].filter(group => group.values.length > 0) : []
+  const showPrerequisites = Boolean(detail && (prerequisiteGroups.length > 0 || detail.prerequisites.budget))
+  const showCost = Boolean(detail && (detail.costRevenue.startup || detail.costRevenue.fixed || detail.costRevenue.incomeSources.length > 0))
+  const showPitfalls = Boolean(detail && (detail.pitfalls.length > 0 || cleanText(item.riskNote)))
+  const showFirstWeek = Boolean(detail && (detail.firstWeek.length > 0 || item.steps.length > 0))
+  // 目录锚点只列实际渲染的小节；id 带项目 id 前缀保证唯一。点击用
+  // scrollIntoView 在 modal 内滚动（不用 href="#…"，避免冲掉详情的
+  // #project/<id> 路由 hash）。
+  // similar 池跨 kind；项目详情标题为「相关真实项目」，只展示项目卡，
+  // 避免把参考模式/职位混进真实项目列表（relatedIds 由后端 similar 机制承接）。
+  const relatedItems = item.kind === 'project' ? similar.filter(entry => entry.kind === 'project') : similar
+  const sectionId = (key: string) => `pd-${item.id}-${key}`
+  const tocItems = detail ? [
+    { key: 'what', label: '项目是什么', show: showWhat },
+    { key: 'how', label: '作者怎么做到的', show: detail.howAuthorDid.length > 0 },
+    { key: 'prerequisites', label: '启动条件', show: showPrerequisites },
+    { key: 'cost', label: '成本与收益', show: showCost },
+    { key: 'timeline', label: '时间线', show: detail.timeline.length > 0 },
+    { key: 'pitfalls', label: '坑与风险', show: showPitfalls },
+    { key: 'first-week', label: '第一周行动', show: showFirstWeek },
+    { key: 'related', label: '相关项目', show: relatedItems.length > 0 },
+  ].filter(entry => entry.show) : []
+  const scrollToSection = (key: string) => {
+    const target = document.getElementById(sectionId(key))
+    if (!target) return
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
+    target.focus({ preventScroll: true })
+  }
+  // 打卡体系不变：仍按 steps 下标走 trackingEntry.stepsDone。后端保证
+  // steps 即第一周清单文案，firstWeek 只做按天分组展示、不重复打卡。
+  const stepsContent = <>
+    {detail
+      ? <h4 className="detail-subheading">第一周打卡清单{progress.total ? `（已完成 ${progress.done}/${progress.total}）` : ''}</h4>
+      : <h3><Route size={17} />{item.kind === 'project' ? '怎么做（提炼自原文，可打卡' : '开始的四小步（可打卡'}{progress.total ? `，已完成 ${progress.done}/${progress.total}` : ''}）</h3>}
+    {item.stepSource && <p className="detail-note"><Info size={13} />{item.stepSource}</p>}
+    <ol className="steps-list checkable">{item.steps.map((step, index) => <li key={`${index}-${step}`}>
+      <label className={trackingEntry.stepsDone[index] ? 'done' : ''}>
+        <input type="checkbox" checked={Boolean(trackingEntry.stepsDone[index])} aria-label={`打卡第 ${index + 1} 步：${step}`} onChange={() => onToggleStep(index)} />
+        <span className="step-number">{index + 1}</span><p>{step}</p>
+      </label></li>)}</ol>
+    <p className="detail-note"><Info size={13} />勾选打卡会自动收藏这条机会，进度只保存在当前浏览器。</p>
+  </>
+  const settlementSection = <section className="detail-section"><h3><Wallet size={17} />收入与结算边界</h3><p>{item.settlement}</p></section>
+  const similarSection = relatedItems.length > 0
+    ? <section className="detail-section similar-section project-detail-section" id={detail ? sectionId('related') : undefined} tabIndex={detail ? -1 : undefined}>
+        <h3><Sparkles size={16} />{item.kind === 'project' ? '相关真实项目' : '相似机会'}</h3>
+        <div className="similar-list">{relatedItems.map(entry => <button key={entry.id} onClick={() => onOpenSimilar(entry)}><b>{entry.title}</b><span>{entry.kind === 'project'
+          ? `${entry.projectPlatform || entry.platform} · ${entry.projectCategory || kindNames[entry.kind]}${entry.author ? ` · ${entry.author}` : ''}`
+          : `${entry.platform} · ${entry.skills.slice(0, 3).join('、') || kindNames[entry.kind]}`}</span></button>)}</div>
+      </section>
+    : null
   return <>
     <div className="detail-heading"><PlatformIcon item={item} /><div><h2 id="detail-title">{item.title}</h2><p>{item.subtitle}</p></div></div>
     <div className="detail-tags"><span>{item.platform}</span><span>{modeNames[item.mode]}</span><span>{kindNames[item.kind]}</span>
@@ -652,8 +747,22 @@ function DetailBody({ item, saved, match, profileFilled, freshness, trackingEntr
       <p className="match-disclaimer">{MATCH_DISCLAIMER}</p>
     </section> : <p className="match-panel empty"><Target size={15} />还没填个人画像，所以不显示匹配分。<button className="text-button" onClick={onFillProfile}>去填写画像</button></p>}
     {item.kind === 'job' && <div className="detail-facts"><div><span>公司 · 来源声明</span><b>{item.company}</b></div><div><span>工作类型 / 门槛</span><b>{item.employmentType} / {item.level}</b></div><div><span>薪资 · 来源声明，非收益保证</span><b>{salaryText(item)}</b></div><div><span>原始地区限制</span><b>{item.locationText}</b></div><div><span>来源发布日期</span><b>{formatDate(item.publishedAt)}</b></div><div><span>来源截止日期</span><b>{item.expiresAt ? formatDate(item.expiresAt) : '未披露，可能提前关闭'}</b></div></div>}
-    {item.kind === 'project' && <div className="detail-facts"><div><span>作者 / 账号</span><b>{item.author}</b></div><div><span>平台 · 分类</span><b>{item.projectPlatform} · {item.projectCategory}</b></div><div><span>发布时间</span><b>{item.publishedAt ? formatDate(item.publishedAt) : '原文未标注日期'}</b></div><div><span>核验日期 · 来源方式</span><b>{item.verifiedAt || '—'} · {item.origin === 'curated' ? '精选核验收录' : item.origin === 'imported' ? '我的导入' : '自动收集加工'}</b></div><div><span>收益宣称</span><b>{item.revenue}</b></div><div><span>启动成本 / 难度</span><b>{budgetNames[item.budget]} / {item.difficulty}</b></div></div>}
-    {item.kind === 'project' && item.source && <p className="project-source-cta"><a className="primary-button" href={item.source.url} target="_blank" rel="noopener noreferrer">打开原始帖子 / 视频<ExternalLink size={15} /></a><span>怎么做以原文为准，下方步骤标注出处</span></p>}
+    {detail && <>
+      {item.source && <p className="project-source-cta prominent"><a className="primary-button project-original-button" href={item.source.url} target="_blank" rel="noopener noreferrer">在 {platformName} 查看原文<ExternalLink size={16} /></a><span>作者原帖 / 原视频是唯一一手来源；下方拆解标注出处，细节以原文为准</span></p>}
+      <div className="detail-facts project-key-facts">
+        {cleanText(item.author) && <div><span>作者 / 账号</span><b>{item.author}</b></div>}
+        <div><span>平台</span><b>{platformName}</b></div>
+        {cleanText(item.projectCategory) && <div><span>分类</span><b>{item.projectCategory}</b></div>}
+        <div><span>发布时间</span><b>{item.publishedAt ? formatDate(item.publishedAt) : '原文未标注日期'}</b></div>
+        <div><span>核验日期 · 来源方式</span><b>{item.verifiedAt ? `${item.verifiedAt} · ${originLabel}` : originLabel}</b></div>
+        {cleanText(item.revenue) && <div><span>收益宣称</span><b>{item.revenue}</b>{item.revenueClaim && <small>作者自述，未经核验</small>}</div>}
+        <div><span>启动成本</span><b>{budgetNames[item.budget]}</b></div>
+        <div><span>难度</span><b>{item.difficulty}</b></div>
+      </div>
+      {detail.limited && <p className="project-limited-note" role="note"><Info size={14} />原文信息有限，以下为结构化提炼，细节以原文为准。</p>}
+    </>}
+    {item.kind === 'project' && !detail && <div className="detail-facts"><div><span>作者 / 账号</span><b>{item.author}</b></div><div><span>平台 · 分类</span><b>{item.projectPlatform} · {item.projectCategory}</b></div><div><span>发布时间</span><b>{item.publishedAt ? formatDate(item.publishedAt) : '原文未标注日期'}</b></div><div><span>核验日期 · 来源方式</span><b>{item.verifiedAt || '—'} · {originLabel}</b></div><div><span>收益宣称</span><b>{item.revenue}</b></div><div><span>启动成本 / 难度</span><b>{budgetNames[item.budget]} / {item.difficulty}</b></div></div>}
+    {item.kind === 'project' && !detail && item.source && <p className="project-source-cta"><a className="primary-button" href={item.source.url} target="_blank" rel="noopener noreferrer">打开原始帖子 / 视频<ExternalLink size={15} /></a><span>怎么做以原文为准，下方步骤标注出处</span></p>}
     {item.kind === 'signal' && <div className="detail-facts"><div><span>信号平台</span><b>{item.signalPlatform || item.platform}</b></div><div><span>来源方式</span><b>{item.origin ? signalOriginNames[item.origin] : '自动收集'}</b></div><div><span>信号方向</span><b>{item.signalTopic}</b></div><div><span>发布时间</span><b>{item.publishedAt ? formatDate(item.publishedAt) : '精选目录（无发布时间）'}</b></div></div>}
     {item.kind !== 'job' && item.kind !== 'signal' && item.kind !== 'project' && <div className="detail-facts"><div><span>启动成本{item.kind === 'reference' ? ' · 编辑估算' : ''}</span><b>{budgetNames[item.budget]}</b></div><div><span>上手门槛</span><b>{item.difficulty}</b></div><div><span>收入方式</span><b>{item.revenue}</b></div><div><span>地区 / 准入核验</span><b>{item.locationText}</b></div></div>}
     {item.kind === 'job' && monthlySalaryText(item) && <p className="salary-norm-note"><Wallet size={14} />薪资标准化：{salaryText(item)} → <b>{monthlySalaryText(item)}</b>。按固定参考汇率折算（非实时汇率、非到手收入），仅供横向比较。</p>}
@@ -663,25 +772,85 @@ function DetailBody({ item, saved, match, profileFilled, freshness, trackingEntr
       <ul>{item.riskAssessment.reasons.map(reason => <li key={reason}>{reason}</li>)}</ul>
       <p>启发式风险提示，非雇主定性；出现红旗先停下核验主体、合同与结算方式。</p>
     </section>}
-    <section className="detail-section"><h3><BookOpen size={17} />{item.kind === 'job' ? '来源职位原文' : item.kind === 'project' ? '项目说明（原文摘要）' : item.kind === 'signal' ? '信号内容摘要' : '人工整理的项目说明'}</h3><p className="original-description">{item.description || '来源未提供说明，请查看原始入口。'}{detailsPending && item.hasDetail ? '（完整描述正在加载…）' : ''}</p></section>
+    {detail && tocItems.length > 1 && <nav className="detail-toc" aria-label="项目详情目录">{tocItems.map(entry =>
+      <button key={entry.key} type="button" onClick={() => scrollToSection(entry.key)}>{entry.label}</button>)}</nav>}
+    {detail
+      ? showWhat && <section className="detail-section project-detail-section" id={sectionId('what')} tabIndex={-1}>
+          <h3><BookOpen size={17} />项目是什么</h3>
+          {detail.oneLiner && <p className="project-one-liner">{detail.oneLiner}</p>}
+          {detail.businessModel && detail.businessModel !== detail.oneLiner && <div className="detail-subblock">
+            <h4 className="detail-subheading">商业模式 / 变现方式</h4><p>{detail.businessModel}</p></div>}
+          {description && description !== detail.oneLiner && description !== detail.businessModel && <div className="detail-subblock">
+            <h4 className="detail-subheading">原文摘要</h4>
+            <p className="original-description">{description}{detailsPending && item.hasDetail ? '（完整描述正在加载…）' : ''}</p></div>}
+        </section>
+      : <section className="detail-section"><h3><BookOpen size={17} />{item.kind === 'job' ? '来源职位原文' : item.kind === 'project' ? '项目说明（原文摘要）' : item.kind === 'signal' ? '信号内容摘要' : '人工整理的项目说明'}</h3><p className="original-description">{item.description || '来源未提供说明，请查看原始入口。'}{detailsPending && item.hasDetail ? '（完整描述正在加载…）' : ''}</p></section>}
+    {detail && detail.howAuthorDid.length > 0 && <section className="detail-section project-detail-section" id={sectionId('how')} tabIndex={-1}>
+      <h3><Route size={17} />作者怎么做到的</h3>
+      <ol className="how-author-list">{detail.howAuthorDid.map((entry, index) => <li key={`${index}-${entry.step}`}>
+        <span className="step-number">{index + 1}</span>
+        <div><p>{entry.step}</p>{entry.source && <small>出处：{entry.source}</small>}</div>
+      </li>)}</ol>
+    </section>}
+    {detail && showPrerequisites && <section className="detail-section project-detail-section" id={sectionId('prerequisites')} tabIndex={-1}>
+      <h3><GraduationCap size={17} />启动条件</h3>
+      <div className="detail-card-grid">
+        {prerequisiteGroups.map(group => <div className="detail-mini-card" key={group.label}>
+          <span>{group.label}</span>
+          <div className="detail-chip-list">{group.values.map(value => <span key={value}>{value}</span>)}</div>
+        </div>)}
+        {detail.prerequisites.budget && <div className="detail-mini-card"><span>预算</span><p>{detail.prerequisites.budget}</p></div>}
+      </div>
+    </section>}
+    {detail && showCost && <section className="detail-section project-detail-section" id={sectionId('cost')} tabIndex={-1}>
+      <h3><Wallet size={17} />成本与收益</h3>
+      <div className="detail-card-grid">
+        {detail.costRevenue.startup && <div className="detail-mini-card"><span>启动成本</span><p>{detail.costRevenue.startup}</p></div>}
+        {detail.costRevenue.fixed && <div className="detail-mini-card"><span>固定成本</span><p>{detail.costRevenue.fixed}</p></div>}
+        {detail.costRevenue.incomeSources.length > 0 && <div className="detail-mini-card"><span>收入来源</span>
+          <ul className="detail-plain-list">{detail.costRevenue.incomeSources.map(source => <li key={source}>{source}</li>)}</ul></div>}
+      </div>
+      {item.revenueClaim && <p className="detail-note"><Info size={13} />收益数字为作者自述（{item.revenueClaim}），未经核验，不代表可复刻的收入。</p>}
+      {item.settlement && <p className="detail-note"><Info size={13} />收入与结算边界：{item.settlement}</p>}
+    </section>}
+    {detail && detail.timeline.length > 0 && <section className="detail-section project-detail-section" id={sectionId('timeline')} tabIndex={-1}>
+      <h3><Compass size={17} />时间线</h3>
+      <ol className="project-timeline">{detail.timeline.map((entry, index) => <li key={`${index}-${entry}`}><span aria-hidden="true" /><p>{entry}</p></li>)}</ol>
+    </section>}
+    {detail && showPitfalls && <section className="detail-section project-detail-section" id={sectionId('pitfalls')} tabIndex={-1}>
+      <h3><ShieldCheck size={17} />坑与风险</h3>
+      {detail.pitfalls.length > 0 && <ul className="pitfall-list">{detail.pitfalls.map((pitfall, index) =>
+        <li key={`${index}-${pitfall}`}><Info size={14} /><p>{pitfall}</p></li>)}</ul>}
+      {cleanText(item.riskNote) && <p className="detail-risk-note"><b>{item.risk}相对风险：</b>{item.riskNote}全球目录不代表每个国家都开放，所在地资格与原始规则必须单独核验。</p>}
+      <details className="scam-flags">
+        <summary>防骗红旗清单（出现任意一条，先停下核验）</summary>
+        <ul>{scamRedFlags.map(flag => <li key={flag}>{flag}</li>)}</ul>
+      </details>
+    </section>}
+    {detail && !showCost && item.settlement && settlementSection}
+    {detail && showFirstWeek && <section className="detail-section project-detail-section" id={sectionId('first-week')} tabIndex={-1}>
+      <h3><Target size={17} />第一周行动</h3>
+      {detail.firstWeek.length > 0 && <>
+        <p className="detail-note first-week-note"><Info size={13} />按天计划如下；打卡在下方清单，与按天计划逐条对应。</p>
+        <ol className="first-week-list">{detail.firstWeek.map((entry, index) => <li key={`${index}-${entry.action}`}>
+          <span className="first-week-day">{entry.day || `第 ${index + 1} 步`}</span><p>{entry.action}</p>
+        </li>)}</ol>
+      </>}
+      {item.steps.length > 0 && <div className="steps-block">{stepsContent}</div>}
+    </section>}
+    {detail && similarSection}
     {item.kind === 'platform' && <section className="detail-section metadata-panel"><h3><Globe2 size={17} />最近读取的官方元数据</h3>{item.metadata ? <><b>{item.metadata.title}</b><p>{item.metadata.description || '网页未提供摘要。'}</p></> : <p>尚未成功读取公开页面，仅保留官方入口，不代表资格或当前状态已核实。</p>}<p>最近成功读取：{formatDate(item.fetchedAt)} · {sourceStatusNames[item.sourceStatus || 'pending']}</p><p>{item.orderAccess}</p></section>}
-    <p className="detail-note"><Info size={14} />{item.kind === 'reference' ? `人工参考模式，整理于 ${compiledDate}，并非实时订单。` : item.kind === 'job' ? `采集于 ${formatDate(item.fetchedAt)}；${item.timezoneText}。` : '入口可访问不代表当前开放注册、有订单或资格已核实。'}</p>
-    <section className="detail-section"><h3><Wallet size={17} />收入与结算边界</h3><p>{item.settlement}</p></section>
-    <section className="detail-section"><h3><Route size={17} />{item.kind === 'project' ? '怎么做（提炼自原文，可打卡' : '开始的四小步（可打卡'}{progress.total ? `，已完成 ${progress.done}/${progress.total}` : ''}）</h3>{item.stepSource && <p className="detail-note"><Info size={13} />{item.stepSource}</p>}
-      <ol className="steps-list checkable">{item.steps.map((step, index) => <li key={step}>
-        <label className={trackingEntry.stepsDone[index] ? 'done' : ''}>
-          <input type="checkbox" checked={Boolean(trackingEntry.stepsDone[index])} aria-label={`打卡第 ${index + 1} 步：${step}`} onChange={() => onToggleStep(index)} />
-          <span className="step-number">{index + 1}</span><p>{step}</p>
-        </label></li>)}</ol>
-      <p className="detail-note"><Info size={13} />勾选打卡会自动收藏这条机会，进度只保存在当前浏览器。</p></section>
+    {!detail && <p className="detail-note"><Info size={14} />{item.kind === 'reference' ? `人工参考模式，整理于 ${compiledDate}，并非实时订单。` : item.kind === 'job' ? `采集于 ${formatDate(item.fetchedAt)}；${item.timezoneText}。` : '入口可访问不代表当前开放注册、有订单或资格已核实。'}</p>}
+    {!detail && settlementSection}
+    {!detail && <section className="detail-section">{stepsContent}</section>}
     {saved
       ? <section className="detail-section tracking-section"><h3><Bookmark size={16} />我的跟进</h3><TrackingControls title={item.title} entry={trackingEntry} onChange={onTrackingChange} /></section>
       : <p className="detail-note"><Bookmark size={13} />收藏后可设置跟进状态（感兴趣/准备中/已申请/沟通中）和个人备注。</p>}
     <Calculator />
-    <section className="risk-box"><h3><ShieldCheck size={17} />风险提示<span>{item.risk}相对风险</span></h3><p>{item.riskNote}</p><p>全球目录不代表每个国家都开放，所在地资格与原始规则必须单独核验。</p><p><b>防骗红旗（出现任意一条先停下核验）：</b></p><ul>{scamRedFlags.map(flag => <li key={flag}>{flag}</li>)}</ul></section>
-    <section className="detail-section source-section"><h3><ExternalLink size={17} />原始来源</h3>{item.source ? <a href={item.source.url} target="_blank" rel="noopener noreferrer">{item.source.name}<ArrowUpRight size={15} /></a> : <p>此参考模式尚未绑定已核验的平台入口，不代表已有订单或招聘。</p>}<p>{item.kind === 'job' ? '保留来源平台的申请链接和署名。薪资、工作地点及职位状态为来源声明，本站未核实雇主。' : item.kind === 'signal' ? '信号为作者观点聚合，保留原始链接与署名；卖课/引流内容先核验主体与退款规则。' : '本站人工说明与网页元数据分开标注，不引用宣传收入作为实际收益。'}</p></section>
+    {!detail && <section className="risk-box"><h3><ShieldCheck size={17} />风险提示<span>{item.risk}相对风险</span></h3><p>{item.riskNote}</p><p>全球目录不代表每个国家都开放，所在地资格与原始规则必须单独核验。</p><p><b>防骗红旗（出现任意一条先停下核验）：</b></p><ul>{scamRedFlags.map(flag => <li key={flag}>{flag}</li>)}</ul></section>}
+    <section className="detail-section source-section"><h3><ExternalLink size={17} />原始来源</h3>{item.source ? <a href={item.source.url} target="_blank" rel="noopener noreferrer">{item.source.name}<ArrowUpRight size={15} /></a> : <p>此参考模式尚未绑定已核验的平台入口，不代表已有订单或招聘。</p>}<p>{item.kind === 'job' ? '保留来源平台的申请链接和署名。薪资、工作地点及职位状态为来源声明，本站未核实雇主。' : item.kind === 'signal' ? '信号为作者观点聚合，保留原始链接与署名；卖课/引流内容先核验主体与退款规则。' : item.kind === 'project' ? '保留作者原帖 / 原视频链接与署名；拆解为结构化提炼，收益为作者自述未核验，细节以原文为准。' : '本站人工说明与网页元数据分开标注，不引用宣传收入作为实际收益。'}</p></section>
     {item.alsoSources && item.alsoSources.length > 0 && <section className="detail-section"><h3><Globe2 size={16} />同一职位也在这些来源发布</h3><div className="also-sources">{item.alsoSources.map(entry => <a key={entry.url} href={entry.url} target="_blank" rel="noopener noreferrer">{entry.name}<ArrowUpRight size={13} /></a>)}</div><p className="detail-note"><Info size={13} />跨来源同公司同标题已合并展示，申请前对比各来源的地区与薪资声明是否一致。</p></section>}
-    {similar.length > 0 && <section className="detail-section similar-section"><h3><Sparkles size={16} />相似机会</h3><div className="similar-list">{similar.map(entry => <button key={entry.id} onClick={() => onOpenSimilar(entry)}><b>{entry.title}</b><span>{entry.platform} · {entry.skills.slice(0, 3).join('、') || kindNames[entry.kind]}</span></button>)}</div></section>}
+    {!detail && similarSection}
     <div className="detail-actions">
       <button className={`secondary-button ${saved ? 'is-saved' : ''}`} onClick={onSave}><Bookmark size={17} fill={saved ? 'currentColor' : 'none'} />{saved ? '已收藏' : '收藏项目'}</button>
       <button className={`secondary-button ${compareChecked ? 'is-saved' : ''}`} aria-pressed={compareChecked} onClick={onCompare}><Scale size={16} />{compareChecked ? '已在对比中' : '加入对比'}</button>
