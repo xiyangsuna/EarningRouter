@@ -1,0 +1,294 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { LucideIcon } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Bookmark, BookOpen, Boxes, Check, ChevronDown, ChevronLeft, ChevronRight, Code2, Compass, ExternalLink, Globe2, GraduationCap, HandCoins, HeartHandshake, Info, Laptop, MapPin, Menu, Package, Palette, Route, Search, ShieldCheck, ShoppingBag, SlidersHorizontal, Sparkles, Store, Wallet, X } from 'lucide-react'
+import { budgetNames, categories, compiledDate, kindNames, modeNames, opportunities as references, regionNames } from './data'
+import type { Budget, Catalog, CategoryId, Difficulty, Mode, Opportunity, OpportunityKind, Region, SourceState } from './data'
+
+type View = 'explore' | 'saved' | 'guide' | 'sources'
+const categoryIcons: Record<CategoryId, LucideIcon> = { freelance: Code2, digital: Boxes, commerce: ShoppingBag, content: Palette, local: HeartHandshake, retail: Store, rental: Package, tasks: HandCoins }
+const storageKey = 'earningrouter-favorites-v1'
+const budgetOrder: Budget[] = ['zero', 'low', 'medium', 'high', 'unknown']
+const sourceStatusNames: Record<string, string> = { ready: '检查成功', pending: '等待检查', running: '正在采集', blocked: '访问受限', limited: '限流冷却', error: '检查失败', disabled: '未启用' }
+const formatDate = (value?: string | null) => value ? new Date(value).toLocaleString('zh-CN', { hour12: false }) : '尚无记录'
+function salaryText(item: Opportunity) {
+  const salary = item.salary
+  if (!salary || (!salary.min && !salary.max)) return '来源未披露'
+  const periodNames: Record<string, string> = { annual: '年', yearly: '年', monthly: '月', weekly: '周', hourly: '小时', fortnightly: '两周' }
+  const range = salary.min && salary.max ? `${salary.min.toLocaleString()}–${salary.max.toLocaleString()}` : salary.min ? `最低 ${salary.min.toLocaleString()}` : `最高 ${salary.max!.toLocaleString()}`
+  return `${salary.currency || '币种未披露'} ${range}${salary.period ? ` / ${periodNames[salary.period] || salary.period}` : ' · 周期未披露'}`
+}
+function pageNumbers(current: number, count: number) {
+  return [...new Set([1, count, current - 1, current, current + 1].filter(number => number >= 1 && number <= count))].sort((a, b) => a - b)
+}
+const navigation: { id: View; label: string; icon: LucideIcon }[] = [
+  { id: 'explore', label: '发现项目', icon: Compass },
+  { id: 'saved', label: '我的收藏', icon: Bookmark },
+  { id: 'guide', label: '开始指南', icon: Route },
+  { id: 'sources', label: '收录与来源', icon: ShieldCheck },
+]
+
+function Logo({ small = false }: { small?: boolean }) {
+  return <div className={`brand ${small ? 'small' : ''}`}><span className="brand-symbol"><Route size={25} strokeWidth={2.4} /></span><div><strong>盈路<span className="brand-dot">.</span></strong><span className="brand-english">EARNING ROUTER</span></div></div>
+}
+
+function GlobeArtwork() {
+  return <div className="globe-art" aria-hidden="true">
+    <div className="globe-orbit orbit-one" /><div className="globe-orbit orbit-two" />
+    <svg className="globe-svg" viewBox="0 0 300 300" fill="none">
+      <defs><clipPath id="globe-clip"><circle cx="150" cy="150" r="105" /></clipPath><radialGradient id="globe-fill" cx=".35" cy=".3"><stop stopColor="#f5fff8" /><stop offset="1" stopColor="#cfe7d8" /></radialGradient></defs>
+      <circle cx="150" cy="150" r="105" fill="url(#globe-fill)" stroke="#85b79a" strokeWidth="1" />
+      <g clipPath="url(#globe-clip)" stroke="#8abca1" strokeWidth=".7" opacity=".55"><ellipse cx="150" cy="150" rx="72" ry="105" /><ellipse cx="150" cy="150" rx="32" ry="105" /><ellipse cx="150" cy="150" rx="105" ry="34" /><ellipse cx="150" cy="150" rx="105" ry="72" /><path d="M45 150h210M150 45v210" /></g>
+      <g clipPath="url(#globe-clip)" fill="#579b77" opacity=".8"><path d="m63 84 28-9 14 10 17-3 8 13-12 16-3 20-17 4-4 18-12-5-8-24-18-5-5-17Zm39 74 18-5 16 12 4 22-11 18-6 24-12 4-6-24-9-19ZM157 66l16 5 3 14-15 9-16-9Zm-7 37 18-13 26 3 14-7 32 16 13 22-19 10-19-7-13 9-15-4-6-17-17 4-4 15-14-3-7-12Zm8 41 20-6 19 17-4 27-15 24-15-8-5-28-10-16Zm50 41 20-5 18 11 3 16-24 8-19-9Z" /></g>
+      <path d="M71 137q81-75 163 25" stroke="#286e4c" strokeWidth="1.5" strokeDasharray="4 5" /><path d="M109 192q58-65 98-66" stroke="#286e4c" strokeWidth="1.5" strokeDasharray="4 5" />
+      <g fill="#fff" stroke="#2b7653" strokeWidth="3"><circle cx="73" cy="135" r="4" /><circle cx="109" cy="190" r="4" /><circle cx="208" cy="127" r="4" /><circle cx="233" cy="160" r="4" /></g>
+    </svg>
+    <div className="floating-note note-online"><span className="note-icon"><Laptop size={17} /></span><div><b>线上无限可能</b><small>用技能连接世界</small></div></div>
+    <div className="floating-note note-offline"><span className="note-icon orange"><Store size={17} /></span><div><b>身边也有好生意</b><small>看见真实生活需求</small></div></div>
+    <span className="globe-dot dot-one" /><span className="globe-dot dot-two" /><span className="globe-spark"><Sparkles size={18} /></span>
+  </div>
+}
+
+function App() {
+  const [view, setView] = useState<View>('explore')
+  const [category, setCategory] = useState<CategoryId | 'all'>('all')
+  const [mode, setMode] = useState<Mode | 'all'>('all')
+  const [budget, setBudget] = useState<Budget | 'all'>('all')
+  const [region, setRegion] = useState<Region | 'all'>('all')
+  const [difficulty, setDifficulty] = useState<Difficulty | 'all'>('all')
+  const [sort, setSort] = useState('featured')
+  const [query, setQuery] = useState('')
+  const [page, setPage] = useState(1)
+  const [mobileMenu, setMobileMenu] = useState(false)
+  const [toast, setToast] = useState('')
+  const [catalog, setCatalog] = useState<Catalog | null>(null)
+  const [loadError, setLoadError] = useState('')
+  const [loadVersion, setLoadVersion] = useState(0)
+  const [kind, setKind] = useState<OpportunityKind>('platform')
+  const [sourceFilter, setSourceFilter] = useState('all')
+  const [selected, setSelected] = useState<Opportunity | null>(null)
+  const opportunities = useMemo(() => [...(catalog?.items ?? []), ...references], [catalog])
+  const allItems = useMemo(() => [...opportunities, ...(catalog?.archived ?? [])], [opportunities, catalog])
+  const [favorites, setFavorites] = useState<string[]>(() => {
+    try {
+      const value: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]')
+      return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string' && /^[a-z0-9-]{1,100}$/.test(id)) : []
+    } catch { return [] }
+  })
+  const resultsRef = useRef<HTMLElement>(null)
+  const lastFocused = useRef<HTMLElement | null>(null)
+  const modalRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    let busy = false
+    const load = async () => {
+      if (busy) return
+      busy = true
+      try {
+        const response = await fetch('/api/catalog', { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]) })
+        if (!response.ok) throw new Error('数据服务暂时不可用')
+        const data = await response.json() as Catalog
+        if (!controller.signal.aborted) { setCatalog(data); setLoadError('') }
+      } catch (error) {
+        if (!controller.signal.aborted) setLoadError(error instanceof Error ? error.message : '读取数据失败')
+      } finally { busy = false }
+    }
+    void load()
+    const timer = window.setInterval(() => void load(), 60000)
+    return () => { controller.abort(); window.clearInterval(timer) }
+  }, [loadVersion])
+  async function checkUpdates() {
+    try {
+      const response = await fetch('/api/refresh', { method: 'POST', headers: { 'X-EarningRouter-Action': 'refresh' } })
+      const data = await response.json() as { message?: string; error?: string }
+      setToast(data.message || data.error || '已检查更新')
+      setLoadVersion(current => current + 1)
+    } catch { setToast('无法连接采集服务，请确认后端正在运行。') }
+  }
+  useEffect(() => {
+    try { localStorage.setItem(storageKey, JSON.stringify(favorites)) }
+    catch { setToast('浏览器无法保存收藏，本次会话仍可使用。') }
+  }, [favorites])
+  useEffect(() => {
+    const update = () => {
+      try {
+        const value: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]')
+        if (Array.isArray(value)) setFavorites(value.filter((id): id is string => typeof id === 'string' && /^[a-z0-9-]{1,100}$/.test(id)))
+      } catch {}
+    }
+    window.addEventListener('storage', update)
+    return () => window.removeEventListener('storage', update)
+  }, [])
+  useEffect(() => {
+    if (!toast) return
+    const timer = window.setTimeout(() => setToast(''), 2800)
+    return () => window.clearTimeout(timer)
+  }, [toast])
+  useEffect(() => {
+    const onHashChange = () => {
+      const item = allItems.find(item => `#project/${item.id}` === window.location.hash) ?? null
+      setSelected(current => current?.id === item?.id ? current : item)
+    }
+    onHashChange()
+    window.addEventListener('hashchange', onHashChange)
+    window.addEventListener('popstate', onHashChange)
+    return () => { window.removeEventListener('hashchange', onHashChange); window.removeEventListener('popstate', onHashChange) }
+  }, [allItems])
+  useEffect(() => {
+    if (!selected) return
+    lastFocused.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    modalRef.current?.focus()
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeDetail()
+      if (event.key === 'Tab') {
+        const focusable = modalRef.current?.querySelectorAll<HTMLElement>('button, a[href], [tabindex="0"]')
+        if (!focusable?.length) return
+        const first = focusable[0]
+        const last = focusable[focusable.length - 1]
+        if (event.shiftKey && (document.activeElement === first || document.activeElement === modalRef.current)) { event.preventDefault(); last.focus() }
+        else if (!event.shiftKey && (document.activeElement === last || document.activeElement === modalRef.current)) { event.preventDefault(); first.focus() }
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => { document.body.style.overflow = previousOverflow; document.removeEventListener('keydown', onKey); lastFocused.current?.focus() }
+  }, [selected])
+
+  function resetFilters() { setCategory('all'); setMode('all'); setBudget('all'); setRegion('all'); setDifficulty('all'); setSourceFilter('all'); setQuery(''); setPage(1) }
+  function navigate(next: View) { closeDetail(); setView(next); resetFilters(); setMobileMenu(false); window.scrollTo({ top: 0, behavior: 'smooth' }) }
+  function toggleFavorite(id: string) {
+    const saved = favorites.includes(id)
+    setFavorites(current => saved ? current.filter(item => item !== id) : [...current, id])
+    setToast(saved ? '已从收藏移除' : '已收藏，随时回来继续探索')
+  }
+  function openDetail(item: Opportunity) { setSelected(item); window.history.pushState(null, '', `#project/${item.id}`) }
+  function closeDetail() { setSelected(null); window.history.replaceState(null, '', window.location.pathname + window.location.search) }
+  function exploreAll() { setView('explore'); resetFilters(); window.setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0) }
+  function updateFilter(action: () => void) { action(); setPage(1) }
+
+  const filtered = useMemo(() => {
+    const search = query.trim().toLocaleLowerCase()
+    const result = (view === 'saved' ? allItems : opportunities).filter(item =>
+      (view !== 'saved' || favorites.includes(item.id)) &&
+      (view === 'saved' || item.kind === kind) &&
+      (sourceFilter === 'all' || item.sourceId === sourceFilter) &&
+      (category === 'all' || item.category === category) &&
+      (mode === 'all' || item.mode === mode) &&
+      (budget === 'all' || item.budget === budget) &&
+      (region === 'all' || item.regions.includes(region)) &&
+      (difficulty === 'all' || item.difficulty === difficulty) &&
+      (!search || [item.title, item.subtitle, item.description, item.platform, categories.find(cat => cat.id === item.category)?.name, ...item.skills].join(' ').toLocaleLowerCase().includes(search)),
+    )
+    if (sort === 'budget') result.sort((a, b) => budgetOrder.indexOf(a.budget) - budgetOrder.indexOf(b.budget))
+    else if (sort === 'name') result.sort((a, b) => a.title.localeCompare(b.title, 'zh-CN'))
+    else if (sort === 'latest') result.sort((a, b) => (Date.parse(b.publishedAt || b.changedAt || '') || 0) - (Date.parse(a.publishedAt || a.changedAt || '') || 0))
+    else result.sort((a, b) => Number(b.featured) - Number(a.featured))
+    return result
+  }, [view, favorites, category, mode, budget, region, difficulty, query, sort, opportunities, allItems, kind, sourceFilter])
+  const pageCount = Math.max(1, Math.ceil(filtered.length / 9))
+  const currentPage = Math.min(page, pageCount)
+  const pageItems = filtered.slice((currentPage - 1) * 9, currentPage * 9)
+  const filterCount = [category, mode, budget, region, difficulty, sourceFilter].filter(value => value !== 'all').length + Number(Boolean(query.trim()))
+  const currentNav = navigation.find(item => item.id === view)!
+  const currentItems = view === 'saved' ? allItems.filter(item => favorites.includes(item.id)) : opportunities.filter(item => item.kind === kind)
+  const unavailableFavorites = favorites.filter(id => !allItems.some(item => item.id === id))
+
+  return <div className="app-shell">
+    {mobileMenu && <button className="sidebar-scrim" aria-label="关闭导航" onClick={() => setMobileMenu(false)} />}
+    <aside className={`sidebar ${mobileMenu ? 'open' : ''}`}>
+      <a href="#" className="brand-link" aria-label="盈路首页" onClick={event => { event.preventDefault(); navigate('explore') }}><Logo /></a>
+      <div className="sidebar-tagline">为每一种可能，找到一条路</div>
+      <div className="nav-section-label">我的探索</div>
+      <nav className="main-nav" aria-label="主导航">{navigation.map(({ id, label, icon: Icon }) => <button key={id} className={view === id ? 'active' : ''} onClick={() => navigate(id)}><Icon size={19} /><span>{label}</span>{id === 'saved' && favorites.length > 0 && <span className="nav-counter">{favorites.length}</span>}{id === 'explore' && <span className="nav-active-dot" />}</button>)}</nav>
+      <div className="nav-section-label category-label">探索领域<span>{categories.length}</span></div>
+      <nav className="category-nav" aria-label="项目分类">{categories.map(cat => { const Icon = categoryIcons[cat.id]; return <button key={cat.id} className={category === cat.id && (view === 'explore' || view === 'saved') ? 'selected' : ''} onClick={() => { setView('explore'); updateFilter(() => setCategory(cat.id)); setMobileMenu(false); window.setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0) }}><Icon size={17} /><span>{cat.name}</span><span className="category-count">{currentItems.filter(item => item.category === cat.id).length}</span></button> })}</nav>
+      <div className="sidebar-bottom"><div className="sidebar-callout"><span className="callout-icon"><SproutIcon /></span><b>小步开始，认真生长</b><p>不需要一步到位。<br />从适合自己的第一步开始。</p><button onClick={() => navigate('guide')}>阅读开始指南<ArrowUpRight size={15} /></button></div><div className="sidebar-foot"><Globe2 size={14} /><span>全球视野 · 真实机会</span></div></div>
+    </aside>
+
+    <div className="main-shell">
+      <header className="topbar"><div className="breadcrumb"><button className="mobile-menu icon-button" aria-label="打开导航" onClick={() => setMobileMenu(true)}><Menu size={21} /></button><Compass size={16} /><span>探索工作台</span><ChevronRight size={14} /><strong>{currentNav.label}</strong></div><div className="topbar-right"><span className="coverage-label"><span />全球机会，持续探索</span><span className="topbar-divider" /><span className="language"><Globe2 size={16} />简体中文</span><button className="avatar" aria-label="查看我的收藏" onClick={() => navigate('saved')}>E</button></div></header>
+      <main>
+        {loadError && <div className="data-alert" role="alert"><Info size={17} /><span>{loadError}。{catalog ? '正在显示最后读取的快照。' : '真实数据不会用参考模式替代。'}</span><button onClick={() => setLoadVersion(current => current + 1)}>重新连接</button></div>}
+        {(view === 'explore' || view === 'saved') && <>
+          {view === 'explore' ? <section className="hero"><div className="hero-copy"><div className="eyebrow"><span /><span>打开你的全球机会地图</span><ArrowUpRight size={13} /></div><h1>世界很大，<br />你的收入路径<span>不止一条。</span></h1><p>从线上技能到实体生意，发现适合你的赚钱机会。<br className="desktop-break" />少一点信息噪音，多一点值得开始的可能。</p><div className="hero-actions"><button className="primary-button" onClick={exploreAll}>探索全部项目<ArrowRight size={16} /></button><button className="hero-guide" onClick={() => navigate('guide')}>不知道从哪开始？<ArrowUpRight size={15} /></button></div></div><GlobeArtwork /></section> : <section className="saved-hero"><div className="eyebrow"><Bookmark size={15} />留住值得继续探索的机会</div><h1>我的收藏<span>.</span></h1><p>不必现在就决定，先把感兴趣的路径留在这里。</p><span className="saved-total">{favorites.length}<small>个已收藏项目</small></span></section>}
+          <div className="stat-strip"><div><span className="stat-icon"><Compass size={19} /></span><div><strong>{catalog?.stats.platforms ?? '—'}</strong><span>官方平台入口 · 非订单</span></div></div><div><span className="stat-icon purple"><Boxes size={19} /></span><div><strong>{catalog?.stats.jobs ?? '—'}</strong><span>来源招募信息 · 非保证录用</span></div></div><div><span className="stat-icon blue"><Globe2 size={19} /></span><div><strong>{catalog?.stats.connectedFeeds ?? '—'}<span className="stat-word"> / 3</span></strong><span>公开招募 API 已连接</span></div></div><div><span className="stat-icon orange"><Store size={19} /></span><div><strong>{catalog?.stats.checkedPlatforms ?? '—'}</strong><span>平台入口检查成功</span></div></div></div>
+          <div className="sync-banner"><span><span className={`sync-dot ${catalog?.scheduler.activeSources.length ? 'working' : ''}`} />{!catalog ? '正在连接本地采集服务…' : catalog.scheduler.activeSources.length ? `正在检查 ${catalog.scheduler.activeSources.length} 个来源` : '本地自动采集已运行'}<small>招募 6 小时 / 入口 24 小时 · 服务关闭即停止</small></span><button onClick={() => navigate('sources')}>查看接入状态<ArrowUpRight size={14} /></button></div>
+          <section className="directory" ref={resultsRef}>
+            <div className="section-heading"><div><h2>{view === 'saved' ? '已收藏的项目' : '发现你的下一条路'}<span className="heading-dot" /></h2><p>{view === 'saved' ? '用同样的筛选方式，梳理你真正想尝试的方向。' : '先找到感兴趣的方向，再看看它是否适合你。'}</p></div><span className="curation-label"><ShieldCheck size={14} />来源可追溯 · 非收益承诺</span></div>
+            {view === 'explore' && <div className="kind-tabs" role="group" aria-label="数据类型">{(['platform', 'job', 'reference'] as const).map(value => <button key={value} className={kind === value ? 'active' : ''} aria-pressed={kind === value} onClick={() => { setKind(value); resetFilters() }}>{kindNames[value]}<span>{opportunities.filter(item => item.kind === value).length}</span></button>)}</div>}
+            <div className="kind-explanation">{view === 'saved' ? '收藏横跨三类数据；过期和暂不可用项目不会自动删除收藏。' : kind === 'job' ? '由公开 API 提供的招聘 / 合同信息。保留原文、地点和报酬条件，是否仍开放以原始职位为准。' : kind === 'platform' ? '真实平台的官方入驻与变现入口，不是现成订单；来源元数据与人工说明分开标注。' : '原有人工参考商业模式，不计入真实 API 采集数量，成本为筹备估算。'}</div>
+            <div className="search-row"><label className="search-box"><Search size={20} /><input type="search" aria-label="搜索赚钱项目" placeholder="搜索项目、平台或技能，比如：设计、Etsy、编程..." value={query} onChange={event => updateFilter(() => setQuery(event.target.value))} /><kbd>搜索</kbd></label><div className="filter-indicator"><SlidersHorizontal size={17} />多维筛选{filterCount > 0 && <span>{filterCount}</span>}</div></div>
+            <div className="filter-row"><FilterSelect icon={MapPin} label="适用地区" value={region} onChange={value => updateFilter(() => setRegion(value as Region | 'all'))} options={[['all', '全部地区'], ...Object.entries(regionNames)]} /><FilterSelect icon={Wallet} label="启动成本" value={budget} onChange={value => updateFilter(() => setBudget(value as Budget | 'all'))} options={[['all', '全部预算'], ...Object.entries(budgetNames)]} /><FilterSelect icon={GraduationCap} label="上手门槛" value={difficulty} onChange={value => updateFilter(() => setDifficulty(value as Difficulty | 'all'))} options={['all', '入门', '进阶', '专业', '未知'].map(value => [value, value === 'all' ? '全部门槛' : value])} /><FilterSelect icon={Boxes} label="项目领域" value={category} onChange={value => updateFilter(() => setCategory(value as CategoryId | 'all'))} options={[['all', '全部领域'], ...categories.map(cat => [cat.id, cat.name])]} /></div>
+            <div className="source-filter-row"><FilterSelect icon={Globe2} label="数据来源" value={sourceFilter} onChange={value => updateFilter(() => setSourceFilter(value))} options={[["all", "全部来源"], ...Array.from(new Map(currentItems.filter(item => item.sourceId).map(item => [item.sourceId!, item.platform])).entries())]} /></div>
+            <div className="results-toolbar"><div className="mode-tabs" role="group" aria-label="项目形式">{([['all', '全部项目'], ['online', '线上项目'], ['offline', '实体项目'], ['hybrid', '线上 + 线下']] as const).map(([value, label]) => <button key={value} aria-pressed={mode === value} className={mode === value ? 'active' : ''} onClick={() => updateFilter(() => setMode(value))}>{label}{value === 'all' && <span>{currentItems.length}</span>}</button>)}</div><label className="sort-select">排序<select aria-label="项目排序" value={sort} onChange={event => updateFilter(() => setSort(event.target.value))}><option value="featured">默认排序</option><option value="latest">最近发布 / 变更</option><option value="budget">启动成本从低到高</option><option value="name">名称排序</option></select><ChevronDown size={13} /></label></div>
+            <div className="result-count"><span>找到 <b>{filtered.length}</b> 个{view === 'saved' ? '收藏' : ''}项目{category !== 'all' && <span className="category-context"> · {categories.find(cat => cat.id === category)?.name}</span>}</span>{filterCount > 0 ? <button onClick={resetFilters}><X size={13} />清除筛选</button> : <span className="cost-note"><Info size={12} />{kind === 'reference' ? '成本为美元筹备估算，不含已有设备与工时' : '未知信息不估算；平台入口不代表当前订单'}</span>}</div>
+            {view === 'saved' && unavailableFavorites.length > 0 && <div className="unavailable-favorites">{unavailableFavorites.map(id => <div key={id}><Info size={14} /><span>暂不可用的收藏：{id} · 数据可能未加载或来源已移除</span><button onClick={() => toggleFavorite(id)}>移除收藏</button></div>)}</div>}
+            {!catalog && kind !== 'reference' && view !== 'saved' && !loadError ? <div className="empty-state"><Globe2 size={30} /><h3>正在加载真实数据…</h3><p>首次启动正在检查公开来源，不会用虚构项目填充。</p></div> : pageItems.length ? <div className="project-grid">{pageItems.map(item => <ProjectCard key={item.id} item={item} saved={favorites.includes(item.id)} onSave={() => toggleFavorite(item.id)} onOpen={() => openDetail(item)} />)}</div> : <div className="empty-state"><span>{view === 'saved' && !favorites.length ? <Bookmark size={30} /> : <Search size={30} />}</span><h3>{view === 'saved' && !favorites.length ? '你的下一条路，等你来收藏' : '暂时没有匹配的项目'}</h3><p>{view === 'saved' && !favorites.length ? '点击项目卡片上的书签，将感兴趣的机会留在这里。' : '试试更短的关键词，或放宽地区、预算与门槛条件。'}</p><button className="primary-button" onClick={view === 'saved' && !favorites.length ? () => navigate('explore') : resetFilters}>{view === 'saved' && !favorites.length ? '去发现项目' : '清除筛选'}<ArrowRight size={16} /></button></div>}
+            {filtered.length > 9 && <div className="pagination"><span>显示 {(currentPage - 1) * 9 + 1}–{Math.min(currentPage * 9, filtered.length)} 条，共 {filtered.length} 条</span><div><button aria-label="上一页" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}><ChevronLeft size={16} /></button>{pageNumbers(currentPage, pageCount).map((number, index, numbers) => <span className="page-number" key={number}>{index > 0 && number - numbers[index - 1] > 1 && <span className="page-ellipsis">…</span>}<button aria-label={`第 ${number} 页`} aria-current={currentPage === number ? 'page' : undefined} className={currentPage === number ? 'active' : ''} onClick={() => setPage(number)}>{number}</button></span>)}<button aria-label="下一页" disabled={currentPage === pageCount} onClick={() => setPage(currentPage + 1)}><ChevronRight size={16} /></button></div></div>}
+          </section>
+          <section className="bottom-banner"><span className="banner-icon"><BookOpen size={23} /></span><div><b>好机会不是“保证赚钱”，而是值得认真了解。</b><p>看清成本、资格与风险，再开始你的第一步。</p></div><button onClick={() => navigate('sources')}>了解收录标准<ArrowUpRight size={15} /></button></section>
+        </>}
+        {view === 'guide' && <Guide onExplore={exploreAll} onBudget={() => { setView('explore'); setKind('reference'); resetFilters(); setBudget('zero') }} />}
+        {view === 'sources' && <Sources catalog={catalog} onCheck={checkUpdates} />}
+        <footer className="footer"><div><Route size={15} /><b>盈路</b><span>为你的可能，找到一条路。</span></div><span>{catalog ? `快照 · ${formatDate(catalog.generatedAt)}` : '数据服务连接中'}<span className="footer-dot">·</span>非收益承诺</span></footer>
+      </main>
+    </div>
+
+    {selected && <div className="modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) closeDetail() }}><div className="detail-modal" ref={modalRef} role="dialog" aria-modal="true" aria-labelledby="detail-title" tabIndex={-1}><div className="detail-top"><span className="detail-eyebrow">项目档案 / {categories.find(cat => cat.id === selected.category)?.name}</span><button className="icon-button" aria-label="关闭项目详情" onClick={closeDetail}><X size={21} /></button></div><DetailBody item={selected} saved={favorites.includes(selected.id)} onSave={() => toggleFavorite(selected.id)} /></div></div>}
+    {toast && <div className="toast" role="status"><Check size={16} />{toast}</div>}
+  </div>
+}
+
+function SproutIcon() { return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21v-9M12 15C4 15 3 9 3 5c6 0 9 2 9 7M12 12c0-7 4-9 9-9 0 6-3 9-9 9" /></svg> }
+
+function FilterSelect({ icon: Icon, label, value, onChange, options }: { icon: LucideIcon; label: string; value: string; onChange: (value: string) => void; options: string[][] }) {
+  return <label className={`filter-select ${value !== 'all' ? 'has-value' : ''}`}><Icon size={16} /><span className="filter-label">{label}</span><select aria-label={label} value={value} onChange={event => onChange(event.target.value)}>{options.map(([key, text]) => <option key={key} value={key}>{text}</option>)}</select><ChevronDown size={13} /></label>
+}
+
+function PlatformIcon({ item }: { item: Opportunity }) {
+  const Icon = categoryIcons[item.category]
+  return <span className={`platform-icon platform-${item.platform.toLowerCase().replace(/[^a-z]/g, '')}`} style={{ backgroundColor: item.color }}>{item.mark ? <span>{item.mark}</span> : <Icon size={23} />}</span>
+}
+
+function ProjectCard({ item, saved, onSave, onOpen }: { item: Opportunity; saved: boolean; onSave: () => void; onOpen: () => void }) {
+  return <article className={`project-card kind-${item.kind}`} data-project-id={item.id}><div className="card-top"><PlatformIcon item={item} /><div className="card-platform"><b>{item.platform}</b><span>{categories.find(cat => cat.id === item.category)?.short}</span></div><button className={`save-button ${saved ? 'saved' : ''}`} aria-label={`${saved ? '取消收藏' : '收藏'}${item.title}`} aria-pressed={saved} onClick={onSave}><Bookmark size={18} fill={saved ? 'currentColor' : 'none'} /></button></div><button className="card-title-button" onClick={onOpen}><h3>{item.title}</h3><p>{item.subtitle}</p></button><div className="card-tags"><span className={`mode-tag ${item.mode}`}><span />{modeNames[item.mode]}</span><span>{kindNames[item.kind]}</span>{item.availability === 'expired' && <span className="expired-tag">已过期 / 下架</span>}{item.availability === 'stale' && <span className="expired-tag">旧快照</span>}</div><div className="card-metadata"><div><Wallet size={13} /><span>{item.kind === 'job' ? '来源声明薪资' : '启动成本'}</span><b>{item.kind === 'job' ? salaryText(item) : budgetNames[item.budget]}</b></div><div><MapPin size={13} /><span>{item.kind === 'job' ? '工作地点' : '核验状态'}</span><b>{item.kind === 'job' ? item.locationText : item.kind === 'platform' ? sourceStatusNames[item.sourceStatus || 'pending'] : '人工参考模式'}</b></div></div><div className="card-bottom"><span className="source-indicator">{item.kind === 'job' ? <ShieldCheck size={12} /> : <Info size={12} />}{item.kind === 'job' ? `来源：${item.platform}` : item.kind === 'platform' ? '官方入口 · 非订单' : '参考商业模式'}</span><button onClick={onOpen} aria-label={`查看${item.title}详情`}>了解项目<ArrowUpRight size={14} /></button></div></article>
+}
+
+function DetailBody({ item, saved, onSave }: { item: Opportunity; saved: boolean; onSave: () => void }) {
+  return <>
+    <div className="detail-heading"><PlatformIcon item={item} /><div><h2 id="detail-title">{item.title}</h2><p>{item.subtitle}</p></div></div>
+    <div className="detail-tags"><span>{item.platform}</span><span>{modeNames[item.mode]}</span><span>{kindNames[item.kind]}</span>{item.availability === 'expired' && <span>已过期 / 下架</span>}{item.availability === 'stale' && <span>旧快照 · 需重新核验</span>}</div>
+    {item.kind === 'job' && <div className="detail-facts"><div><span>公司 · 来源声明</span><b>{item.company}</b></div><div><span>工作类型 / 门槛</span><b>{item.employmentType} / {item.level}</b></div><div><span>薪资 · 来源声明，非收益保证</span><b>{salaryText(item)}</b></div><div><span>原始地区限制</span><b>{item.locationText}</b></div><div><span>来源发布日期</span><b>{formatDate(item.publishedAt)}</b></div><div><span>来源截止日期</span><b>{item.expiresAt ? formatDate(item.expiresAt) : '未披露，可能提前关闭'}</b></div></div>}
+    {item.kind !== 'job' && <div className="detail-facts"><div><span>启动成本{item.kind === 'reference' ? ' · 编辑估算' : ''}</span><b>{budgetNames[item.budget]}</b></div><div><span>上手门槛</span><b>{item.difficulty}</b></div><div><span>收入方式</span><b>{item.revenue}</b></div><div><span>地区 / 准入核验</span><b>{item.locationText}</b></div></div>}
+    <section className="detail-section"><h3><BookOpen size={17} />{item.kind === 'job' ? '来源职位原文' : '人工整理的项目说明'}</h3><p className="original-description">{item.description || '来源未提供说明，请查看原始入口。'}</p></section>
+    {item.kind === 'platform' && <section className="detail-section metadata-panel"><h3><Globe2 size={17} />最近读取的官方元数据</h3>{item.metadata ? <><b>{item.metadata.title}</b><p>{item.metadata.description || '网页未提供摘要。'}</p></> : <p>尚未成功读取公开页面，仅保留官方入口，不代表资格或当前状态已核实。</p>}<p>最近成功读取：{formatDate(item.fetchedAt)} · {sourceStatusNames[item.sourceStatus || 'pending']}</p><p>{item.orderAccess}</p></section>}
+    <p className="detail-note"><Info size={14} />{item.kind === 'reference' ? `人工参考模式，整理于 ${compiledDate}，并非实时订单。` : item.kind === 'job' ? `采集于 ${formatDate(item.fetchedAt)}；${item.timezoneText}。` : '入口可访问不代表当前开放注册、有订单或资格已核实。'}</p>
+    <section className="detail-section"><h3><Wallet size={17} />收入与结算边界</h3><p>{item.settlement}</p></section>
+    <section className="detail-section"><h3><Route size={17} />开始的四小步</h3><ol className="steps-list">{item.steps.map((step, index) => <li key={step}><span>{index + 1}</span><p>{step}</p></li>)}</ol></section>
+    <section className="risk-box"><h3><ShieldCheck size={17} />风险提示<span>{item.risk}相对风险</span></h3><p>{item.riskNote}</p><p>全球目录不代表每个国家都开放，所在地资格与原始规则必须单独核验。</p></section>
+    <section className="detail-section source-section"><h3><ExternalLink size={17} />原始来源</h3>{item.source ? <a href={item.source.url} target="_blank" rel="noopener noreferrer">{item.source.name}<ArrowUpRight size={15} /></a> : <p>此参考模式尚未绑定已核验的平台入口，不代表已有订单或招聘。</p>}<p>{item.kind === 'job' ? '保留来源平台的申请链接和署名。薪资、工作地点及职位状态为来源声明，本站未核实雇主。' : '本站人工说明与网页元数据分开标注，不引用宣传收入作为实际收益。'}</p></section>
+    <div className="detail-actions"><button className={`secondary-button ${saved ? 'is-saved' : ''}`} onClick={onSave}><Bookmark size={17} fill={saved ? 'currentColor' : 'none'} />{saved ? '已收藏' : '收藏项目'}</button>{item.source && <a className="primary-button" href={item.source.url} target="_blank" rel="noopener noreferrer">{item.kind === 'job' ? '查看原始职位 / 申请' : '查看官方来源'}<ExternalLink size={15} /></a>}</div>
+  </>
+}
+
+function Guide({ onExplore, onBudget }: { onExplore: () => void; onBudget: () => void }) {
+  return <div className="editorial-page"><div className="eyebrow"><Route size={15} />开始指南</div><h1>不用找到完美的路，<br />先走出<span>适合你的第一步。</span></h1><p className="editorial-intro">赚钱项目不是标准答案。用你的技能、可用时间和能承担的成本，缩小选择范围。</p><div className="guide-grid">{[
+    { number: '01', icon: Compass, title: '先认识自己的起点', text: '列出已有技能、每周可用时间、合法可开展的地区，以及能承受损失的预算。已有电脑或工具并不意味着你的时间没有成本。' },
+    { number: '02', icon: SlidersHorizontal, title: '筛出 2–3 条值得研究的路', text: '优先选择技能能迁移、能小规模试运行的项目。查看真实需求、服务定价与竞争，不因为“热门”就扩大投入。' },
+    { number: '03', icon: ShieldCheck, title: '核验，再投入', text: '核验官方入口、地区资格、平台费用、税务、许可证和保险。拒绝保证收益、付费解锁工作、代收转账和无法说明的押金。' },
+    { number: '04', icon: Check, title: '完成一次真实的小交付', text: '试做一份样品、服务一位客户或销售一件产品，记录获客、工时、成本与回款。没有验证前，不辞职、不借款、不大量备货。' },
+  ].map(({ number, icon: Icon, title, text }) => <section className="guide-card" key={number}><div><span>{number}</span><Icon size={24} /></div><h2>{title}</h2><p>{text}</p></section>)}</div><div className="guide-actions"><button className="primary-button" onClick={onExplore}>开始探索项目<ArrowRight size={16} /></button><button className="secondary-button" onClick={onBudget}>先看无需新增资金的项目<ArrowRight size={15} /></button></div><div className="guide-note"><Info size={19} /><p>“较低风险”不等于无风险，“全球”不等于所有国家开放。请始终以所在地法规与平台最新规则为准。</p></div></div>
+}
+
+function Sources({ catalog, onCheck }: { catalog: Catalog | null; onCheck: () => void }) {
+  const [group, setGroup] = useState('all')
+  const visible = (catalog?.sources || []).filter(source => group === 'all' || source.kind === group || group === 'problem' && source.status !== 'ready')
+  return <div className="editorial-page sources-page"><div className="eyebrow"><ShieldCheck size={15} />真实来源，清楚的更新状态</div><h1>每一条机会，<br />都能找到<span>它的出处。</span></h1><p className="editorial-intro">公开 API 招募、官方平台入口与人工参考模式分开展示。不承诺全平台覆盖，不绕过登录、验证码和访问限制。</p><div className="source-stats"><div><b>{catalog?.stats.jobs ?? '—'}</b><span>公开 API 招募记录</span></div><div><b>{catalog?.stats.platforms ?? '—'}</b><span>官方平台入口</span></div><div><b>{catalog?.stats.connectedFeeds ?? '—'} / 3</b><span>公开招募源已连接</span></div></div><div className="source-update-bar"><div><b>本机自动更新</b><p>招募每 6 小时 · 平台入口每 24 小时 · 后端每分钟检查到期计划</p></div><button className="primary-button" onClick={onCheck}>检查到期更新<ArrowRight size={15} /></button></div><div className="guide-note"><Info size={19} /><p>浏览器每分钟读取本地快照，关闭浏览器不会停止后台采集；关闭电脑或后端会停止。手动检查不绕过来源冷却或更新间隔，重启会恢复数据库和计划。</p></div><div className="source-group-tabs" role="group" aria-label="来源类型">{[['all', '全部来源'], ['jobs', '招募 API'], ['platform', '平台入口'], ['problem', '受限 / 待检查']].map(([value, label]) => <button key={value} className={group === value ? 'active' : ''} aria-pressed={group === value} onClick={() => setGroup(value)}>{label}</button>)}</div><div className="source-status-list">{visible.map(source => <SourceRow source={source} key={source.id} />)}</div><section className="standards-panel"><h2>数据与展示边界</h2><div><Check size={17} /><p><b>真实招募不等于录用保证。</b>职位来自公开 API，保留原始标题、地点、合同类型、薪资币种与周期。未知字段不补为零成本或全球开放，雇主和条件须单独核验。</p></div><div><Check size={17} /><p><b>平台入口不是实时订单。</b>人工说明与网页元数据分开展示，只检查公开页面。页面检查成功不代表注册、准入、收益或订单量已经核实。</p></div><div><Check size={17} /><p><b>采集失败不冒充更新。</b>保留最后成功快照并标注旧数据，429 遵守冷却，403 / robots 禁止时不绕过。部分分页未返回的职位不直接当作下架。</p></div><div><Check size={17} /><p><b>范围有界，来源署名。</b>Himalayas / Jobicy 每轮最多 500 条；Remote OK 读取最近公开 feed。保留来源申请链接，不向第三方转分发数据，不提供 JobPosting 索引。</p></div><div><Check size={17} /><p><b>参考模式不混入真实计数。</b>48 条原有参考模式单独保留，整理于 {compiledDate}。收藏仅在当前浏览器保存，服务器不收集用户简历或登录状态。</p></div></section>{catalog && <section className="run-log"><h2>最近同步记录</h2>{catalog.runs.slice(0, 8).map((run, index) => <div key={`${run.sourceId}-${index}`}><b>{catalog.sources.find(source => source.id === run.sourceId)?.name}</b><span>{sourceStatusNames[run.status] || run.status} · {run.count} 条</span><time>{formatDate(run.finishedAt)}</time></div>)}</section>}</div>
+}
+
+function SourceRow({ source }: { source: SourceState }) {
+  return <article className={`source-status-card status-${source.status}`} data-source-id={source.id}><div className="source-row-title"><span className="source-link-icon"><Globe2 size={18} /></span><div><h2>{source.name}</h2><span>{source.kind === 'jobs' ? '官方公开 API' : '官方公开入口 · 非订单'}</span></div><span className={`status-pill ${source.status}`}>{source.disabled || sourceStatusNames[source.status] || source.status}</span></div><p className="source-scope">{source.scope}</p><div className="source-row-facts"><div><span>{source.kind === 'jobs' ? '当前有效记录' : '成功读取入口'}</span><b>{source.count}{source.kind === 'jobs' && !source.complete ? ' · 部分覆盖' : ''}{source.totalAvailable ? ` / 源声明 ${source.totalAvailable}` : ''}</b></div><div><span>上次成功</span><time>{formatDate(source.lastSuccess)}</time></div><div><span>下次计划</span><time>{source.nextRun ? formatDate(source.nextRun) : '未启用'}</time></div></div>{source.error && <p className="source-error"><Info size={13} />{source.error}</p>}<div className="source-row-bottom"><span>{source.attribution}</span><a href={source.docs} target="_blank" rel="noopener noreferrer">{source.kind === 'jobs' ? '来源文档' : '官方入口'}<ArrowUpRight size={14} /></a></div></article>
+}
+
+export default App
