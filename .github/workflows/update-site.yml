@@ -1,15 +1,7 @@
 name: 更新盈路公网网站
 
-# 每小时采集公开来源、刷新 docs/data.json 并重建静态站点，提交回 GitHub，
-# GitHub Pages（main 分支 /docs）随之自动重新发布：
-# https://xiyangsuna.github.io/EarningRouter/
-#
-# 说明：
-# - cron 使用 UTC；"17 * * * *" 表示每小时第 17 分运行（避开整点拥堵）。
-# - 职位源每轮刷新；平台入口只在到期（24 小时）时检查；429/403 冷却中的
-#   来源不会被强制请求，失败来源保留上次快照条目。
-# - 数据生成或构建失败时整轮失败、不提交半成品，线上保留上一版。
-# - 自动提交带 [skip ci]，不会触发 CI 或本工作流循环。
+# v0.6 起数据生成改跑 Python（python -m earningrouter build-data，零第三方依赖），
+# 前端构建仍用 Node/Vite。失败不提交半成品，线上保留上一版。
 
 on:
   schedule:
@@ -31,17 +23,22 @@ jobs:
       - name: 检出仓库
         uses: actions/checkout@v4
 
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: 设置 Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: npm
 
-      - name: 安装依赖
+      - name: 安装前端依赖
         run: npm ci
 
-      - name: 采集并生成公网数据
-        run: node scripts/build-data.mjs
+      - name: 采集并生成公网数据（Python）
+        run: python -m earningrouter build-data
 
       - name: 构建静态站点到 docs/
         run: npm run build:site
