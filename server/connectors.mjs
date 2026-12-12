@@ -84,9 +84,14 @@ export function regionsFor(location, worldwide = false) {
   return regions.length ? regions : ['unknown']
 }
 function timestamp(value) {
-  if (typeof value === 'number' && Number.isFinite(value)) return new Date(value < 1e12 ? value * 1000 : value).toISOString()
-  const parsed = typeof value === 'string' && value ? Date.parse(value) : NaN
-  return Number.isFinite(parsed) ? new Date(parsed).toISOString() : null
+  // Out-of-range values (e.g. epoch microseconds, garbage strings) must yield
+  // null, never a RangeError that would kill the whole source collection.
+  const ms = typeof value === 'number' && Number.isFinite(value)
+    ? (Math.abs(value) < 1e12 ? value * 1000 : value)
+    : typeof value === 'string' && value ? Date.parse(value) : NaN
+  if (!Number.isFinite(ms) || Math.abs(ms) > 8.64e15) return null
+  const date = new Date(ms)
+  return Number.isFinite(date.getTime()) ? date.toISOString() : null
 }
 function categoryFor(text) {
   if (/design|designer|creative|illustrat|ux|ui\b/i.test(text)) return 'freelance'
@@ -108,14 +113,14 @@ export function normalizeJob(sourceId, raw) {
     publishedAt = timestamp(raw.pubDate); expiresAt = timestamp(raw.expiryDate)
     employmentType = raw.employmentType; level = Array.isArray(raw.seniority) ? raw.seniority.join(', ') : raw.seniority
     tags = [...(Array.isArray(raw.categories) ? raw.categories : []), ...(Array.isArray(raw.parentCategories) ? raw.parentCategories : [])]
-    salary = { min: numberOrNull(raw.minSalary), max: numberOrNull(raw.maxSalary), currency: typeof raw.currency === 'string' ? raw.currency.slice(0, 10) : '', period: raw.salaryPeriod || 'annual' }
+    salary = { min: numberOrNull(raw.minSalary), max: numberOrNull(raw.maxSalary), currency: typeof raw.currency === 'string' ? raw.currency.slice(0, 10) : '', period: typeof raw.salaryPeriod === 'string' ? raw.salaryPeriod.slice(0, 20) : 'annual' }
   } else if (sourceId === 'jobicy') {
     title = raw.jobTitle; description = raw.jobDescription || raw.jobExcerpt; company = raw.companyName
     location = raw.jobGeo || ''; url = safeURL(raw.url, ['jobicy.com', 'www.jobicy.com']); originalId = raw.id
     publishedAt = timestamp(raw.pubDate); expiresAt = timestamp(raw.expiryDate)
     employmentType = Array.isArray(raw.jobType) ? raw.jobType.join(', ') : raw.jobType; level = raw.jobLevel
     tags = Array.isArray(raw.jobIndustry) ? raw.jobIndustry : []
-    salary = { min: numberOrNull(raw.salaryMin), max: numberOrNull(raw.salaryMax), currency: typeof raw.salaryCurrency === 'string' ? raw.salaryCurrency.slice(0, 10) : '', period: raw.salaryPeriod || '' }
+    salary = { min: numberOrNull(raw.salaryMin), max: numberOrNull(raw.salaryMax), currency: typeof raw.salaryCurrency === 'string' ? raw.salaryCurrency.slice(0, 10) : '', period: typeof raw.salaryPeriod === 'string' ? raw.salaryPeriod.slice(0, 20) : '' }
   } else if (sourceId === 'remoteok') {
     title = raw.position; description = raw.description; company = raw.company; location = raw.location || ''
     url = safeURL(raw.url, ['remoteok.com', 'www.remoteok.com']); originalId = raw.id
@@ -156,11 +161,11 @@ export async function collectJobs(source, fetcher = request) {
     const result = await fetcher(url.href)
     let data
     try { data = JSON.parse(result.text) } catch { throw new SourceError('来源没有返回有效 JSON；未覆盖已有快照。') }
-    const rows = source.id === 'remoteok' ? data : data.jobs
+    const rows = source.id === 'remoteok' ? data : data?.jobs
     if (!Array.isArray(rows) || (source.id === 'jobicy' && data.success === false)) throw new SourceError('来源数据结构不符合接口约定；未覆盖已有快照。')
     for (const raw of rows) { const item = normalizeJob(source.id, raw); if (item) items.push(item) }
-    totalAvailable = typeof data.totalCount === 'number' ? data.totalCount : null
-    cursor = data.nextCursor || null
+    totalAvailable = typeof data?.totalCount === 'number' ? data.totalCount : null
+    cursor = data?.nextCursor || null
     if (!cursor) { complete = source.id !== 'remoteok'; break }
     if (typeof cursor !== 'string' || cursor.length > 3000 || seenCursors.has(cursor)) throw new SourceError('来源分页游标异常；未覆盖已有快照。')
     seenCursors.add(cursor)

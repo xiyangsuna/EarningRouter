@@ -10,7 +10,7 @@ export function healthPayload(snapshot, scheduler = {}, now = new Date()) {
     sources: {
       total: sources.length,
       ready: sources.filter(s => s.status === 'ready').length,
-      limitedOrError: sources.filter(s => ['limited', 'error', 'restricted'].includes(s.status)).length,
+      limitedOrError: sources.filter(s => ['limited', 'error', 'restricted', 'blocked'].includes(s.status)).length,
       disabled: sources.filter(s => s.disabled || s.status === 'disabled').length,
     },
     scheduler: { running: Boolean(scheduler.running), lastTick: scheduler.lastTick ?? null },

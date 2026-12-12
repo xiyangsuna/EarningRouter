@@ -61,7 +61,10 @@ footer{padding:36px 0 48px;color:var(--muted);font-size:14px}
 <div class="card"><h3>风险提示</h3><p>每条机会含收入模式、结算说明、相对风险与起步步骤；真实职位保留来源署名与原始申请链接。</p></div>
 <div class="card"><h3>本地自动采集</h3><p>Node.js 服务按周期检查到期来源，遵守 robots 与限流，不绕过登录验证；数据只存本地 SQLite。</p></div>
 <div class="card"><h3>来源透明</h3><p>每个来源的状态、覆盖范围、失败原因与下次计划可见；受限来源明确标注未启用。</p></div>
-<div class="card"><h3>隐私优先</h3><p>服务仅监听本机，收藏存浏览器本地，不上传个人数据，仓库不含任何密钥。</p></div>
+<div class="card"><h3>隐私优先</h3><p>服务仅监听本机，画像、收藏、跟进与备注存浏览器本地，不上传个人数据，仓库不含任何密钥。</p></div>
+<div class="card"><h3>v0.2 个人画像匹配</h3><p>填技能、地区、预算、每周时间与风险偏好，每条机会给出匹配分与人话解释（启发式排序，非录用概率），可按「最适合我」排序。</p></div>
+<div class="card"><h3>v0.2 对比与行动闭环</h3><p>勾选 2–3 条并排对比；起步步骤打卡；收藏按感兴趣→准备中→已申请→沟通中跟进，可写备注并导出。</p></div>
+<div class="card"><h3>v0.2 筛选分享与回本测算</h3><p>筛选条件进 URL 可分享、可存预设；回本测算用自填假设算三情景周期，明确非收益承诺，防骗提醒常驻。</p></div>
 </div>
 </section>
 
@@ -78,6 +81,29 @@ footer{padding:36px 0 48px;color:var(--muted);font-size:14px}
 <div class="grid" id="cards"></div>
 </section>
 
+<section id="v02-demo">
+<h2>v0.2 演示：画像匹配与回本测算</h2>
+<p class="note">以下为<strong>演示交互</strong>（演示数据与自填假设），匹配分是启发式排序、不是录用概率；测算不是收益承诺。完整功能在本地应用的「我的行动」页。</p>
+<div class="controls" style="margin-top:16px">
+<select id="skill" aria-label="演示技能"><option value="">选择你的技能</option><option>设计</option><option>编程</option><option>写作</option><option>剪辑</option><option>宠物</option><option>配送</option></select>
+<select id="pbudget" aria-label="演示预算"><option value="">预算上限</option><option value="0">无需新增资金</option><option value="1">低于 $100</option><option value="2">$100–1,000</option></select>
+<button class="btn" id="matchBtn" type="button" style="border:0;cursor:pointer">按匹配排序演示卡片</button>
+</div>
+<div class="count" id="matchNote">未填画像时不显示匹配分，避免假分数误导。</div>
+<div class="grid" id="matchCards"></div>
+<div class="card" style="margin-top:18px">
+<h3>回本测算（自填假设）</h3>
+<div class="controls" style="margin-top:12px">
+<input id="cCost" type="number" min="0" placeholder="启动成本，如 500" aria-label="启动成本">
+<input id="cPrice" type="number" min="0" placeholder="预期单价，如 200" aria-label="预期单价">
+<input id="cUnits" type="number" min="0" placeholder="每月单量，如 4" aria-label="每月单量">
+<input id="cMonthly" type="number" min="0" placeholder="每月固定成本，如 50" aria-label="每月固定成本">
+</div>
+<p id="calcOut">填入假设后显示保守/中性/乐观三情景回本周期。</p>
+<p class="note">防骗提醒：如果对方承诺「保证回本 / 保证单量 / 稳赚」，或要求先交押金、培训费、解锁费再给订单，直接停下核验。</p>
+</div>
+</section>
+
 <section>
 <h2>快速开始（本地运行完整应用）</h2>
 <pre>git clone https://github.com/xiyangsuna/EarningRouter.git
@@ -85,7 +111,7 @@ cd EarningRouter
 npm install        # 需要 Node.js ≥ 22.5
 npm run check
 npm run demo        # 打开 http://127.0.0.1:5186/
-npm test           # 数据层测试</pre>
+npm test           # 数据层 + 可用性 + v0.2 测试（24 个）</pre>
 <p>本页是 GitHub Pages 静态展示页（无后端、无真实数据）；完整仪表盘与采集服务在本地运行，仅监听 127.0.0.1。</p>
 </section>
 
@@ -125,6 +151,29 @@ function render(){
 }
 [q,cat,mode,budget].forEach(function(el){el.addEventListener('input',render);el.addEventListener('change',render)});
 render();
+var budgetRank={'无需新增资金':0,'低于 $100':1,'$100–1,000':2};
+document.getElementById('matchBtn').addEventListener('click',function(){
+ var skill=document.getElementById('skill').value, limit=document.getElementById('pbudget').value;
+ var note=document.getElementById('matchNote'), box=document.getElementById('matchCards');
+ if(!skill&&limit===''){note.textContent='先选择技能或预算上限，再看匹配排序。';box.innerHTML='';return;}
+ var scored=demo.map(function(x){
+  var score=0,why=[];
+  if(skill){ if((x.t+x.d).indexOf(skill)>=0){score+=60;why.push('技能命中：'+skill);} else why.push('未命中技能，需确认能否迁移'); }
+  if(limit!==''){ if(budgetRank[x.b]<=Number(limit)){score+=40;why.push('启动成本在预算内');} else why.push('启动成本超预算'); }
+  return {x:x,score:score,why:why.join('；')};
+ }).sort(function(a,b){return b.score-a.score;});
+ note.textContent='演示匹配分（启发式，非录用概率），按分数从高到低：';
+ box.innerHTML=scored.map(function(s){return '<article class="card demo-card"><span class="chip">匹配 '+s.score+' 分</span><h3>'+s.x.t+'</h3><p>'+s.why+'</p><p class="meta">启动成本：'+s.x.b+' · 演示数据</p></article>';}).join('');
+});
+function calc(){
+ var cost=Number(document.getElementById('cCost').value||0),price=Number(document.getElementById('cPrice').value||0),
+ units=Number(document.getElementById('cUnits').value||0),monthly=Number(document.getElementById('cMonthly').value||0),
+ out=document.getElementById('calcOut');
+ if(!cost&&!price&&!units&&!monthly){out.textContent='填入假设后显示保守/中性/乐观三情景回本周期。';return;}
+ function payback(f){var net=units*f*price-monthly; if(cost===0)return '无启动成本需回本'; if(net<=0)return '按此假设无法回本'; return '约 '+Math.ceil(cost/net)+' 个月（月净额 '+Math.round(net)+'）';}
+ out.textContent='保守（单量×0.5）：'+payback(.5)+'；中性：'+payback(1)+'；乐观（单量×1.5）：'+payback(1.5)+'。全是自填假设，不是收益承诺。';
+}
+['cCost','cPrice','cUnits','cMonthly'].forEach(function(id){document.getElementById(id).addEventListener('input',calc);});
 </script>
 </body>
 </html>
