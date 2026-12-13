@@ -22,6 +22,8 @@ from pathlib import Path
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 
+from .evidence import (EVIDENCE_TIERS, GROWTH_CHANNELS, OUTCOME_TYPES,
+                       REVENUE_BANDS, enrich_project_card)  # noqa: E402
 from .money import is_money_post, money_keywords  # noqa: E402
 
 PROJECT_CATEGORIES = {
@@ -36,7 +38,7 @@ PROJECT_CATEGORIES = {
     "远程工作": "freelance",
 }
 PROJECT_PLATFORMS = ["X", "Telegram", "YouTube", "小红书", "抖音", "B站", "知乎",
-                     "Hacker News", "Product Hunt", "GitHub", "Reddit", "微博", "即刻"]
+                     "Hacker News", "Product Hunt", "GitHub", "Reddit", "微博", "即刻", "博客"]
 
 _CATEGORY_RULES = [
     ("跨境电商", r"dropship|shopify|amazon|etsy|ebay|跨境|外贸|独立站|tiktok shop|temu|速卖通|print on demand|t-shirt store|online store|ecom|卖给老外|卖这些给老外"),
@@ -364,7 +366,7 @@ def _detail_for(*, title, author, platform, category, summary, claim,
 def _card(*, title, author, platform, url, published_at, category, summary,
           origin, verified_at, budget="unknown", difficulty="未知", tags=None,
           steps=None, claim_override=None, risk_note_override=None,
-          curated_detail=None):
+          curated_detail=None, explicit=None):
     text = f"{title} {summary}"
     risk, risk_note = risk_for(text)
     claim = claim_override if claim_override is not None else revenue_claim(text)
@@ -384,7 +386,7 @@ def _card(*, title, author, platform, url, published_at, category, summary,
         # 保证「搞钱帖子」聚合视图不漏掉已核验的具体帖子。
         keywords = ["搞钱帖子"]
     digest = hashlib.sha1(url.encode()).hexdigest()[:16]
-    return {
+    card = {
         "id": f"project-{digest}",
         "sourceId": "project-library",
         "kind": "project",
@@ -427,6 +429,8 @@ def _card(*, title, author, platform, url, published_at, category, summary,
         "availability": "listed",
         "sourceStatus": "ready",
     }
+    # v0.10 证据分档/收入区间/增长渠道/失败类型/编辑点评
+    return enrich_project_card(card, explicit=explicit)
 
 
 def derive_projects_from_signals(signals: list[dict], verified_at: str) -> tuple[list[dict], dict]:
@@ -522,7 +526,10 @@ def load_curated_projects(verified_at: str) -> list[dict]:
             steps=entry.get("steps"),
             claim_override=entry.get("revenueClaim"),
             risk_note_override=entry.get("riskNote"),
-            curated_detail=curated_detail)
+            curated_detail=curated_detail,
+            explicit={key: entry.get(key) for key in
+                      ("revenueEvidence", "revenueBand", "growthChannels",
+                       "outcomeType", "credibilityNote")})
         cards.append(card)
     return cards
 
@@ -574,10 +581,18 @@ def build_project_library(items: list[dict], verified_at: str) -> tuple[list[dic
     by_platform: Counter = Counter(c["projectPlatform"] for c in cards)
     by_category: Counter = Counter(c["projectCategory"] for c in cards)
     deep = sum(1 for c in cards if c["detail"].get("infoLevel") == "deep")
+    by_evidence: Counter = Counter(c.get("revenueEvidence") for c in cards)
+    by_band: Counter = Counter(c.get("revenueBand") for c in cards)
+    by_outcome: Counter = Counter(c.get("outcomeType") for c in cards
+                                  if c.get("outcomeType"))
+    by_channel: Counter = Counter(ch for c in cards
+                                  for ch in c.get("growthChannels") or [])
     return cards, {**stats, "curated": len(curated), "total": len(cards),
                    "deep": deep, "limited": len(cards) - deep,
                    "byPlatform": dict(by_platform),
-                   "byCategory": dict(by_category)}
+                   "byCategory": dict(by_category),
+                   "byEvidence": dict(by_evidence), "byBand": dict(by_band),
+                   "byOutcome": dict(by_outcome), "byChannel": dict(by_channel)}
 
 
 def validate_project_cards(cards: list[dict]) -> list[str]:
@@ -603,4 +618,16 @@ def validate_project_cards(cards: list[dict]) -> list[str]:
             problems.append(f"{card.get('id')} 作者做法少于2步")
         if len(detail.get("firstWeek") or []) < 3:
             problems.append(f"{card.get('id')} 第一周清单少于3项")
+        if card.get("revenueEvidence") not in EVIDENCE_TIERS:
+            problems.append(f"{card.get('id')} 收入证据分档无效")
+        if card.get("revenueBand") not in REVENUE_BANDS:
+            problems.append(f"{card.get('id')} 收入区间无效")
+        if card.get("outcomeType") not in (None, *OUTCOME_TYPES):
+            problems.append(f"{card.get('id')} 结果类型无效")
+        if any(ch not in GROWTH_CHANNELS
+               for ch in card.get("growthChannels") or []):
+            problems.append(f"{card.get('id')} 增长渠道不在体系内")
+        note = detail.get("credibilityNote") or {}
+        if not note.get("trust") or not note.get("doubt"):
+            problems.append(f"{card.get('id')} 缺编辑点评可信点/存疑点")
     return problems

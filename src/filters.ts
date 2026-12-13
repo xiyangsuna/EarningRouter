@@ -7,7 +7,7 @@
 // instead of breaking the page. Shared links contain filters only — never
 // profile, favorites or notes.
 
-export type FilterView = 'explore' | 'discovery' | 'platforms' | 'saved' | 'guide' | 'sources' | 'action'
+export type FilterView = 'explore' | 'discovery' | 'platforms' | 'saved' | 'guide' | 'sources' | 'action' | 'weekly'
 export type FilterKind = 'platform' | 'job' | 'reference' | 'signal' | 'project'
 
 export type FilterState = {
@@ -29,20 +29,31 @@ export type FilterState = {
   pcat: string // project-library category, or 'all'
   pform: string // project-library platform, or 'all'
   money: boolean // 搞钱帖子聚合：只看命中搞钱关键词的项目卡/信号
+  evidence: string // v0.10 收入证据档 verified|author-claimed|unverified|all
+  band: string // v0.10 收入区间 zero|lt1k|1k-10k|gt10k|unknown|all
+  channel: string // v0.10 增长渠道或 all
+  outcome: string // v0.10 failure|zero-revenue|retrospective|all（失败专区）
+  author: string // v0.10 作者时间线视图的作者名，'' 表示不看
 }
 
 export const defaultFilters: FilterState = {
   view: 'explore', kind: 'project', category: 'all', mode: 'all',
   budget: 'all', region: 'all', difficulty: 'all', source: 'all',
   query: '', sort: 'featured', hideStale: false, status: 'all', topic: 'all', employment: 'all', level: 'all', pcat: 'all', pform: 'all', money: false,
+  evidence: 'all', band: 'all', channel: 'all', outcome: 'all', author: '',
 }
 
 // Keep in sync with src/data.ts (a unit test cross-checks the category ids).
 export const FILTER_CATEGORIES = ['freelance', 'digital', 'commerce', 'content', 'local', 'retail', 'rental', 'tasks']
-const VIEWS: FilterView[] = ['explore', 'discovery', 'platforms', 'saved', 'guide', 'sources', 'action']
+const VIEWS: FilterView[] = ['explore', 'discovery', 'platforms', 'saved', 'guide', 'sources', 'action', 'weekly']
 const KINDS: FilterKind[] = ['project', 'platform', 'job', 'reference', 'signal']
 const PROJECT_CATEGORIES = ['AI工具变现', '跨境电商', '内容带货', '技能接单', '数字产品', '本地服务', '实体小生意', '平台任务', '远程工作']
-const PROJECT_PLATFORMS = ['X', 'Telegram', 'YouTube', '小红书', '抖音', 'B站', '知乎', 'Hacker News', 'Product Hunt', 'GitHub', 'Reddit', '微博', '即刻']
+const PROJECT_PLATFORMS = ['X', 'Telegram', 'YouTube', '小红书', '抖音', 'B站', '知乎', 'Hacker News', 'Product Hunt', 'GitHub', 'Reddit', '微博', '即刻', '博客']
+const EVIDENCES = ['verified', 'author-claimed', 'unverified']
+const BANDS = ['zero', 'lt1k', '1k-10k', 'gt10k', 'unknown']
+const CHANNELS = ['SEO', 'X', 'Reddit', 'YouTube', '短视频', '联盟营销', '社区', '付费广告', '应用商店', 'Product Hunt', 'Hacker News', '电商平台', '邮件通讯', '线下/同城']
+const OUTCOMES = ['failure', 'zero-revenue', 'retrospective']
+export const MAX_AUTHOR_LENGTH = 80
 const TOPICS = ['副业', '远程工作', '跨境电商', 'AI变现', '自由职业', '内容创作', '本地生意']
 const EMPLOYMENTS = ['全职', '兼职', '合同制', '自由职业', '实习', '远程', '未披露']
 const LEVELS = ['入门', '中级', '高级', '专家/负责人', '未披露']
@@ -86,6 +97,11 @@ export function decodeFilters(search: string): FilterState {
     pcat: pick(params.get('pcat'), PROJECT_CATEGORIES, 'all'),
     pform: pick(params.get('pform'), PROJECT_PLATFORMS, 'all'),
     money: params.get('money') === '1',
+    evidence: pick(params.get('evidence'), EVIDENCES, 'all'),
+    band: pick(params.get('band'), BANDS, 'all'),
+    channel: pick(params.get('channel'), CHANNELS, 'all'),
+    outcome: pick(params.get('outcome'), OUTCOMES, 'all'),
+    author: (params.get('author') ?? '').slice(0, MAX_AUTHOR_LENGTH),
   }
 }
 
@@ -114,6 +130,12 @@ export function encodeFilters(state: FilterState): string {
   put('pcat', state.pcat, 'all')
   put('pform', state.pform, 'all')
   if (state.money) params.set('money', '1')
+  put('evidence', state.evidence, 'all')
+  put('band', state.band, 'all')
+  put('channel', state.channel, 'all')
+  put('outcome', state.outcome, 'all')
+  const author = (state.author || '').trim().slice(0, MAX_AUTHOR_LENGTH)
+  if (author) params.set('author', author)
   const text = params.toString()
   return text ? `?${text}` : ''
 }
@@ -144,6 +166,11 @@ export function sanitizeFilters(value: unknown): FilterState {
     pcat: pick(text('pcat'), PROJECT_CATEGORIES, 'all'),
     pform: pick(text('pform'), PROJECT_PLATFORMS, 'all'),
     money: raw.money === true,
+    evidence: pick(text('evidence'), EVIDENCES, 'all'),
+    band: pick(text('band'), BANDS, 'all'),
+    channel: pick(text('channel'), CHANNELS, 'all'),
+    outcome: pick(text('outcome'), OUTCOMES, 'all'),
+    author: (text('author') ?? '').slice(0, MAX_AUTHOR_LENGTH),
   }
 }
 
@@ -172,6 +199,7 @@ export type PresetMatchItem = {
   kind: string; category: string; mode: string; budget: string; regions: string[]
   difficulty: string; sourceId?: string; signalTopic?: string
   employmentType?: string; level?: string
+  revenueEvidence?: string; revenueBand?: string; growthChannels?: string[]; outcomeType?: string | null
   publishedAt?: string | null; firstSeen?: string | null; availability?: string
   title: string; subtitle?: string; platform?: string; skills: string[]
 }
@@ -189,6 +217,10 @@ export function matchesPreset(item: PresetMatchItem, filters: FilterState): bool
   if (filters.topic !== 'all' && item.signalTopic !== filters.topic) return false
   if (filters.employment !== 'all' && item.employmentType !== filters.employment) return false
   if (filters.level !== 'all' && item.level !== filters.level) return false
+  if (filters.evidence !== 'all' && item.revenueEvidence !== filters.evidence) return false
+  if (filters.band !== 'all' && item.revenueBand !== filters.band) return false
+  if (filters.channel !== 'all' && !(item.growthChannels || []).includes(filters.channel)) return false
+  if (filters.outcome !== 'all' && item.outcomeType !== filters.outcome) return false
   const query = filters.query.trim().toLocaleLowerCase()
   if (query) {
     const haystack = [item.title, item.subtitle || '', item.platform || '', ...item.skills].join(' ').toLocaleLowerCase()

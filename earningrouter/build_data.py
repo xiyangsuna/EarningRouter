@@ -20,6 +20,7 @@ from .progress import log
 from .scheduler import Scheduler
 from .store import Store
 from .textutil import iso_now, js_len, js_slice, parse_iso_ms
+from .weekly import build_weekly_html, select_weekly_top
 
 ROOT = Path(__file__).resolve().parent.parent
 DESCRIPTION_LIMIT = 1500
@@ -62,6 +63,10 @@ def trim_catalog_for_static(snapshot: dict, description_limit=DESCRIPTION_LIMIT,
             "projects": sum(1 for it in items if it["kind"] == "project"),
             "projectByPlatform": stats.get("projectByPlatform", {}),
             "projectByCategory": stats.get("projectByCategory", {}),
+            "projectByEvidence": stats.get("projectByEvidence", {}),
+            "projectByBand": stats.get("projectByBand", {}),
+            "projectByOutcome": stats.get("projectByOutcome", {}),
+            "projectByChannel": stats.get("projectByChannel", {}),
             "platforms": sum(1 for it in items if it["kind"] == "platform"),
             "connectedFeeds": stats.get("connectedFeeds", 0),
             "feedTotal": stats.get("feedTotal", 0),
@@ -250,7 +255,21 @@ def _rfc822(iso: str) -> str:
     return format_datetime(datetime.fromtimestamp(ms / 1000, tz=timezone.utc), usegmt=True)
 
 
-def build_feed_xml(data: dict, limit: int = 50) -> str:
+def build_feed_xml(data: dict, limit: int = 50, weekly_cards=None) -> str:
+    weekly_top = select_weekly_top(
+        weekly_cards if weekly_cards is not None else
+        [it for it in data.get("items") or [] if it.get("kind") == "project"])
+    weekly_item = ""
+    if weekly_top:
+        titles = "；".join(it["title"] for it in weekly_top)
+        weekly_item = f"""    <item>
+      <title>{_xml_escape("[盈路周刊] 本周搞钱帖子 Top 10")}</title>
+      <link>https://xiyangsuna.github.io/EarningRouter/weekly.html</link>
+      <guid isPermaLink="false">earningrouter-weekly-{_xml_escape(str(data['generatedAt'])[:10])}</guid>
+      <pubDate>{_rfc822(data['generatedAt'])}</pubDate>
+      <description>{_xml_escape(f"本周精选：{titles}。中文解读、收入证据分档与原帖链接见周刊页，非收益承诺。")}</description>
+    </item>
+"""
     entries = sorted(
         [it for it in data.get("items") or []
          if it.get("kind") in ("job", "signal", "project") and (it.get("source") or {}).get("url")],
@@ -272,7 +291,7 @@ def build_feed_xml(data: dict, limit: int = 50) -> str:
     <description>公开来源聚合的赚钱机会与全网信号（YouTube/Telegram 等），每小时更新，非收益承诺。</description>
     <language>zh-CN</language>
     <lastBuildDate>{_rfc822(data['generatedAt'])}</lastBuildDate>
-{items}
+{weekly_item}{items}
   </channel>
 </rss>
 """
@@ -302,7 +321,10 @@ def build_data(out_path=None, seed_path=None) -> dict:
         details_out = out.parent / "details.json"
         tmp_out = out.with_name(f"{out.name}.tmp-{os.getpid()}")
         tmp_details = details_out.with_name(f"{details_out.name}.tmp-{os.getpid()}")
-        (out.parent / "feed.xml").write_text(build_feed_xml(data), "utf-8")
+        (out.parent / "feed.xml").write_text(
+            build_feed_xml(data, weekly_cards=full["items"]), "utf-8")
+        (out.parent / "weekly.html").write_text(
+            build_weekly_html(full["items"], full["generatedAt"]), "utf-8")
         tmp_details.write_text(details_serialized + "\n", "utf-8")
         tmp_out.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n",
                            "utf-8")

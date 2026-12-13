@@ -27,6 +27,10 @@ import ActionView from './components/ActionView'
 import Calculator from './components/Calculator'
 import ComparePanel from './components/ComparePanel'
 import TrackingControls from './components/TrackingControls'
+import { BAND_NAMES, EVIDENCE_NAMES, GROWTH_CHANNELS, OUTCOME_NAMES, projectEvidence } from './evidence'
+import { createSubmission, fetchOembed, parseSubmissions, serializeSubmissionPackage, submissionPackageMarkdown } from './submissions'
+import type { Submission } from './submissions'
+import { AuthorView, EvidenceBadge, OriginalPostEmbed, SubmissionPanel, WeeklyView } from './components/V10Views'
 
 type View = FilterView
 const categoryIcons: Record<CategoryId, LucideIcon> = { freelance: Code2, digital: Boxes, commerce: ShoppingBag, content: Palette, local: HeartHandshake, retail: Store, rental: Package, tasks: HandCoins }
@@ -40,6 +44,7 @@ const themeKey = 'earningrouter-theme-v1'
 const recentSearchKey = 'earningrouter-recent-search-v1'
 const hiddenKey = 'earningrouter-hidden-v1'
 const importedSignalsKey = 'earningrouter-imported-signals-v1'
+const submissionsKey = 'earningrouter-submissions-v1'
 type ThemeChoice = 'system' | 'light' | 'dark'
 const budgetOrder: Budget[] = ['zero', 'low', 'medium', 'high', 'unknown']
 const MAX_COMPARE = 3
@@ -56,6 +61,7 @@ function pageNumbers(current: number, count: number) {
 const navigation: { id: View; label: string; icon: LucideIcon }[] = [
   { id: 'explore', label: '发现项目', icon: Compass },
   { id: 'discovery', label: '商机发现', icon: Sparkles },
+  { id: 'weekly', label: '盈路周刊', icon: BookOpen },
   { id: 'platforms', label: '全平台', icon: Globe2 },
   { id: 'action', label: '我的行动', icon: Target },
   { id: 'saved', label: '我的收藏', icon: Bookmark },
@@ -86,7 +92,7 @@ function GlobeArtwork() {
 
 function App() {
   const [filters, setFilters] = useState<FilterState>(() => decodeFilters(window.location.search))
-  const { view, kind, category, mode, budget, region, difficulty, source: sourceFilter, query, sort, hideStale, status: statusFilter, topic, employment, level, pcat, pform, money } = filters
+  const { view, kind, category, mode, budget, region, difficulty, source: sourceFilter, query, sort, hideStale, status: statusFilter, topic, employment, level, pcat, pform, money, evidence, band, channel, outcome, author: authorFilter } = filters
   const [page, setPage] = useState(1)
   const [mobileMenu, setMobileMenu] = useState(false)
   const [toast, setToast] = useState('')
@@ -101,6 +107,7 @@ function App() {
   const [presetName, setPresetName] = useState('')
   const [hidden, setHidden] = useState<string[]>(() => parseHidden(loadJSON(hiddenKey)))
   const [importedSignals, setImportedSignals] = useState<ImportedSignal[]>(() => parseImportedSignals(loadJSON(importedSignalsKey)))
+  const [submissions, setSubmissions] = useState<Submission[]>(() => parseSubmissions(loadJSON(submissionsKey)))
   const opportunities = useMemo(() => [...(catalog?.items ?? []), ...references, ...directoryItems(), ...importedItems(importedSignals), ...importedProjectItems(importedSignals)], [catalog, importedSignals])
   const discoveryItems = useMemo(() => aggregateDiscovery(opportunities).map(discoveryItem), [opportunities])
   const allItems = useMemo(() => [...opportunities, ...(catalog?.archived ?? []), ...discoveryItems], [opportunities, catalog, discoveryItems])
@@ -157,7 +164,7 @@ function App() {
   // Lazy-load heavy details (full descriptions/steps) only when a detail
   // opens on the static site; first screen stays on the light index.
   useEffect(() => {
-    if (!selected || catalogMode !== 'static' || detailsLoaded || detailsLoadingRef.current) return
+    if ((!selected && view !== 'weekly') || catalogMode !== 'static' || detailsLoaded || detailsLoadingRef.current) return
     detailsLoadingRef.current = true
     loadDetails((url, init) => fetch(url, { ...init, signal: AbortSignal.timeout(20000) }))
       .then(payload => {
@@ -166,7 +173,7 @@ function App() {
       })
       .catch(() => { /* excerpt remains visible; source link still works */ })
       .finally(() => { detailsLoadingRef.current = false })
-  }, [selected, catalogMode, detailsLoaded])
+  }, [selected, view, catalogMode, detailsLoaded])
   useEffect(() => {
     const controller = new AbortController()
     let busy = false
@@ -208,6 +215,7 @@ function App() {
   useEffect(() => { saveJSON(compareKey, compareIds) }, [compareIds])
   useEffect(() => { saveJSON(hiddenKey, hidden) }, [hidden])
   useEffect(() => { saveJSON(importedSignalsKey, importedSignals) }, [importedSignals])
+  useEffect(() => { saveJSON(submissionsKey, submissions) }, [submissions])
   useEffect(() => {
     const update = (event: StorageEvent) => {
       if (event.key === storageKey) {
@@ -336,6 +344,30 @@ function App() {
       setToast('已导入到全网信号（只存链接与你的标题，不抓取内容）')
     } catch (error) { setToast(error instanceof Error ? error.message : '导入失败') }
   }
+  async function submitSubmission(url: string, title: string, note: string) {
+    try {
+      const oembed = await fetchOembed(url)
+      const submission = createSubmission({
+        url, title: title || oembed?.title || '', note,
+        author: oembed?.author || '', oembed: oembed ? 'ok' : 'failed',
+      })
+      setSubmissions(current => [submission, ...current.filter(entry => entry.id !== submission.id)].slice(0, 100))
+      setToast(oembed ? `已加入待审队列（oEmbed 取到作者 ${oembed.author || '—'}，审核后入卡）` : '已加入待审队列（只存链接，审核后入卡）')
+    } catch (error) { setToast(error instanceof Error ? error.message : '投稿失败') }
+  }
+  function exportSubmissions() {
+    const blob = new Blob([serializeSubmissionPackage(submissions)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url; link.download = 'earningrouter-submissions.json'; link.click()
+    URL.revokeObjectURL(url)
+    const md = new Blob([submissionPackageMarkdown(submissions)], { type: 'text/markdown' })
+    const mdUrl = URL.createObjectURL(md)
+    const mdLink = document.createElement('a')
+    mdLink.href = mdUrl; mdLink.download = 'earningrouter-submissions.md'; mdLink.click()
+    URL.revokeObjectURL(mdUrl)
+    setToast(`已导出 ${submissions.length} 条投稿包（JSON+审核清单）`)
+  }
   function exportPersonal() {
     const blob = new Blob([serializePersonalData({ profile, presets, favorites, tracking, importedSignals, hidden, recentSearches })], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
@@ -360,7 +392,7 @@ function App() {
     if (!window.confirm('清除全部个人数据？画像、收藏、跟进、预设、导入信号、隐藏列表都会删除，此操作不可恢复（建议先导出）。')) return
     for (const key of PERSONAL_KEYS) { try { localStorage.removeItem(key) } catch { /* ignore */ } }
     setFavorites([]); setProfile({ ...emptyProfile, skills: [] }); setTracking({}); setPresets([])
-    setCompareIds([]); setHidden([]); setImportedSignals([]); setRecentSearches([])
+    setCompareIds([]); setHidden([]); setImportedSignals([]); setRecentSearches([]); setSubmissions([])
     setToast('个人数据已全部清除')
   }
 
@@ -385,6 +417,11 @@ function App() {
       (pcat === 'all' || item.projectCategory === pcat) &&
       (pform === 'all' || item.projectPlatform === pform) &&
       (!money || (item.moneyKeywords?.length ?? 0) > 0) &&
+      (evidence === 'all' || (item.kind === 'project' && projectEvidence(item).tier === evidence)) &&
+      (band === 'all' || (item.kind === 'project' && projectEvidence(item).band === band)) &&
+      (channel === 'all' || (item.kind === 'project' && projectEvidence(item).channels.includes(channel))) &&
+      (outcome === 'all' || (item.kind === 'project' && projectEvidence(item).outcome === outcome)) &&
+      (!authorFilter || (item.kind === 'project' && (item.author || '').toLocaleLowerCase() === authorFilter.toLocaleLowerCase())) &&
       (!search || [item.title, item.subtitle, item.description, item.platform, categories.find(cat => cat.id === item.category)?.name, ...item.skills].join(' ').toLocaleLowerCase().includes(search)),
     )
     if (sort === 'match') result.sort((a, b) => (matches.get(b.id)?.score ?? -1) - (matches.get(a.id)?.score ?? -1))
@@ -394,11 +431,11 @@ function App() {
     else result.sort((a, b) => Number(b.featured) - Number(a.featured))
     // Expired / stale snapshots always sink below current items.
     return [...result.filter(item => !isStaleOrExpired(item)), ...result.filter(item => isStaleOrExpired(item))]
-  }, [view, favorites, tracking, statusFilter, hideStale, category, mode, budget, region, difficulty, query, sort, matches, opportunities, allItems, kind, sourceFilter, hidden, topic, employment, level, pcat, pform, money])
+  }, [view, favorites, tracking, statusFilter, hideStale, category, mode, budget, region, difficulty, query, sort, matches, opportunities, allItems, kind, sourceFilter, hidden, topic, employment, level, pcat, pform, money, evidence, band, channel, outcome, authorFilter])
   const pageCount = Math.max(1, Math.ceil(filtered.length / 9))
   const currentPage = Math.min(page, pageCount)
   const pageItems = filtered.slice((currentPage - 1) * 9, currentPage * 9)
-  const filterCount = [category, mode, budget, region, difficulty, sourceFilter, topic, employment, level, pcat, pform].filter(value => value !== 'all').length + Number(Boolean(query.trim())) + Number(hideStale) + Number(money)
+  const filterCount = [category, mode, budget, region, difficulty, sourceFilter, topic, employment, level, pcat, pform, evidence, band, channel, outcome].filter(value => value !== 'all').length + Number(Boolean(query.trim())) + Number(hideStale) + Number(money) + Number(Boolean(authorFilter))
   const currentNav = navigation.find(item => item.id === view)!
   const currentItems = view === 'saved' ? allItems.filter(item => favorites.includes(item.id)) : opportunities.filter(item => item.kind === kind)
   const unavailableFavorites = favorites.filter(id => !allItems.some(item => item.id === id))
@@ -420,6 +457,7 @@ function App() {
     onCompare={() => toggleCompare(item.id)}
     onOpen={() => openDetail(item)}
     onHide={() => hideItem(item.id)}
+    onAuthor={author => { patchFilters({ view: 'explore', kind: 'project', author }); window.scrollTo({ top: 0, behavior: 'smooth' }) }}
     deadline={view === 'saved' ? entryFor(tracking, item.id).deadline : null}
   />
 
@@ -430,7 +468,7 @@ function App() {
       <div className="sidebar-tagline">为每一种可能，找到一条路</div>
       <div className="nav-section-label">我的探索</div>
       <nav className="main-nav" aria-label="主导航">{navigation.map(({ id, label, icon: Icon }) => <button key={id} className={view === id ? 'active' : ''} onClick={() => navigate(id)}><Icon size={19} /><span>{label}</span>{id === 'saved' && favorites.length > 0 && <span className="nav-counter">{favorites.length}</span>}{id === 'explore' && <span className="nav-active-dot" />}</button>)}</nav>
-      <nav className="main-nav money-nav" aria-label="搞钱帖子"><button className={money && view === 'explore' ? 'active' : ''} onClick={() => { patchFilters({ view: 'explore', kind: 'project', money: true, sort: 'latest' }); setMobileMenu(false) }}><Sparkles size={19} /><span>搞钱帖子</span><span className="nav-counter">{opportunities.filter(item => item.kind === 'project' && (item.moneyKeywords?.length ?? 0) > 0).length}</span></button></nav>
+      <nav className="main-nav money-nav" aria-label="搞钱帖子与专区"><button className={money && view === 'explore' ? 'active' : ''} onClick={() => { patchFilters({ view: 'explore', kind: 'project', money: true, sort: 'latest' }); setMobileMenu(false) }}><Sparkles size={19} /><span>搞钱帖子</span><span className="nav-counter">{opportunities.filter(item => item.kind === 'project' && (item.moneyKeywords?.length ?? 0) > 0).length}</span></button><button className={outcome !== 'all' && view === 'explore' ? 'active' : ''} onClick={() => { patchFilters({ view: 'explore', kind: 'project', outcome: 'zero-revenue', sort: 'latest' }); setMobileMenu(false) }}><ShieldCheck size={19} /><span>失败/零收入专区</span><span className="nav-counter">{opportunities.filter(item => item.kind === 'project' && ['failure', 'zero-revenue'].includes(projectEvidence(item).outcome || '')).length}</span></button></nav>
       <div className="nav-section-label category-label">探索领域<span>{categories.length}</span></div>
       <nav className="category-nav" aria-label="项目分类">{categories.map(cat => { const Icon = categoryIcons[cat.id]; return <button key={cat.id} className={category === cat.id && (view === 'explore' || view === 'saved') ? 'selected' : ''} onClick={() => { patchFilters({ view: 'explore', category: cat.id }); setMobileMenu(false); window.setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0) }}><Icon size={17} /><span>{cat.name}</span><span className="category-count">{currentItems.filter(item => item.category === cat.id).length}</span></button> })}</nav>
       <div className="sidebar-bottom"><div className="sidebar-callout"><span className="callout-icon"><SproutIcon /></span><b>小步开始，认真生长</b><p>不需要一步到位。<br />从适合自己的第一步开始。</p><button onClick={() => navigate('guide')}>阅读开始指南<ArrowUpRight size={15} /></button></div><div className="sidebar-foot"><Globe2 size={14} /><span>全球视野 · 真实机会</span></div></div>
@@ -470,6 +508,23 @@ function App() {
               <label className="hide-stale-toggle money-toggle"><input type="checkbox" checked={money} onChange={event => patchFilters({ money: event.target.checked })} />只看搞钱帖子</label>
               <FilterSelect icon={Radio} label="来源平台" value={pform} onChange={value => patchFilters({ pform: value })} options={[['all', '全部平台'], ...projectPlatforms.map(value => [value, `${value}（${currentItems.filter(item => item.projectPlatform === value).length}）`])]} />
             </div>}
+            {view === 'explore' && kind === 'project' && <div className="filter-row project-filter-row" aria-label="证据与收入筛选">
+              <FilterSelect icon={ShieldCheck} label="收入证据" value={evidence} onChange={value => patchFilters({ evidence: value })} options={[['all', '全部证据档'], ...Object.entries(EVIDENCE_NAMES).map(([value, name]) => [value, `${name}（${currentItems.filter(item => projectEvidence(item).tier === value).length}）`])]} />
+              <FilterSelect icon={Wallet} label="收入区间" value={band} onChange={value => patchFilters({ band: value })} options={[['all', '全部区间'], ...Object.entries(BAND_NAMES).map(([value, name]) => [value, `${name}（${currentItems.filter(item => projectEvidence(item).band === value).length}）`])]} />
+              <FilterSelect icon={Sparkles} label="增长渠道" value={channel} onChange={value => patchFilters({ channel: value })} options={[['all', '全部渠道'], ...GROWTH_CHANNELS.map(value => [value, `${value}（${currentItems.filter(item => projectEvidence(item).channels.includes(value)).length}）`])]} />
+              <FilterSelect icon={BookOpen} label="结果类型" value={outcome} onChange={value => patchFilters({ outcome: value })} options={[['all', '全部结果'], ...Object.entries(OUTCOME_NAMES).map(([value, name]) => [value, `${name}（${currentItems.filter(item => projectEvidence(item).outcome === value).length}）`])]} />
+            </div>}
+            {view === 'explore' && kind === 'project' && authorFilter && <AuthorView
+              items={opportunities} author={authorFilter}
+              onOpen={openDetail}
+              onClose={() => patchFilters({ author: '' })}
+            />}
+            {view === 'explore' && kind === 'project' && <SubmissionPanel
+              submissions={submissions}
+              onSubmit={submitSubmission}
+              onRemove={id => setSubmissions(current => current.filter(entry => entry.id !== id))}
+              onExport={exportSubmissions}
+            />}
             {view === 'explore' && kind === 'signal' && <section className="signal-panel" aria-label="全网信号入口">
               <div className="signal-keywords"><b>关键词直达搜索</b><span>跳官方搜索页看最新帖子/视频，本站不抓取这些平台内容</span>
                 {DIRECTORY_PLATFORMS.map(platform => <div className="signal-keyword-row" key={platform}><span>{platform}</span>{SIGNAL_KEYWORDS.map(keyword => <a key={keyword} href={keywordSearchUrl(platform, keyword)} target="_blank" rel="noopener noreferrer">{keyword}</a>)}</div>)}
@@ -522,6 +577,11 @@ function App() {
           </section>
           <section className="bottom-banner"><span className="banner-icon"><BookOpen size={23} /></span><div><b>好机会不是“保证赚钱”，而是值得认真了解。</b><p>看清成本、资格与风险，再开始你的第一步。</p></div><button onClick={() => navigate('sources')}>了解收录标准<ArrowUpRight size={15} /></button></section>
         </>}
+        {view === 'weekly' && <WeeklyView
+          items={opportunities}
+          onOpen={openDetail}
+          onAuthor={author => patchFilters({ view: 'explore', kind: 'project', author })}
+        />}
         {view === 'discovery' && <DiscoveryView
           items={opportunities}
           favorites={favorites}
@@ -580,6 +640,7 @@ function App() {
       similar={selected.detail?.relatedIds?.length ? selected.detail.relatedIds.map(id => opportunities.find(entry => entry.id === id)).filter((entry): entry is Opportunity => Boolean(entry)) : similarItems(selected, opportunities, 4)}
       detailsPending={catalogMode === 'static' && !detailsLoaded}
       onOpenSimilar={item => openDetail(item)}
+      onAuthor={author => { closeDetail(); patchFilters({ view: 'explore', kind: 'project', author }); window.scrollTo({ top: 0, behavior: 'smooth' }) }}
     /></div></div>}
     {toast && <div className="toast" role="status"><Check size={16} />{toast}</div>}
   </div>
@@ -602,10 +663,11 @@ function Highlight({ text, query }: { text: string; query: string }) {
     : <span key={index}>{part.text}</span>)}</>
 }
 
-function ProjectCard({ item, saved, match, freshness, compareChecked, status, progress, query, onSave, onCompare, onOpen, onHide, deadline }: {
+function ProjectCard({ item, saved, match, freshness, compareChecked, status, progress, query, onSave, onCompare, onOpen, onHide, deadline, onAuthor }: {
   item: Opportunity; saved: boolean; match: MatchResult | null; freshness: 'new' | 'updated' | null; query: string
   compareChecked: boolean; status: FollowStatus | null; progress: { done: number; total: number; percent: number } | null
   onSave: () => void; onCompare: () => void; onOpen: () => void; onHide: () => void; deadline: string | null
+  onAuthor: (author: string) => void
 }) {
   const deadlineInfo = deadlineState(deadline)
   return <article className={`project-card kind-${item.kind}`} data-project-id={item.id}><div className="card-top"><PlatformIcon item={item} /><div className="card-platform"><b>{item.platform}</b><span>{categories.find(cat => cat.id === item.category)?.short}</span></div>
@@ -620,7 +682,9 @@ function ProjectCard({ item, saved, match, freshness, compareChecked, status, pr
       {item.kind === 'signal' && item.origin && <span className={`origin-tag origin-${item.origin}`}>{signalOriginNames[item.origin]}</span>}
       {item.kind === 'signal' && item.signalTopic && <span>{item.signalTopic}</span>}
       {item.kind === 'project' && <span>{item.projectCategory}</span>}
-      {item.kind === 'project' && item.revenueClaim && <span className="risk-tag risk-medium">收益作者自述未核验</span>}
+      {item.kind === 'project' && <EvidenceBadge item={item} />}
+      {item.kind === 'project' && projectEvidence(item).outcome && <span className="outcome-tag">{OUTCOME_NAMES[projectEvidence(item).outcome!]}</span>}
+      {item.kind === 'project' && projectEvidence(item).channels.slice(0, 2).map(ch => <span key={ch} className="channel-tag">{ch}</span>)}
       {deadline && deadlineInfo && <span className={`deadline-tag deadline-${deadlineInfo}`}>{deadlineInfo === 'overdue' ? `已逾期 ${deadline}` : deadlineInfo === 'due-soon' ? `截止 ${deadline}` : `截止 ${deadline}`}</span>}
       {item.riskAssessment?.level === 'high' && <span className="risk-tag risk-high">防骗高风险提示</span>}
       {item.riskAssessment?.level === 'medium' && <span className="risk-tag risk-medium">需核验信号</span>}
@@ -630,16 +694,17 @@ function ProjectCard({ item, saved, match, freshness, compareChecked, status, pr
     {match && (match.reasons[0] || match.warnings[0]) && <p className="card-match-note">{match.reasons[0] ?? match.warnings[0]}</p>}
     <div className="card-metadata"><div><Wallet size={13} /><span>{item.kind === 'job' ? '来源声明薪资' : item.kind === 'project' ? '收益宣称' : item.kind === 'signal' ? '信号方向' : '启动成本'}</span><b>{item.kind === 'job' ? (monthlySalaryText(item) || salaryText(item)) : item.kind === 'project' ? item.revenue : item.kind === 'signal' ? item.signalTopic : budgetNames[item.budget]}</b></div><div><MapPin size={13} /><span>{item.kind === 'job' ? '工作地点' : item.kind === 'project' || item.kind === 'signal' ? '发布时间' : '核验状态'}</span><b>{item.kind === 'job' ? item.locationText : item.kind === 'project' || item.kind === 'signal' ? (item.publishedAt ? formatDate(item.publishedAt) : '精选收录') : item.kind === 'platform' ? sourceStatusNames[item.sourceStatus || 'pending'] : '人工参考模式'}</b></div>
       {progress && progress.total > 0 && <div><ListProgressIcon /><span>起步进度</span><b>{progress.done}/{progress.total} 步</b></div>}</div>
-    <div className="card-bottom"><span className="source-indicator">{item.kind === 'job' || item.kind === 'signal' ? <ShieldCheck size={12} /> : <Info size={12} />}{item.kind === 'project' ? `${item.projectPlatform} · ${item.author} · 原文可点开` : item.kind === 'job' ? `来源：${item.platform}` : item.kind === 'signal' ? `${item.platform} · ${item.origin && item.origin !== 'curated' ? signalOriginNames[item.origin] : '信号'}` : item.kind === 'platform' ? '官方入口 · 非订单' : '参考商业模式'}</span><button onClick={onOpen} aria-label={`查看${item.title}详情`}>了解项目<ArrowUpRight size={14} /></button></div></article>
+    <div className="card-bottom"><span className="source-indicator">{item.kind === 'job' || item.kind === 'signal' ? <ShieldCheck size={12} /> : <Info size={12} />}{item.kind === 'project' && item.author ? <>{item.projectPlatform} · <button className="text-button author-link" aria-label={`查看作者${item.author}的全部项目`} onClick={() => onAuthor(item.author!)}>{item.author}</button> · 原文可点开</> : item.kind === 'project' ? `${item.projectPlatform} · 原文可点开` : item.kind === 'job' ? `来源：${item.platform}` : item.kind === 'signal' ? `${item.platform} · ${item.origin && item.origin !== 'curated' ? signalOriginNames[item.origin] : '信号'}` : item.kind === 'platform' ? '官方入口 · 非订单' : '参考商业模式'}</span><button onClick={onOpen} aria-label={`查看${item.title}详情`}>了解项目<ArrowUpRight size={14} /></button></div></article>
 }
 function ListProgressIcon() { return <Check size={13} /> }
 
-function DetailBody({ item, saved, match, profileFilled, freshness, trackingEntry, compareChecked, onSave, onCompare, onTrackingChange, onToggleStep, onFillProfile, similar, detailsPending, onOpenSimilar }: {
+function DetailBody({ item, saved, match, profileFilled, freshness, trackingEntry, compareChecked, onSave, onCompare, onTrackingChange, onToggleStep, onFillProfile, similar, detailsPending, onOpenSimilar, onAuthor }: {
   item: Opportunity; saved: boolean; match: MatchResult | null; profileFilled: boolean
   freshness: 'new' | 'updated' | null; trackingEntry: TrackingEntry; compareChecked: boolean
   onSave: () => void; onCompare: () => void; onTrackingChange: (patch: Partial<TrackingEntry>) => void
   onToggleStep: (index: number) => void; onFillProfile: () => void
   similar: Opportunity[]; detailsPending: boolean; onOpenSimilar: (item: Opportunity) => void
+  onAuthor: (author: string) => void
 }) {
   const progress = stepProgress(trackingEntry, item.steps.length)
   // v0.8 项目深度拆解：detail 由后端生成、经 details.json 懒加载合并。
@@ -676,7 +741,11 @@ function DetailBody({ item, saved, match, profileFilled, freshness, trackingEntr
       .map(entry => ({ day: cleanText(entry?.day), action: cleanText(entry?.action) }))
       .filter(entry => entry.action),
     limited: rawDetail.infoLevel === 'limited',
+    credibilityNote: rawDetail.credibilityNote && cleanText(rawDetail.credibilityNote.trust) && cleanText(rawDetail.credibilityNote.doubt)
+      ? { trust: cleanText(rawDetail.credibilityNote.trust), doubt: cleanText(rawDetail.credibilityNote.doubt) }
+      : undefined,
   } : undefined
+  const ev = item.kind === 'project' ? projectEvidence(item) : null
   const platformName = item.projectPlatform || item.platform
   const originLabel = item.origin === 'curated' ? '精选核验收录' : item.origin === 'imported' ? '我的导入' : '自动收集加工'
   const description = cleanText(item.description)
@@ -698,6 +767,7 @@ function DetailBody({ item, saved, match, profileFilled, freshness, trackingEntr
   const relatedItems = item.kind === 'project' ? similar.filter(entry => entry.kind === 'project') : similar
   const sectionId = (key: string) => `pd-${item.id}-${key}`
   const tocItems = detail ? [
+    { key: 'credibility', label: '编辑点评', show: Boolean(detail.credibilityNote) },
     { key: 'what', label: '项目是什么', show: showWhat },
     { key: 'how', label: '作者怎么做到的', show: detail.howAuthorDid.length > 0 },
     { key: 'prerequisites', label: '启动条件', show: showPrerequisites },
@@ -753,7 +823,7 @@ function DetailBody({ item, saved, match, profileFilled, freshness, trackingEntr
     {detail && <>
       {item.source && <p className="project-source-cta prominent"><a className="primary-button project-original-button" href={item.source.url} target="_blank" rel="noopener noreferrer">在 {platformName} 查看原文<ExternalLink size={16} /></a><span>作者原帖 / 原视频是唯一一手来源；下方拆解标注出处，细节以原文为准</span></p>}
       <div className="detail-facts project-key-facts">
-        {cleanText(item.author) && <div><span>作者 / 账号</span><b>{item.author}</b></div>}
+        {cleanText(item.author) && <div><span>作者 / 账号</span><b>{item.author}</b><button className="text-button author-link" onClick={() => item.author && onAuthor(item.author)}>看该作者全部项目与时间线</button></div>}
         <div><span>平台</span><b>{platformName}</b></div>
         {cleanText(item.projectCategory) && <div><span>分类</span><b>{item.projectCategory}</b></div>}
         <div><span>发布时间</span><b>{item.publishedAt ? formatDate(item.publishedAt) : '原文未标注日期'}</b></div>
@@ -761,7 +831,15 @@ function DetailBody({ item, saved, match, profileFilled, freshness, trackingEntr
         {cleanText(item.revenue) && <div><span>收益宣称</span><b>{item.revenue}</b>{item.revenueClaim && <small>作者自述，未经核验</small>}</div>}
         <div><span>启动成本</span><b>{budgetNames[item.budget]}</b></div>
         <div><span>难度</span><b>{item.difficulty}</b></div>
+        {ev && <div><span>收入证据 / 区间</span><b><EvidenceBadge item={item} /></b><small>{ev.tierNote}；{ev.bandNote}</small></div>}
+        {ev && ev.channels.length > 0 && <div><span>增长渠道</span><b>{ev.channels.join('、')}</b></div>}
+        {ev?.outcome && <div><span>结果类型</span><b>{OUTCOME_NAMES[ev.outcome]}</b></div>}
       </div>
+      {detail.credibilityNote && <section className="credibility-panel project-detail-section" id={sectionId('credibility')} tabIndex={-1} aria-label="编辑点评">
+        <h3><ShieldCheck size={16} />编辑点评（带质疑）</h3>
+        <p className="credibility-trust">{detail.credibilityNote.trust}</p>
+        <p className="credibility-doubt">{detail.credibilityNote.doubt}</p>
+      </section>}
       {detail.limited && <p className="project-limited-note" role="note"><Info size={14} />原文信息有限，以下为结构化提炼，细节以原文为准。</p>}
     </>}
     {item.kind === 'project' && !detail && <div className="detail-facts"><div><span>作者 / 账号</span><b>{item.author}</b></div><div><span>平台 · 分类</span><b>{item.projectPlatform} · {item.projectCategory}</b></div><div><span>发布时间</span><b>{item.publishedAt ? formatDate(item.publishedAt) : '原文未标注日期'}</b></div><div><span>核验日期 · 来源方式</span><b>{item.verifiedAt || '—'} · {originLabel}</b></div><div><span>收益宣称</span><b>{item.revenue}</b></div><div><span>启动成本 / 难度</span><b>{budgetNames[item.budget]} / {item.difficulty}</b></div></div>}
@@ -851,6 +929,7 @@ function DetailBody({ item, saved, match, profileFilled, freshness, trackingEntr
       : <p className="detail-note"><Bookmark size={13} />收藏后可设置跟进状态（感兴趣/准备中/已申请/沟通中）和个人备注。</p>}
     <Calculator />
     {!detail && <section className="risk-box"><h3><ShieldCheck size={17} />风险提示<span>{item.risk}相对风险</span></h3><p>{item.riskNote}</p><p>全球目录不代表每个国家都开放，所在地资格与原始规则必须单独核验。</p><p><b>防骗红旗（出现任意一条先停下核验）：</b></p><ul>{scamRedFlags.map(flag => <li key={flag}>{flag}</li>)}</ul></section>}
+    {item.kind === 'project' && <OriginalPostEmbed item={item} />}
     <section className="detail-section source-section"><h3><ExternalLink size={17} />原始来源</h3>{item.source ? <a href={item.source.url} target="_blank" rel="noopener noreferrer">{item.source.name}<ArrowUpRight size={15} /></a> : <p>此参考模式尚未绑定已核验的平台入口，不代表已有订单或招聘。</p>}<p>{item.kind === 'job' ? '保留来源平台的申请链接和署名。薪资、工作地点及职位状态为来源声明，本站未核实雇主。' : item.kind === 'signal' ? '信号为作者观点聚合，保留原始链接与署名；卖课/引流内容先核验主体与退款规则。' : item.kind === 'project' ? '保留作者原帖 / 原视频链接与署名；拆解为结构化提炼，收益为作者自述未核验，细节以原文为准。' : '本站人工说明与网页元数据分开标注，不引用宣传收入作为实际收益。'}</p></section>
     {item.alsoSources && item.alsoSources.length > 0 && <section className="detail-section"><h3><Globe2 size={16} />同一职位也在这些来源发布</h3><div className="also-sources">{item.alsoSources.map(entry => <a key={entry.url} href={entry.url} target="_blank" rel="noopener noreferrer">{entry.name}<ArrowUpRight size={13} /></a>)}</div><p className="detail-note"><Info size={13} />跨来源同公司同标题已合并展示，申请前对比各来源的地区与薪资声明是否一致。</p></section>}
     {!detail && similarSection}

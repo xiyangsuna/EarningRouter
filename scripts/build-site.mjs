@@ -22,6 +22,8 @@ export async function syncSite(distDir, docsDir) {
   const detailsJson = existsSync(detailsPath) ? await readFile(detailsPath) : null
   const feedPath = path.join(docsDir, 'feed.xml')
   const feedXml = existsSync(feedPath) ? await readFile(feedPath) : null
+  const weeklyPath = path.join(docsDir, 'weekly.html')
+  const weeklyHtml = existsSync(weeklyPath) ? await readFile(weeklyPath) : null
   if (!dataJson) {
     throw new Error('docs/data.json 不存在：先运行 npm run build:data 生成公网数据，再构建站点（避免上线一个没有数据的空站）。')
   }
@@ -34,6 +36,7 @@ export async function syncSite(distDir, docsDir) {
   await writeFile(dataPath, dataJson)
   if (detailsJson) await writeFile(detailsPath, detailsJson)
   if (feedXml) await writeFile(feedPath, feedXml)
+  if (weeklyHtml) await writeFile(weeklyPath, weeklyHtml)
   await writeFile(path.join(docsDir, '.nojekyll'), '')
   return { preservedDataBytes: dataJson.length + (detailsJson?.length || 0) }
 }

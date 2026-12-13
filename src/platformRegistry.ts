@@ -40,7 +40,7 @@ export const PLATFORM_REGISTRY: PlatformEntry[] = [
   { name: 'Indie Hackers', group: '社交内容', tier: 'directory', url: 'https://www.indiehackers.com/', searchUrl: 'https://www.indiehackers.com/search?q={q}', note: '独立开发收入复盘社区' },
   { name: 'Medium', group: '社交内容', tier: 'directory', url: 'https://medium.com/', searchUrl: 'https://medium.com/search?q={q}', note: '英文副业/独立开发长文' },
   { name: 'Substack', group: '社交内容', tier: 'directory', url: 'https://substack.com/', searchUrl: 'https://substack.com/search/{q}', note: '付费通讯变现观察' },
-  { name: '博客/RSS', group: '社交内容', tier: 'auto', url: 'https://xiyangsuna.github.io/EarningRouter/feed.xml', note: '盈路自有 RSS 输出；外部博客靠精选频道 RSS 收集' },
+  { name: '博客', group: '社交内容', tier: 'project', url: 'https://xiyangsuna.github.io/EarningRouter/weekly.html', note: '精选博客/社区长文卡（失败与零收入复盘为主，逐条核验链接）；盈路周刊与 RSS 同步输出' },
   // 社群
   { name: 'Telegram', group: '社群', tier: 'auto', url: 'https://telegram.org/', note: '5 个公开频道公开预览自动收集，加工成项目卡' },
   { name: 'Discord', group: '社群', tier: 'directory', url: 'https://discord.com/', note: '社区需加入后可见，目录说明不抓取' },

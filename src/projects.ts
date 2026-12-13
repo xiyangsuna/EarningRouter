@@ -2,6 +2,7 @@
 // 每张卡必须有原文链接；步骤为核验动作，原文方法未知时如实标注。
 import type { Opportunity } from './data.ts'
 import { detectSignalPlatform } from './signals.ts'
+import { authorKeyOf, deriveEvidence, deriveOutcome, extractGrowthChannels, parseMonthlyRevenueUSD, revenueBandOf } from './evidence.ts'
 import type { ImportedSignal } from './signals.ts'
 
 export const PROJECT_CATEGORY_RULES: [string, RegExp][] = [
@@ -91,7 +92,19 @@ export function importedProjectItems(signals: ImportedSignal[]): Opportunity[] {
           { day: '第 6–7 天', action: steps[3] },
         ],
         infoLevel: 'limited',
+        credibilityNote: {
+          trust: '可信点：这是你自己导入的原文链接，可直接打开核对作者与发布时间。',
+          doubt: '存疑点：本站未抓取原文，收益与方法均未核验，标题数字不能当可复刻结果。',
+        },
       },
+      revenueEvidence: deriveEvidence(null).tier,
+      revenueEvidenceNote: deriveEvidence(null).note,
+      monthlyRevenueUSD: parseMonthlyRevenueUSD(null).value,
+      revenueBand: revenueBandOf(parseMonthlyRevenueUSD(null).value),
+      revenueBandNote: parseMonthlyRevenueUSD(null).note,
+      growthChannels: extractGrowthChannels(`${title} ${signal.topic} ${signal.tags.join(' ')}`),
+      outcomeType: deriveOutcome(title, signal.note || '', null),
+      authorKey: authorKeyOf('我的导入'),
       source: { name: `${platform} 原文 · 我的导入`, url: signal.url },
       featured: false,
       kind: 'project',

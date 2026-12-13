@@ -918,3 +918,67 @@ html[data-theme="dark"] .project-timeline li > span { background: #182019; }
   .first-week-list li { flex-direction: column; gap: 6px; }
   .first-week-day { min-width: 0; }
 }
+
+/* v0.10 借鉴头部站：证据徽标/周刊/作者时间线/投稿/原帖嵌入 */
+.evidence-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; border: 1px solid #d8e2d9; background: #f3f7f3; color: #52705c; }
+.evidence-verified { background: #e3f2e7; border-color: #9fc7ab; color: #1e6b3c; }
+.evidence-author-claimed { background: #fdf6e0; border-color: #e3d29a; color: #7a6116; }
+.evidence-unverified { background: #f1f1ee; border-color: #d8d8d2; color: #77776e; }
+.outcome-tag { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: #fdeeee; border: 1px solid #efc4c4; color: #9c3d3d; }
+.channel-tag { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #eef2fb; border: 1px solid #ccd8f2; color: #3d5a9c; }
+.author-link { padding: 0; font-size: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.credibility-panel { background: #f3f7f3; border: 1px solid #d8e2d9; border-radius: 10px; padding: 14px 16px; margin: 16px 0; }
+.credibility-panel h3 { margin: 0 0 8px; display: flex; align-items: center; gap: 7px; font-size: 15px; }
+.credibility-panel p { margin: 6px 0; font-size: 13.5px; line-height: 1.8; }
+.credibility-doubt { color: #8a6d1f; }
+.weekly-list { list-style: none; margin: 0; padding: 0; }
+.weekly-entry { display: flex; gap: 16px; border-top: 1px solid #e2e9e3; padding: 18px 0; }
+.weekly-rank { font-size: 26px; font-weight: 800; color: #9fc7ab; min-width: 36px; text-align: center; }
+.weekly-title { font-size: 17px; font-weight: 700; text-align: left; padding: 0; color: inherit; line-height: 1.45; }
+.weekly-title:hover { color: #286e4c; text-decoration: underline; }
+.weekly-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; color: #789379; font-size: 12.5px; margin: 7px 0; }
+.weekly-claim { color: #8a6d1f; font-size: 13px; }
+.weekly-links { display: flex; gap: 16px; align-items: center; font-size: 13px; }
+.credibility-note { display: flex; gap: 8px; background: #f3f7f3; border-radius: 8px; padding: 10px 12px; font-size: 13px; line-height: 1.75; }
+.author-panel { background: #fff; border: 1px solid #d8e2d9; border-radius: 12px; padding: 18px 20px; margin: 14px 0; }
+.author-panel-head { display: flex; gap: 14px; align-items: flex-start; }
+.author-panel-head h2 { margin: 0 0 4px; font-size: 20px; }
+.author-panel-head p { margin: 3px 0; color: #5c7263; font-size: 13px; }
+.author-panel-head .secondary-button { margin-left: auto; flex-shrink: 0; }
+.author-avatar { width: 44px; height: 44px; border-radius: 50%; background: #e3f2e7; color: #286e4c; display: grid; place-items: center; flex-shrink: 0; }
+.active-tag { margin-left: 8px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #e3f2e7; color: #1e6b3c; }
+.author-timeline { list-style: none; margin: 14px 0 0; padding: 0; }
+.author-timeline li { display: flex; gap: 16px; border-top: 1px dashed #e2e9e3; padding: 13px 0; }
+.timeline-date { display: inline-flex; align-items: center; gap: 5px; color: #789379; font-size: 12.5px; min-width: 118px; flex-shrink: 0; padding-top: 3px; }
+.submission-panel { background: #fff; border: 1px dashed #b9d4c2; border-radius: 12px; padding: 16px 18px; margin: 14px 0; }
+.submission-panel h3 { margin: 0 0 8px; display: flex; align-items: center; gap: 7px; font-size: 15px; }
+.submission-panel p { font-size: 13px; line-height: 1.8; color: #5c7263; margin: 0 0 12px; }
+.submission-panel form { display: grid; grid-template-columns: 2fr 1.4fr 1.4fr auto; gap: 9px; }
+.submission-panel input { border: 1px solid #d8e2d9; border-radius: 8px; padding: 10px 12px; font-size: 13px; min-width: 0; background: inherit; color: inherit; }
+.submission-head { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-size: 13px; font-weight: 600; }
+.submission-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.submission-list li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-top: 1px dashed #e2e9e3; padding: 9px 0; font-size: 13px; }
+.submission-list span { color: #789379; font-size: 12.5px; }
+.original-card { margin: 0; border: 1px solid #d8e2d9; border-left: 4px solid #286e4c; border-radius: 10px; padding: 14px 16px; background: #fcfdfb; }
+.original-card-head { display: flex; flex-wrap: wrap; gap: 10px; color: #52705c; font-size: 12.5px; margin: 0 0 8px; }
+.original-card p { line-height: 1.8; font-size: 13.5px; }
+.original-card footer { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 13px; }
+html[data-theme="dark"] .evidence-badge { background: #182019; border-color: #2a352d; color: #b9d4c2; }
+html[data-theme="dark"] .evidence-verified { background: #17301f; border-color: #2c5c3a; color: #8fd6a8; }
+html[data-theme="dark"] .evidence-author-claimed { background: #33290f; border-color: #6b5a24; color: #ecd9a0; }
+html[data-theme="dark"] .evidence-unverified { background: #22241f; border-color: #3a3d35; color: #b8bab0; }
+html[data-theme="dark"] .outcome-tag { background: #331b1b; border-color: #6b3434; color: #f0b4b4; }
+html[data-theme="dark"] .channel-tag { background: #1b2438; border-color: #33456e; color: #a9c2f0; }
+html[data-theme="dark"] .credibility-panel, html[data-theme="dark"] .credibility-note { background: #16241b; border-color: #2a4534; }
+html[data-theme="dark"] .credibility-doubt, html[data-theme="dark"] .weekly-claim { color: #d9c48f; }
+html[data-theme="dark"] .author-panel, html[data-theme="dark"] .submission-panel { background: #101613; border-color: #2a352d; }
+html[data-theme="dark"] .original-card { background: #101613; border-color: #2a352d; border-left-color: #579b77; }
+html[data-theme="dark"] .weekly-entry, html[data-theme="dark"] .author-timeline li, html[data-theme="dark"] .submission-list li { border-color: #2a352d; }
+@media (max-width: 640px) {
+  .submission-panel form { grid-template-columns: 1fr; }
+  .weekly-entry { gap: 10px; }
+  .weekly-rank { min-width: 26px; font-size: 21px; }
+  .author-timeline li { flex-direction: column; gap: 5px; }
+  .timeline-date { min-width: 0; }
+  .author-panel-head { flex-wrap: wrap; }
+}

@@ -63,6 +63,13 @@ export function normalizeCatalog(raw: unknown, mode: CatalogMode): Catalog {
     mode,
     stats: {
       jobs: numberOr(stats.jobs, items.filter(item => item.kind === 'job').length),
+      projects: numberOr(stats.projects, items.filter(item => item.kind === 'project').length),
+      projectByPlatform: isRecord(stats.projectByPlatform) ? stats.projectByPlatform as Record<string, number> : undefined,
+      projectByCategory: isRecord(stats.projectByCategory) ? stats.projectByCategory as Record<string, number> : undefined,
+      projectByEvidence: isRecord(stats.projectByEvidence) ? stats.projectByEvidence as Record<string, number> : undefined,
+      projectByBand: isRecord(stats.projectByBand) ? stats.projectByBand as Record<string, number> : undefined,
+      projectByOutcome: isRecord(stats.projectByOutcome) ? stats.projectByOutcome as Record<string, number> : undefined,
+      projectByChannel: isRecord(stats.projectByChannel) ? stats.projectByChannel as Record<string, number> : undefined,
       signals: numberOr(stats.signals, items.filter(item => item.kind === 'signal').length),
       platforms: numberOr(stats.platforms, items.filter(item => item.kind === 'platform').length),
       connectedFeeds: numberOr(stats.connectedFeeds, 0),
