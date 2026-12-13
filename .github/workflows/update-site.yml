@@ -63,6 +63,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           RSSHUB_BASE_URL: http://localhost:1200
+          # v0.11 可选 key 源（未配置 secrets 时自动跳过，不报错）
+          REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
+          REDDIT_CLIENT_SECRET: ${{ secrets.REDDIT_CLIENT_SECRET }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
         run: python -m earningrouter build-data
 
       - name: 构建静态站点到 docs/
