@@ -3,11 +3,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+import time
 import re
 import xml.etree.ElementTree as ET
 
 from .enrich import enrich_item, parse_salary_text
-from .http_client import SourceError, request, robots_allowed, safe_url
+from .http_client import SourceError, call_fetcher, request, robots_allowed, safe_url
+from .progress import log
 from .textutil import plain_text, timestamp
 
 __all__ = ["collect_jobs", "collect_platform", "normalize_job", "parse_wwr_rss",
@@ -269,9 +271,10 @@ FEED_CAPS = {"himalayas": 500, "jobicy": 500, "remoteok": 200, "remotive": 300,
              "arbeitnow": 300, "weworkremotely": 100, "v2ex": 10, "workingnomads": 100}
 
 
-def collect_jobs(source: dict, fetcher=request) -> dict:
+def collect_jobs(source: dict, fetcher=request, budget_seconds: float = 90.0) -> dict:
     import urllib.parse
 
+    deadline = time.monotonic() + budget_seconds
     items, seen_cursors, cursor = [], set(), None
     complete, total_available = False, None
     cap = FEED_CAPS.get(source["id"], 200)
@@ -288,7 +291,10 @@ def collect_jobs(source: dict, fetcher=request) -> dict:
         if cursor:
             query["cursor"] = cursor
         url = urllib.parse.urlunsplit(parts._replace(query=urllib.parse.urlencode(query)))
-        result = fetcher(url)
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise SourceError(f"{source['id']} 采集超时（>{budget_seconds:.0f}s 预算），保留旧快照。")
+        result = call_fetcher(fetcher, url, timeout=min(15.0, remaining))
         if source["id"] == "weworkremotely":
             rows = parse_wwr_rss(result.text)
             if not rows:
@@ -349,7 +355,7 @@ def collect_platform(platform: dict, cache: dict | None = None, fetcher=request)
         headers["If-None-Match"] = cache["etag"]
     if cache.get("lastModified"):
         headers["If-Modified-Since"] = cache["lastModified"]
-    response = fetcher(url, headers=headers, allowed_hosts=allowed_hosts, max_bytes=3_000_000)
+    response = call_fetcher(fetcher, url, headers=headers, allowed_hosts=allowed_hosts, max_bytes=3_000_000, timeout=12.0)
     if response.status == 304:
         return {"items": [], "notModified": True, "cache": cache}
     if not re.search(r"text/html|application/xhtml",

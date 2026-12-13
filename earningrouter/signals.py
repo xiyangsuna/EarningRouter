@@ -8,13 +8,15 @@ from __future__ import annotations
 
 import hashlib
 import re
+import time
 import urllib.parse
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 
 from .connectors import COLORS
 from .enrich import assess_risk
-from .http_client import SourceError, request, safe_url
+from .http_client import SourceError, call_fetcher, request, safe_url
+from .progress import log
 from .money import money_keywords
 from .textutil import js_slice, plain_text, timestamp
 
@@ -185,22 +187,28 @@ def parse_telegram_preview(html: str, channel: dict) -> list:
 PER_CHANNEL_CAP = 15
 
 
-def collect_signals(source: dict, fetcher=request) -> dict:
+def collect_signals(source: dict, fetcher=request, budget_seconds: float = 120.0) -> dict:
+    deadline = time.monotonic() + budget_seconds
     channels = (YOUTUBE_CHANNELS if source["id"] == "youtube-signals"
                 else TELEGRAM_CHANNELS if source["id"] == "telegram-signals" else [])
     if not channels:
         raise SourceError("该信号源暂无已核验频道，未启用采集。", "blocked")
     items, failures = [], []
     for channel in channels:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            failures.append(f"信号采集超时（>{budget_seconds:.0f}s 预算），其余频道跳过")
+            log(f"{source['id']} 超预算，剩余频道跳过")
+            break
         try:
             if source["id"] == "youtube-signals":
                 url = ("https://www.youtube.com/feeds/videos.xml?channel_id="
                        + urllib.parse.quote(channel["channelId"]))
-                result = fetcher(url, allowed_hosts=["www.youtube.com", "youtube.com"])
+                result = call_fetcher(fetcher, url, allowed_hosts=["www.youtube.com", "youtube.com"], timeout=min(12.0, remaining))
                 items.extend(parse_youtube_rss(result.text, channel)[:PER_CHANNEL_CAP])
             else:
                 url = f"https://t.me/s/{urllib.parse.quote(channel['username'])}"
-                result = fetcher(url, allowed_hosts=["t.me"])
+                result = call_fetcher(fetcher, url, allowed_hosts=["t.me"], timeout=min(12.0, remaining))
                 items.extend(parse_telegram_preview(result.text, channel)[-PER_CHANNEL_CAP:])
         except Exception as error:  # 单频道失败容忍，全部失败才抛
             failures.append(f"{channel['name']}：{error}")

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 import re
 import urllib.parse
 import xml.etree.ElementTree as ET
@@ -21,7 +22,8 @@ from pathlib import Path
 
 from .connectors import COLORS, _category_for, regions_for
 from .enrich import enrich_item
-from .http_client import SourceError, request, safe_url
+from .http_client import SourceError, call_fetcher, request, safe_url
+from .progress import log
 from .money import is_money_post, money_keywords
 from .signals import signal_item
 from .textutil import plain_text, timestamp
@@ -83,16 +85,21 @@ def parse_hn_hits(data, topic: str, require_money: bool = False) -> list:
     return items
 
 
-def collect_hn(source: dict, fetcher=request) -> dict:
+def collect_hn(source: dict, fetcher=request, budget_seconds: float = 90.0) -> dict:
+    deadline = time.monotonic() + budget_seconds
     items, failures = [], []
     for query, tags, topic, cap, require_money in HN_QUERIES:
+        if time.monotonic() >= deadline:
+            failures.append("HN 采集超时，其余查询跳过")
+            break
         params = {"tags": tags, "hitsPerPage": str(cap)}
         if query:
             params["query"] = query
         endpoint = "search_by_date" if tags == "show_hn" else "search"
         url = f"https://hn.algolia.com/api/v1/{endpoint}?" + urllib.parse.urlencode(params)
         try:
-            result = fetcher(url, allowed_hosts=["hn.algolia.com"])
+            result = call_fetcher(fetcher, url, allowed_hosts=["hn.algolia.com"],
+                                  timeout=min(12.0, max(1.0, deadline - time.monotonic())))
             items.extend(parse_hn_hits(_json(result.text), topic, require_money))
         except Exception as error:
             failures.append(f"HN {tags}/{query or 'latest'}：{error}")
@@ -101,7 +108,8 @@ def collect_hn(source: dict, fetcher=request) -> dict:
         url = ("https://hn.algolia.com/api/v1/search?"
                + urllib.parse.urlencode({"query": "Ask HN: Who is hiring?",
                                          "tags": "story", "hitsPerPage": "3"}))
-        stories = (_json(fetcher(url, allowed_hosts=["hn.algolia.com"]).text)
+        stories = (_json(call_fetcher(fetcher, url, allowed_hosts=["hn.algolia.com"],
+                                      timeout=min(12.0, max(1.0, deadline - time.monotonic()))).text)
                    .get("hits") or [])
         story = next((s for s in stories
                       if "who is hiring" in (s.get("title") or "").lower()), None)
@@ -110,7 +118,8 @@ def collect_hn(source: dict, fetcher=request) -> dict:
                     + urllib.parse.urlencode(
                         {"tags": f"comment,story_{story['objectID']}",
                          "hitsPerPage": "50"}))
-            comments = _json(fetcher(curl, allowed_hosts=["hn.algolia.com"]).text)
+            comments = _json(call_fetcher(fetcher, curl, allowed_hosts=["hn.algolia.com"],
+                                          timeout=min(12.0, max(1.0, deadline - time.monotonic()))).text)
             for hit in comments.get("hits") or []:
                 text = plain_text(hit.get("comment_text"), 1500)
                 if not text or not re.search(r"remote|远程", text, re.I):
@@ -170,8 +179,9 @@ def parse_producthunt_atom(text: str) -> list:
 
 
 def collect_producthunt(source: dict, fetcher=request) -> dict:
-    result = fetcher("https://www.producthunt.com/feed",
-                     allowed_hosts=["www.producthunt.com", "producthunt.com"])
+    result = call_fetcher(fetcher, "https://www.producthunt.com/feed",
+                          allowed_hosts=["www.producthunt.com", "producthunt.com"],
+                          timeout=12.0)
     items = parse_producthunt_atom(result.text)
     if not items:
         raise SourceError("Product Hunt feed 没有有效条目；未覆盖已有快照。")
@@ -230,18 +240,24 @@ def parse_github_repos(data, topic: str) -> list:
     return items
 
 
-def collect_github(source: dict, fetcher=request) -> dict:
+def collect_github(source: dict, fetcher=request, budget_seconds: float = 90.0) -> dict:
+    deadline = time.monotonic() + budget_seconds
     headers = {"Accept": "application/vnd.github+json"}
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     if token:
         headers["Authorization"] = f"Bearer {token}"
     items, failures = [], []
     for query, topic in _github_queries(datetime.now(timezone.utc)):
+        if time.monotonic() >= deadline:
+            failures.append("GitHub 采集超时，其余查询跳过")
+            break
         url = ("https://api.github.com/search/repositories?"
                + urllib.parse.urlencode({"q": query, "sort": "stars",
                                          "order": "desc", "per_page": "20"}))
         try:
-            result = fetcher(url, headers=headers, allowed_hosts=["api.github.com"])
+            result = call_fetcher(fetcher, url, headers=headers,
+                                  allowed_hosts=["api.github.com"],
+                                  timeout=min(12.0, max(1.0, deadline - time.monotonic())))
             items.extend(parse_github_repos(_json(result.text), topic))
         except Exception as error:
             failures.append(f"GitHub {query}：{error}")
@@ -381,17 +397,28 @@ ATS_PER_COMPANY_CAP = 12
 ATS_TOTAL_CAP = 1000
 
 
-def collect_ats(source: dict, fetcher=request, companies=None) -> dict:
+def collect_ats(source: dict, fetcher=request, companies=None,
+                budget_seconds: float = 240.0) -> dict:
+    deadline = time.monotonic() + budget_seconds
     companies = companies if companies is not None else load_ats_companies()
     if not companies:
         raise SourceError("ATS 公司注册表为空，未启用采集。", "blocked")
     items, failures = [], []
-    for company in companies:
+    for index, company in enumerate(companies):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            failures.append(f"ATS 采集超时（>{budget_seconds:.0f}s 预算），"
+                            f"剩余 {len(companies) - index} 家公司跳过")
+            log(f"ats-jobs 超预算，剩余 {len(companies) - index} 家跳过")
+            break
+        if index and index % 20 == 0:
+            log(f"ats-jobs 进度 {index}/{len(companies)} 家，已收 {len(items)} 条")
         template, hosts = _ATS_ENDPOINTS[company["ats"]]
         url = template.format(slug=urllib.parse.quote(company["slug"]))
         try:
-            result = fetcher(url, allowed_hosts=hosts,
-                             max_bytes=24_000_000, timeout=45.0)
+            result = call_fetcher(fetcher, url, allowed_hosts=hosts,
+                                  max_bytes=24_000_000,
+                                  timeout=min(20.0, remaining))
             jobs = parse_ats_jobs(company, _json(result.text))
             # 只收远程/全球岗（盈路定位），无远程标记的公司保留少量
             remote = [j for j in jobs if re.search(
@@ -460,7 +487,9 @@ def parse_feed_entries(text: str) -> list:
     return entries
 
 
-def collect_rsshub(source: dict, fetcher=request, base_url=None, routes=None) -> dict:
+def collect_rsshub(source: dict, fetcher=request, base_url=None, routes=None,
+                   budget_seconds: float = 180.0) -> dict:
+    deadline = time.monotonic() + budget_seconds
     base = (base_url or os.environ.get("RSSHUB_BASE_URL") or "").rstrip("/")
     if not base:
         raise SourceError(
@@ -477,20 +506,47 @@ def collect_rsshub(source: dict, fetcher=request, base_url=None, routes=None) ->
         class _Resp:
             pass
 
-        def fetcher(url, **_kw):  # noqa: F811
+        def fetcher(url, timeout=12.0, **_kw):  # noqa: F811
+            # RSSHub 路由生成可能很慢：socket 超时 + 读体总时限双重约束
             req = _urlreq.Request(url, headers={"User-Agent": "EarningRouter/1.0"})
-            with _urlreq.urlopen(req, timeout=30) as resp:
+            route_deadline = time.monotonic() + timeout
+            with _urlreq.urlopen(req, timeout=timeout) as resp:
+                chunks, total = [], 0
+                while True:
+                    left = route_deadline - time.monotonic()
+                    if left <= 0:
+                        raise TimeoutError("RSSHub 路由响应超时")
+                    try:
+                        resp.fp.raw._sock.settimeout(left)
+                    except Exception:
+                        pass
+                    chunk = resp.read(min(65536, 8_000_000 - total))
+                    if not chunk:
+                        break
+                    chunks.append(chunk)
+                    total += len(chunk)
+                    if total >= 8_000_000:
+                        break
                 out = _Resp()
-                out.text = resp.read(8_000_000).decode("utf-8", "replace")
+                out.text = b"".join(chunks).decode("utf-8", "replace")
                 out.status = resp.status
                 return out
     items, failures = [], []
     for route in routes:
         if route.get("needsConfig") or "{" in route["path"]:
             continue  # 需 Cookie/API Key 或未填参数的模板路由不自动跑，清单中标注
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            failures.append(f"RSSHub 超总预算（>{budget_seconds:.0f}s），其余路由跳过")
+            log("rsshub-signals 超总预算，剩余路由跳过")
+            break
         url = base + "/" + route["path"].lstrip("/")
+        route_started = time.monotonic()
         try:
-            result = fetcher(url, allowed_hosts=[host], timeout=30.0)
+            result = call_fetcher(fetcher, url, allowed_hosts=[host],
+                                  timeout=min(12.0, remaining))
+            log(f"rsshub 路由 {route.get('name') or route['path']} 完成，"
+                f"耗时 {time.monotonic() - route_started:.1f}s")
             for entry in parse_feed_entries(result.text)[:15]:
                 text = f"{entry['title']} {entry['summary']}"
                 if route.get("moneyOnly", True) and not is_money_post(text):

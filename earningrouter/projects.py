@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import time
 import re
 from collections import Counter
 from pathlib import Path
@@ -537,19 +538,29 @@ def build_project_library(items: list[dict], verified_at: str) -> tuple[list[dic
                    key=lambda c: (c.get("origin") != "curated",
                                   str(c.get("publishedAt") or "")), reverse=False)
     cards.sort(key=lambda c: str(c.get("publishedAt") or ""), reverse=True)
-    # 内容深度增强（可选依赖）：字幕/正文提炼，缺失时降级
+    # 内容深度增强（可选依赖）：字幕/正文提炼，缺失时降级。
+    # 单卡 8s + 总预算 60s 硬限时：可选依赖网络调用无超时参数，
+    # 曾是 Actions 整轮卡死的嫌疑点，超时即降级为摘要拆解。
     try:
         import importlib.util
         if (importlib.util.find_spec("youtube_transcript_api")
                 or importlib.util.find_spec("trafilatura")):
             from .enrich_content import enrich_project_detail
+            from .progress import log
+            deadline = time.monotonic() + 60.0
             enriched = 0
+            log("内容深度增强开始（单卡 8s / 总预算 60s）")
             for card in cards:
                 if enriched >= 30:
                     break
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    log(f"内容深度增强超总预算，已增强 {enriched} 张，其余降级")
+                    break
                 if card["projectPlatform"] in ("YouTube", "知乎"):
-                    enrich_project_detail(card)
+                    enrich_project_detail(card, timeout=min(8.0, remaining))
                     enriched += 1
+            log(f"内容深度增强结束：尝试 {enriched} 张")
     except Exception:
         pass
     # 相关项目：同分类互链，精选优先，最多 4 个

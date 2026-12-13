@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import ipaddress
 import re
+import inspect
 import socket
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -88,9 +90,47 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 _OPENER = urllib.request.build_opener(_NoRedirect)
 
 
+def call_fetcher(fetcher, url, **kwargs):
+    """按 fetcher 签名过滤 kwargs（兼容测试 mock 的窄签名），并透传 timeout。"""
+    try:
+        params = inspect.signature(fetcher).parameters
+    except (TypeError, ValueError):
+        params = {}
+    if params and not any(p.kind == inspect.Parameter.VAR_KEYWORD
+                          for p in params.values()):
+        kwargs = {k: v for k, v in kwargs.items() if k in params}
+    return fetcher(url, **kwargs)
+
+
+def _resolve(host: str, deadline: float):
+    """DNS 解析带超时：getaddrinfo 本身无超时参数，慢 DNS 可无限挂起。"""
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise SourceError("来源请求超时（DNS 阶段）。")
+    box = {}
+
+    def work():
+        try:
+            box["infos"] = socket.getaddrinfo(host, 443, proto=socket.IPPROTO_TCP)
+        except BaseException as error:  # noqa: BLE001
+            box["error"] = error
+
+    thread = threading.Thread(target=work, daemon=True)
+    thread.start()
+    thread.join(min(5.0, remaining))
+    if thread.is_alive():
+        raise SourceError("来源域名解析超时。")
+    if "error" in box:
+        error = box["error"]
+        raise SourceError(f"来源域名解析失败：{getattr(error, 'strerror', None) or error}")
+    return box["infos"]
+
+
 def request(url: str, headers: dict | None = None, allowed_hosts=None,
-            max_bytes: int = 8_000_000, timeout: float = 18.0) -> Response:
-    """GET 公开来源。跳转最多 3 跳，逐跳做白名单与私网校验。"""
+            max_bytes: int = 8_000_000, timeout: float = 15.0) -> Response:
+    """GET 公开来源。timeout 为含 DNS/跳转/读体的总时限（非单次 socket 超时，
+    防慢速滴流响应无限拖延）；跳转最多 3 跳，逐跳做白名单与私网校验。"""
+    deadline = time.monotonic() + max(0.1, float(timeout))
     if allowed_hosts is None:
         allowed_hosts = [urllib.parse.urlsplit(url).hostname]
     current = url
@@ -98,10 +138,7 @@ def request(url: str, headers: dict | None = None, allowed_hosts=None,
         if not safe_url(current, allowed_hosts):
             raise SourceError("来源或跳转域名不在允许范围。", "blocked")
         host = urllib.parse.urlsplit(current).hostname
-        try:
-            infos = socket.getaddrinfo(host, 443, proto=socket.IPPROTO_TCP)
-        except OSError as error:
-            raise SourceError(f"来源域名解析失败：{error.strerror or error}")
+        infos = _resolve(host, deadline)
         if any(_is_private_ip(info[4][0]) for info in infos):
             raise SourceError("拒绝访问非公开网络地址。", "blocked")
         req = urllib.request.Request(current, method="GET", headers={
@@ -109,17 +146,35 @@ def request(url: str, headers: dict | None = None, allowed_hosts=None,
             "Accept": "application/json,text/html,text/plain;q=0.8",
             **(headers or {}),
         })
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise SourceError("来源请求超时。")
         try:
-            with _OPENER.open(req, timeout=timeout) as resp:
+            with _OPENER.open(req, timeout=remaining) as resp:
                 status, resp_headers = resp.status, resp.headers
                 if status == 304:
                     return Response(304, resp_headers, "", current)
                 declared = resp_headers.get("Content-Length")
                 if declared and declared.isdigit() and int(declared) > max_bytes:
                     raise SourceError("响应超过采集大小限制。")
-                body = resp.read(max_bytes + 1)
-                if len(body) > max_bytes:
-                    raise SourceError("响应超过采集大小限制。")
+                chunks, total = [], 0
+                while True:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise SourceError("来源请求超时（读取响应阶段）。")
+                    # 每块读取都受剩余总时限约束，慢速滴流无法重置计时
+                    try:
+                        resp.fp.raw._sock.settimeout(remaining)  # type: ignore[attr-defined]
+                    except Exception:
+                        pass
+                    chunk = resp.read(min(65536, max_bytes + 1 - total))
+                    if not chunk:
+                        break
+                    chunks.append(chunk)
+                    total += len(chunk)
+                    if total > max_bytes:
+                        raise SourceError("响应超过采集大小限制。")
+                body = b"".join(chunks)
                 return Response(status, resp_headers, body.decode("utf-8", "replace"), current)
         except urllib.error.HTTPError as error:
             status, resp_headers = error.code, error.headers
@@ -171,7 +226,7 @@ def robots_allowed(url: str, allowed_hosts, fetcher=request) -> bool:
     if not cached or cached[1] < time.time():
         parser = urllib.robotparser.RobotFileParser()
         try:
-            resp = fetcher(f"{origin}/robots.txt", allowed_hosts=allowed_hosts, max_bytes=500_000)
+            resp = call_fetcher(fetcher, f"{origin}/robots.txt", allowed_hosts=allowed_hosts, max_bytes=500_000, timeout=8.0)
             if "text/html" in (resp.headers.get("Content-Type") or ""):
                 raise SourceError("robots 返回验证页面，暂不采集。", "blocked")
             parser.parse(resp.text.splitlines())

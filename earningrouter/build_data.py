@@ -16,6 +16,7 @@ from pathlib import Path
 from .connectors import content_hash
 from .discovery import REFERENCE_ITEMS, aggregate_discovery
 from .platforms import PLATFORMS, SOURCES
+from .progress import log
 from .scheduler import Scheduler
 from .store import Store
 from .textutil import iso_now, js_len, js_slice, parse_iso_ms
@@ -286,8 +287,11 @@ def build_data(out_path=None, seed_path=None) -> dict:
     try:
         seeded = seed_store_from_catalog(store, previous)
         forced = prepare_due_sources(store)
+        log(f"种子条目 {seeded['items']}，强制刷新来源 {forced} 个，开始采集")
         Scheduler(store, PLATFORMS).tick()
+        log("采集结束，生成快照（含项目库加工）")
         full = validate_static_catalog(trim_catalog_for_static(store.snapshot()))
+        log("快照生成完成，校验并写出 docs 数据")
         data, details = split_static_catalog(full)
         validate_static_catalog(data)
         details_serialized = json.dumps(details, ensure_ascii=False, separators=(",", ":"))
