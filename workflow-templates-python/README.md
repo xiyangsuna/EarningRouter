@@ -22,3 +22,8 @@
 回退方法：把 update-site.yml 的采集步骤改回 `node scripts/build-data.mjs`
 并移除 RSSHub service 即可，数据文件格式未变，Node 后端保留在
 `server/` 与 `scripts/`。
+
+- `hot-update.yml`（v0.13）：每10分钟热点推送，cron `*/10 * * * *`，
+  只跑 `python -m earningrouter hot` 并提交 `docs/hot.json`，
+  与每小时 `update-site.yml` 全量更新分工；Actions cron 可能延迟/跳过，
+  失败保留旧热点。需补加到 `.github/workflows/hot-update.yml` 后生效。

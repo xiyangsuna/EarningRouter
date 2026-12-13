@@ -1,357 +1,517 @@
 {
- "note": "v0.12 核验公开 RSS（独立开发/搞钱/创业/远程），逐个请求200且可解析；搞钱过滤后入信号。",
- "feeds": [
-  {
-   "name": "量子位",
-   "url": "https://www.qbitai.com/feed",
-   "topic": "AI变现",
-   "platform": "博客",
-   "site": "https://www.qbitai.com",
-   "moneyOnly": false
-  },
-  {
-   "name": "Ahrefs Blog",
-   "url": "https://ahrefs.com/blog/feed/",
-   "topic": "副业",
-   "platform": "博客",
-   "site": "https://ahrefs.com/blog",
-   "moneyOnly": false
-  },
-  {
-   "name": "Backlinko",
-   "url": "https://backlinko.com/feed",
-   "topic": "副业",
-   "platform": "博客",
-   "site": "https://backlinko.com",
-   "moneyOnly": false
-  },
-  {
-   "name": "ChartMogul Blog",
-   "url": "https://chartmogul.com/blog/feed/",
-   "topic": "副业",
-   "platform": "博客",
-   "site": "https://chartmogul.com/blog",
-   "moneyOnly": false
-  },
-  {
-   "name": "SaaStr",
-   "url": "https://www.saastr.com/feed/",
-   "topic": "副业",
-   "platform": "博客",
-   "site": "https://www.saastr.com",
-   "moneyOnly": false
-  },
-  {
-   "name": "James Clear",
-   "url": "https://jamesclear.com/feed",
-   "topic": "副业",
-   "platform": "博客",
-   "site": "https://jamesclear.com",
-   "moneyOnly": false
-  },
-  {
-   "name": "Lenny's Newsletter",
-   "url": "https://www.lennysnewsletter.com/feed",
-   "topic": "副业",
-   "platform": "博客",
-   "site": "https://www.lennysnewsletter.com",
-   "moneyOnly": false
-  },
-  {
-   "name": "Buffer Blog",
-   "url": "https://buffer.com/resources/rss/",
-   "topic": "内容创作",
-   "platform": "博客",
-   "site": "https://buffer.com/resources",
-   "moneyOnly": false
-  },
-  {
-   "name": "Copyblogger",
-   "url": "https://copyblogger.com/feed/",
-   "topic": "内容创作",
-   "platform": "博客",
-   "site": "https://copyblogger.com",
-   "moneyOnly": false
-  },
-  {
-   "name": "Ghost Blog",
-   "url": "https://ghost.org/blog/rss/",
-   "topic": "内容创作",
-   "platform": "博客",
-   "site": "https://ghost.org/blog",
-   "moneyOnly": false
-  },
-  {
-   "name": "YouTube Official Blog",
-   "url": "https://blog.youtube/rss/",
-   "topic": "内容创作",
-   "platform": "博客",
-   "site": "https://blog.youtube",
-   "moneyOnly": false
-  },
-  {
-   "name": "Farnam Street",
-   "url": "https://fs.blog/feed/",
-   "topic": "副业",
-   "platform": "博客",
-   "site": "https://fs.blog",
-   "moneyOnly": false
-  },
-  {
-   "name": "Paul Graham Essays",
-   "url": "http://www.aaronsw.com/2002/feeds/pgessays.rss",
-   "topic": "副业",
-   "platform": "博客",
-   "site": "https://paulgraham.com",
-   "moneyOnly": false
-  },
-  {
-   "name": "TechCrunch Startups",
-   "url": "https://techcrunch.com/category/startups/feed/",
-   "topic": "副业",
-   "platform": "博客",
-   "site": "https://techcrunch.com",
-   "moneyOnly": false
-  },
-  {
-   "name": "Y Combinator Blog",
-   "url": "https://www.ycombinator.com/blog/rss",
-   "topic": "副业",
-   "platform": "博客",
-   "site": "https://www.ycombinator.com",
-   "moneyOnly": false
-  },
-  {
-   "name": "Tim Ferriss",
-   "url": "https://tim.blog/feed/",
-   "topic": "副业",
-   "platform": "博客",
-   "site": "https://tim.blog",
-   "moneyOnly": false
-  },
-  {
-   "name": "Trends.vc",
-   "url": "https://trends.vc/feed/",
-   "topic": "副业",
-   "platform": "博客",
-   "site": "https://trends.vc",
-   "moneyOnly": false
-  },
-  {
-   "name": "Noah Kagan",
-   "url": "https://noahkagan.com/feed/",
-   "topic": "副业",
-   "platform": "博客",
-   "site": "https://noahkagan.com",
-   "moneyOnly": false
-  },
-  {
-   "name": "Niche Pursuits",
-   "url": "https://www.nichepursuits.com/feed/",
-   "topic": "副业",
-   "platform": "博客",
-   "site": "https://www.nichepursuits.com",
-   "moneyOnly": false
-  },
-  {
-   "name": "Not Boring",
-   "url": "https://www.notboring.co/feed",
-   "topic": "副业",
-   "platform": "博客",
-   "site": "https://www.notboring.co",
-   "moneyOnly": false
-  },
-  {
-   "name": "Stratechery",
-   "url": "https://stratechery.com/feed/",
-   "topic": "副业",
-   "platform": "博客",
-   "site": "https://stratechery.com",
-   "moneyOnly": false
-  },
-  {
-   "name": "钛媒体",
-   "url": "https://www.tmtpost.com/rss.xml",
-   "topic": "副业",
-   "platform": "博客",
-   "site": "https://www.tmtpost.com",
-   "moneyOnly": false
-  },
-  {
-   "name": "Andrew Chen",
-   "url": "https://andrewchen.com/feed/",
-   "topic": "副业",
-   "platform": "博客",
-   "site": "https://andrewchen.com",
-   "moneyOnly": false
-  },
-  {
-   "name": "InfoQ中文",
-   "url": "https://www.infoq.cn/feed",
-   "topic": "副业",
-   "platform": "博客",
-   "site": "https://www.infoq.cn",
-   "moneyOnly": false
-  },
-  {
-   "name": "少数派",
-   "url": "https://sspai.com/feed",
-   "topic": "副业",
-   "platform": "博客",
-   "site": "https://sspai.com",
-   "moneyOnly": false
-  },
-  {
-   "name": "DHH (HEY World)",
-   "url": "https://world.hey.com/dhh/feed.atom",
-   "topic": "副业",
-   "platform": "博客",
-   "site": "https://world.hey.com/dhh",
-   "moneyOnly": false
-  },
-  {
-   "name": "Hacker News Frontpage",
-   "url": "https://news.ycombinator.com/rss",
-   "topic": "副业",
-   "platform": "博客",
-   "site": "https://news.ycombinator.com",
-   "moneyOnly": false
-  },
-  {
-   "name": "Pieter Levels",
-   "url": "https://levels.io/rss",
-   "topic": "副业",
-   "platform": "博客",
-   "site": "https://levels.io",
-   "moneyOnly": false
-  },
-  {
-   "name": "The Bootstrapped Founder (Arvid Kahl)",
-   "url": "https://thebootstrappedfounder.com/feed/",
-   "topic": "副业",
-   "platform": "博客",
-   "site": "https://thebootstrappedfounder.com",
-   "moneyOnly": false
-  },
-  {
-   "name": "V2EX",
-   "url": "https://www.v2ex.com/index.xml",
-   "topic": "副业",
-   "platform": "博客",
-   "site": "https://www.v2ex.com",
-   "moneyOnly": false
-  },
-  {
-   "name": "开源中国",
-   "url": "https://www.oschina.net/news/rss",
-   "topic": "副业",
-   "platform": "博客",
-   "site": "https://www.oschina.net",
-   "moneyOnly": false
-  },
-  {
-   "name": "阮一峰的网络日志",
-   "url": "https://www.ruanyifeng.com/blog/atom.xml",
-   "topic": "副业",
-   "platform": "博客",
-   "site": "https://www.ruanyifeng.com/blog",
-   "moneyOnly": false
-  },
-  {
-   "name": "雷锋网",
-   "url": "https://www.leiphone.com/feed",
-   "topic": "副业",
-   "platform": "博客",
-   "site": "https://www.leiphone.com",
-   "moneyOnly": false
-  },
-  {
-   "name": "极客公园",
-   "url": "https://www.geekpark.net/rss",
-   "topic": "副业",
-   "platform": "博客",
-   "site": "https://www.geekpark.net",
-   "moneyOnly": false
-  },
-  {
-   "name": "Benedict Evans",
-   "url": "https://www.ben-evans.com/benedictevans?format=rss",
-   "topic": "副业",
-   "platform": "博客",
-   "site": "https://www.ben-evans.com",
-   "moneyOnly": false
-  },
-  {
-   "name": "爱范儿",
-   "url": "https://www.ifanr.com/feed",
-   "topic": "副业",
-   "platform": "博客",
-   "site": "https://www.ifanr.com",
-   "moneyOnly": false
-  },
-  {
-   "name": "Zapier Blog",
-   "url": "https://zapier.com/blog/feeds/latest/",
-   "topic": "副业",
-   "platform": "博客",
-   "site": "https://zapier.com/blog",
-   "moneyOnly": false
-  },
-  {
-   "name": "Dribbble Jobs",
-   "url": "https://dribbble.com/jobs.rss",
-   "topic": "自由职业",
-   "platform": "博客",
-   "site": "https://dribbble.com/jobs",
-   "moneyOnly": false
-  },
-  {
-   "name": "Seth Godin",
-   "url": "https://seths.blog/feed/",
-   "topic": "副业",
-   "platform": "博客",
-   "site": "https://seths.blog",
-   "moneyOnly": false
-  },
-  {
-   "name": "Neil Patel",
-   "url": "https://neilpatel.com/feed/",
-   "topic": "副业",
-   "platform": "博客",
-   "site": "https://neilpatel.com",
-   "moneyOnly": false
-  },
-  {
-   "name": "Jungle Scout Blog",
-   "url": "https://www.junglescout.com/blog/feed/",
-   "topic": "跨境电商",
-   "platform": "博客",
-   "site": "https://www.junglescout.com/blog",
-   "moneyOnly": false
-  },
-  {
-   "name": "Printful Blog",
-   "url": "https://www.printful.com/blog/feed",
-   "topic": "跨境电商",
-   "platform": "博客",
-   "site": "https://www.printful.com/blog",
-   "moneyOnly": false
-  },
-  {
-   "name": "Himalayas Jobs",
-   "url": "https://himalayas.app/jobs/rss",
-   "topic": "远程工作",
-   "platform": "博客",
-   "site": "https://himalayas.app",
-   "moneyOnly": false
-  },
-  {
-   "name": "We Work Remotely Jobs",
-   "url": "https://weworkremotely.com/remote-jobs.rss",
-   "topic": "远程工作",
-   "platform": "博客",
-   "site": "https://weworkremotely.com",
-   "moneyOnly": false
-  }
- ]
+  "note": "v0.13 核验公开 RSS 64 个（新增20个，2026-12-13 逐个请求 200 且 XML 可解析、条目>0、feed 标题与站点相符）；泛科技/AI 源 moneyOnly=true 只入搞钱命中条目，垂直搞钱源 moneyOnly=false。v0.12 核验公开 RSS（独立开发/搞钱/创业/远程），逐个请求200且可解析；搞钱过滤后入信号。",
+  "feeds": [
+    {
+      "name": "量子位",
+      "url": "https://www.qbitai.com/feed",
+      "topic": "AI变现",
+      "platform": "博客",
+      "site": "https://www.qbitai.com",
+      "moneyOnly": false
+    },
+    {
+      "name": "Ahrefs Blog",
+      "url": "https://ahrefs.com/blog/feed/",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://ahrefs.com/blog",
+      "moneyOnly": false
+    },
+    {
+      "name": "Backlinko",
+      "url": "https://backlinko.com/feed",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://backlinko.com",
+      "moneyOnly": false
+    },
+    {
+      "name": "ChartMogul Blog",
+      "url": "https://chartmogul.com/blog/feed/",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://chartmogul.com/blog",
+      "moneyOnly": false
+    },
+    {
+      "name": "SaaStr",
+      "url": "https://www.saastr.com/feed/",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://www.saastr.com",
+      "moneyOnly": false
+    },
+    {
+      "name": "James Clear",
+      "url": "https://jamesclear.com/feed",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://jamesclear.com",
+      "moneyOnly": false
+    },
+    {
+      "name": "Lenny's Newsletter",
+      "url": "https://www.lennysnewsletter.com/feed",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://www.lennysnewsletter.com",
+      "moneyOnly": false
+    },
+    {
+      "name": "Buffer Blog",
+      "url": "https://buffer.com/resources/rss/",
+      "topic": "内容创作",
+      "platform": "博客",
+      "site": "https://buffer.com/resources",
+      "moneyOnly": false
+    },
+    {
+      "name": "Copyblogger",
+      "url": "https://copyblogger.com/feed/",
+      "topic": "内容创作",
+      "platform": "博客",
+      "site": "https://copyblogger.com",
+      "moneyOnly": false
+    },
+    {
+      "name": "Ghost Blog",
+      "url": "https://ghost.org/blog/rss/",
+      "topic": "内容创作",
+      "platform": "博客",
+      "site": "https://ghost.org/blog",
+      "moneyOnly": false
+    },
+    {
+      "name": "YouTube Official Blog",
+      "url": "https://blog.youtube/rss/",
+      "topic": "内容创作",
+      "platform": "博客",
+      "site": "https://blog.youtube",
+      "moneyOnly": false
+    },
+    {
+      "name": "Farnam Street",
+      "url": "https://fs.blog/feed/",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://fs.blog",
+      "moneyOnly": false
+    },
+    {
+      "name": "Paul Graham Essays",
+      "url": "http://www.aaronsw.com/2002/feeds/pgessays.rss",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://paulgraham.com",
+      "moneyOnly": false
+    },
+    {
+      "name": "TechCrunch Startups",
+      "url": "https://techcrunch.com/category/startups/feed/",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://techcrunch.com",
+      "moneyOnly": false
+    },
+    {
+      "name": "Y Combinator Blog",
+      "url": "https://www.ycombinator.com/blog/rss",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://www.ycombinator.com",
+      "moneyOnly": false
+    },
+    {
+      "name": "Tim Ferriss",
+      "url": "https://tim.blog/feed/",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://tim.blog",
+      "moneyOnly": false
+    },
+    {
+      "name": "Trends.vc",
+      "url": "https://trends.vc/feed/",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://trends.vc",
+      "moneyOnly": false
+    },
+    {
+      "name": "Noah Kagan",
+      "url": "https://noahkagan.com/feed/",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://noahkagan.com",
+      "moneyOnly": false
+    },
+    {
+      "name": "Niche Pursuits",
+      "url": "https://www.nichepursuits.com/feed/",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://www.nichepursuits.com",
+      "moneyOnly": false
+    },
+    {
+      "name": "Not Boring",
+      "url": "https://www.notboring.co/feed",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://www.notboring.co",
+      "moneyOnly": false
+    },
+    {
+      "name": "Stratechery",
+      "url": "https://stratechery.com/feed/",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://stratechery.com",
+      "moneyOnly": false
+    },
+    {
+      "name": "钛媒体",
+      "url": "https://www.tmtpost.com/rss.xml",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://www.tmtpost.com",
+      "moneyOnly": false
+    },
+    {
+      "name": "Andrew Chen",
+      "url": "https://andrewchen.com/feed/",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://andrewchen.com",
+      "moneyOnly": false
+    },
+    {
+      "name": "InfoQ中文",
+      "url": "https://www.infoq.cn/feed",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://www.infoq.cn",
+      "moneyOnly": false
+    },
+    {
+      "name": "少数派",
+      "url": "https://sspai.com/feed",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://sspai.com",
+      "moneyOnly": false
+    },
+    {
+      "name": "DHH (HEY World)",
+      "url": "https://world.hey.com/dhh/feed.atom",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://world.hey.com/dhh",
+      "moneyOnly": false
+    },
+    {
+      "name": "Hacker News Frontpage",
+      "url": "https://news.ycombinator.com/rss",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://news.ycombinator.com",
+      "moneyOnly": false
+    },
+    {
+      "name": "Pieter Levels",
+      "url": "https://levels.io/rss",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://levels.io",
+      "moneyOnly": false
+    },
+    {
+      "name": "The Bootstrapped Founder (Arvid Kahl)",
+      "url": "https://thebootstrappedfounder.com/feed/",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://thebootstrappedfounder.com",
+      "moneyOnly": false
+    },
+    {
+      "name": "V2EX",
+      "url": "https://www.v2ex.com/index.xml",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://www.v2ex.com",
+      "moneyOnly": false
+    },
+    {
+      "name": "开源中国",
+      "url": "https://www.oschina.net/news/rss",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://www.oschina.net",
+      "moneyOnly": false
+    },
+    {
+      "name": "阮一峰的网络日志",
+      "url": "https://www.ruanyifeng.com/blog/atom.xml",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://www.ruanyifeng.com/blog",
+      "moneyOnly": false
+    },
+    {
+      "name": "雷锋网",
+      "url": "https://www.leiphone.com/feed",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://www.leiphone.com",
+      "moneyOnly": false
+    },
+    {
+      "name": "极客公园",
+      "url": "https://www.geekpark.net/rss",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://www.geekpark.net",
+      "moneyOnly": false
+    },
+    {
+      "name": "Benedict Evans",
+      "url": "https://www.ben-evans.com/benedictevans?format=rss",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://www.ben-evans.com",
+      "moneyOnly": false
+    },
+    {
+      "name": "爱范儿",
+      "url": "https://www.ifanr.com/feed",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://www.ifanr.com",
+      "moneyOnly": false
+    },
+    {
+      "name": "Zapier Blog",
+      "url": "https://zapier.com/blog/feeds/latest/",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://zapier.com/blog",
+      "moneyOnly": false
+    },
+    {
+      "name": "Dribbble Jobs",
+      "url": "https://dribbble.com/jobs.rss",
+      "topic": "自由职业",
+      "platform": "博客",
+      "site": "https://dribbble.com/jobs",
+      "moneyOnly": false
+    },
+    {
+      "name": "Seth Godin",
+      "url": "https://seths.blog/feed/",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://seths.blog",
+      "moneyOnly": false
+    },
+    {
+      "name": "Neil Patel",
+      "url": "https://neilpatel.com/feed/",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://neilpatel.com",
+      "moneyOnly": false
+    },
+    {
+      "name": "Jungle Scout Blog",
+      "url": "https://www.junglescout.com/blog/feed/",
+      "topic": "跨境电商",
+      "platform": "博客",
+      "site": "https://www.junglescout.com/blog",
+      "moneyOnly": false
+    },
+    {
+      "name": "Printful Blog",
+      "url": "https://www.printful.com/blog/feed",
+      "topic": "跨境电商",
+      "platform": "博客",
+      "site": "https://www.printful.com/blog",
+      "moneyOnly": false
+    },
+    {
+      "name": "Himalayas Jobs",
+      "url": "https://himalayas.app/jobs/rss",
+      "topic": "远程工作",
+      "platform": "博客",
+      "site": "https://himalayas.app",
+      "moneyOnly": false
+    },
+    {
+      "name": "We Work Remotely Jobs",
+      "url": "https://weworkremotely.com/remote-jobs.rss",
+      "topic": "远程工作",
+      "platform": "博客",
+      "site": "https://weworkremotely.com",
+      "moneyOnly": false
+    },
+    {
+      "name": "HubSpot Marketing",
+      "url": "https://blog.hubspot.com/marketing/rss.xml",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://blog.hubspot.com/marketing",
+      "moneyOnly": false
+    },
+    {
+      "name": "Moz Blog",
+      "url": "https://moz.com/blog/feed",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://moz.com/blog",
+      "moneyOnly": false
+    },
+    {
+      "name": "Search Engine Journal",
+      "url": "https://www.searchenginejournal.com/feed/",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://www.searchenginejournal.com",
+      "moneyOnly": false
+    },
+    {
+      "name": "Social Media Examiner",
+      "url": "https://www.socialmediaexaminer.com/feed/",
+      "topic": "内容创作",
+      "platform": "博客",
+      "site": "https://www.socialmediaexaminer.com",
+      "moneyOnly": false
+    },
+    {
+      "name": "Substack On Substack",
+      "url": "https://on.substack.com/feed",
+      "topic": "内容创作",
+      "platform": "博客",
+      "site": "https://on.substack.com",
+      "moneyOnly": false
+    },
+    {
+      "name": "Naval",
+      "url": "https://nav.al/feed",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://nav.al",
+      "moneyOnly": false
+    },
+    {
+      "name": "Derek Sivers",
+      "url": "https://sive.rs/en.atom",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://sive.rs",
+      "moneyOnly": true
+    },
+    {
+      "name": "Jason Fried",
+      "url": "https://world.hey.com/jason/feed.atom",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://world.hey.com/jason",
+      "moneyOnly": true
+    },
+    {
+      "name": "人人都是产品经理",
+      "url": "https://www.woshipm.com/feed",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://www.woshipm.com",
+      "moneyOnly": false
+    },
+    {
+      "name": "潮流周刊",
+      "url": "https://weekly.tw93.fun/rss.xml",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://weekly.tw93.fun",
+      "moneyOnly": true
+    },
+    {
+      "name": "白鲸出海",
+      "url": "https://www.baijing.cn/feed",
+      "topic": "跨境电商",
+      "platform": "博客",
+      "site": "https://www.baijing.cn",
+      "moneyOnly": false
+    },
+    {
+      "name": "BrandStar品牌星球",
+      "url": "https://www.brandstar.com.cn/feed",
+      "topic": "跨境电商",
+      "platform": "博客",
+      "site": "https://www.brandstar.com.cn",
+      "moneyOnly": false
+    },
+    {
+      "name": "OpenAI News",
+      "url": "https://openai.com/news/rss.xml",
+      "topic": "AI变现",
+      "platform": "博客",
+      "site": "https://openai.com/news",
+      "moneyOnly": true
+    },
+    {
+      "name": "Hugging Face Blog",
+      "url": "https://huggingface.co/blog/feed.xml",
+      "topic": "AI变现",
+      "platform": "博客",
+      "site": "https://huggingface.co/blog",
+      "moneyOnly": true
+    },
+    {
+      "name": "Supabase Blog",
+      "url": "https://supabase.com/rss.xml",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://supabase.com/blog",
+      "moneyOnly": true
+    },
+    {
+      "name": "GitHub Blog",
+      "url": "https://github.blog/feed/",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://github.blog",
+      "moneyOnly": true
+    },
+    {
+      "name": "Stripe Blog",
+      "url": "https://stripe.com/blog/feed.rss",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://stripe.com/blog",
+      "moneyOnly": true
+    },
+    {
+      "name": "freeCodeCamp News",
+      "url": "https://www.freecodecamp.org/news/rss/",
+      "topic": "自由职业",
+      "platform": "博客",
+      "site": "https://www.freecodecamp.org/news",
+      "moneyOnly": true
+    },
+    {
+      "name": "Smashing Magazine",
+      "url": "https://www.smashingmagazine.com/feed/",
+      "topic": "自由职业",
+      "platform": "博客",
+      "site": "https://www.smashingmagazine.com",
+      "moneyOnly": true
+    },
+    {
+      "name": "ezindie独立开发变现周刊",
+      "url": "https://ezindie.com/feed/rss.xml",
+      "topic": "副业",
+      "platform": "博客",
+      "site": "https://ezindie.com",
+      "moneyOnly": false
+    }
+  ]
 }

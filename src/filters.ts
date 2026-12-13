@@ -7,7 +7,7 @@
 // instead of breaking the page. Shared links contain filters only — never
 // profile, favorites or notes.
 
-export type FilterView = 'explore' | 'discovery' | 'platforms' | 'saved' | 'guide' | 'sources' | 'action' | 'weekly'
+export type FilterView = 'explore' | 'hot' | 'discovery' | 'platforms' | 'saved' | 'guide' | 'sources' | 'action' | 'weekly'
 export type FilterKind = 'platform' | 'job' | 'reference' | 'signal' | 'project'
 
 export type FilterState = {
@@ -45,7 +45,7 @@ export const defaultFilters: FilterState = {
 
 // Keep in sync with src/data.ts (a unit test cross-checks the category ids).
 export const FILTER_CATEGORIES = ['freelance', 'digital', 'commerce', 'content', 'local', 'retail', 'rental', 'tasks']
-const VIEWS: FilterView[] = ['explore', 'discovery', 'platforms', 'saved', 'guide', 'sources', 'action', 'weekly']
+const VIEWS: FilterView[] = ['explore', 'hot', 'discovery', 'platforms', 'saved', 'guide', 'sources', 'action', 'weekly']
 const KINDS: FilterKind[] = ['project', 'platform', 'job', 'reference', 'signal']
 const PROJECT_CATEGORIES = ['AI工具变现', '跨境电商', '内容带货', '技能接单', '数字产品', '本地服务', '实体小生意', '平台任务', '远程工作']
 const PROJECT_PLATFORMS = ['X', 'Telegram', 'YouTube', '小红书', '抖音', 'B站', '知乎', 'Hacker News', 'Product Hunt', 'GitHub', 'Reddit', '微博', '即刻', '博客', 'Indie Hackers', 'Starter Story', 'ezindie周刊', 'Discord', '微信公众号']

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { ArrowRight, ArrowUpRight, Bookmark, BookOpen, Boxes, Check, ChevronDown, ChevronLeft, ChevronRight, Code2, Compass, ExternalLink, Globe2, GraduationCap, HandCoins, HeartHandshake, Info, Laptop, Link2, MapPin, Menu, Package, Palette, Route, Moon, EyeOff, Radio, Scale, Search, ShieldCheck, ShoppingBag, SlidersHorizontal, Sparkles, Store, Sun, Target, Wallet, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Bookmark, BookOpen, Boxes, Check, ChevronDown, ChevronLeft, ChevronRight, Code2, Compass, ExternalLink, Flame, Globe2, GraduationCap, HandCoins, HeartHandshake, Info, Laptop, Link2, MapPin, Menu, Package, Palette, Route, Moon, EyeOff, Radio, Scale, Search, ShieldCheck, ShoppingBag, SlidersHorizontal, Sparkles, Store, Sun, Target, Wallet, X } from 'lucide-react'
 import { budgetNames, categories, compiledDate, kindNames, modeNames, opportunities as references, projectCategories, projectPlatforms, regionNames, signalOriginNames, signalTopics } from './data'
 import type { Budget, Catalog, CategoryId, Opportunity, Region, SourceState } from './data'
 import { parseImport, serializeExport } from './favorites'
@@ -31,6 +31,10 @@ import { BAND_NAMES, EVIDENCE_NAMES, GROWTH_CHANNELS, OUTCOME_NAMES, projectEvid
 import { createSubmission, fetchOembed, parseSubmissions, serializeSubmissionPackage, submissionPackageMarkdown } from './submissions'
 import type { Submission } from './submissions'
 import { AuthorView, EvidenceBadge, OriginalPostEmbed, SubmissionPanel, WeeklyView } from './components/V10Views'
+import { HotStrip, HotView } from './components/HotView'
+import type { HotLoadStatus } from './components/HotView'
+import { HOT_UPDATE_NOTE, hotClockTime, loadHot } from './hot'
+import type { HotPayload } from './hot'
 
 type View = FilterView
 const categoryIcons: Record<CategoryId, LucideIcon> = { freelance: Code2, digital: Boxes, commerce: ShoppingBag, content: Palette, local: HeartHandshake, retail: Store, rental: Package, tasks: HandCoins }
@@ -60,6 +64,7 @@ function pageNumbers(current: number, count: number) {
 }
 const navigation: { id: View; label: string; icon: LucideIcon }[] = [
   { id: 'explore', label: '发现项目', icon: Compass },
+  { id: 'hot', label: '热点', icon: Flame },
   { id: 'discovery', label: '商机发现', icon: Sparkles },
   { id: 'weekly', label: '盈路周刊', icon: BookOpen },
   { id: 'platforms', label: '全平台', icon: Globe2 },
@@ -102,6 +107,14 @@ function App() {
   const lastStaticLoadRef = useRef(0)
   const [loadError, setLoadError] = useState('')
   const [loadVersion, setLoadVersion] = useState(0)
+  // v0.13 热点：hot.json 小文件异步加载，不阻塞首屏；失败时首页热点条
+  // 隐藏、热点页用本地 catalog 打分兜底（见 components/HotView）。
+  const [hotData, setHotData] = useState<HotPayload | null>(null)
+  const [hotStatus, setHotStatus] = useState<HotLoadStatus>('loading')
+  const [hotError, setHotError] = useState('')
+  const [hotRefreshing, setHotRefreshing] = useState(false)
+  const hotDataRef = useRef<HotPayload | null>(null)
+  const refreshHotRef = useRef<() => void>(() => {})
   const [selected, setSelected] = useState<Opportunity | null>(null)
   const [compareOpen, setCompareOpen] = useState(false)
   const [presetName, setPresetName] = useState('')
@@ -200,6 +213,36 @@ function App() {
     const timer = window.setInterval(() => void load(), 60000)
     return () => { controller.abort(); window.clearInterval(timer) }
   }, [loadVersion])
+  // 热点每 10 分钟一轮：首屏异步拉一次，之后每 5 分钟静默刷新；
+  // 刷新失败保留上一轮数据，只有从未读到时才进入兜底状态。
+  useEffect(() => {
+    let cancelled = false
+    let busy = false
+    const load = async (manual = false) => {
+      if (busy) return
+      busy = true
+      if (manual) setHotRefreshing(true)
+      try {
+        const payload = await loadHot((url, init) => fetch(url, { ...init, signal: AbortSignal.timeout(15000) }))
+        if (cancelled) return
+        hotDataRef.current = payload
+        setHotData(payload); setHotStatus('ready'); setHotError('')
+      } catch (error) {
+        if (cancelled) return
+        const message = error instanceof Error ? error.message : '热点数据读取失败'
+        setHotError(message)
+        if (!hotDataRef.current) setHotStatus('failed')
+        else if (manual) setToast(`热点刷新失败，仍显示上一轮：${message}`)
+      } finally {
+        busy = false
+        if (!cancelled) setHotRefreshing(false)
+      }
+    }
+    refreshHotRef.current = () => void load(true)
+    void load()
+    const timer = window.setInterval(() => void load(), 5 * 60000)
+    return () => { cancelled = true; window.clearInterval(timer) }
+  }, [])
   async function checkUpdates() {
     try {
       const response = await fetch('/api/refresh', { method: 'POST', headers: { 'X-EarningRouter-Action': 'refresh' } })
@@ -467,7 +510,9 @@ function App() {
       <a href="#" className="brand-link" aria-label="盈路首页" onClick={event => { event.preventDefault(); navigate('explore') }}><Logo /></a>
       <div className="sidebar-tagline">为每一种可能，找到一条路</div>
       <div className="nav-section-label">我的探索</div>
-      <nav className="main-nav" aria-label="主导航">{navigation.map(({ id, label, icon: Icon }) => <button key={id} className={view === id ? 'active' : ''} onClick={() => navigate(id)}><Icon size={19} /><span>{label}</span>{id === 'saved' && favorites.length > 0 && <span className="nav-counter">{favorites.length}</span>}{id === 'explore' && <span className="nav-active-dot" />}</button>)}</nav>
+      <nav className="main-nav" aria-label="主导航">{navigation.map(({ id, label, icon: Icon }) => <button key={id} className={view === id ? 'active' : ''} title={id === 'hot' ? `热点：${HOT_UPDATE_NOTE}${hotData && !hotData.fallback ? `，更新于 ${formatDate(hotData.generatedAt)}` : ''}` : undefined} onClick={() => navigate(id)}><Icon size={19} /><span>{label}</span>{id === 'hot' && (hotData && !hotData.fallback
+        ? <span className="nav-hot-time" aria-label={`热点更新于 ${formatDate(hotData.generatedAt)}`}>{hotClockTime(hotData.generatedAt)}</span>
+        : <span className="nav-counter" aria-label={HOT_UPDATE_NOTE}>10′</span>)}{id === 'saved' && favorites.length > 0 && <span className="nav-counter">{favorites.length}</span>}{id === 'explore' && <span className="nav-active-dot" />}</button>)}</nav>
       <nav className="main-nav money-nav" aria-label="搞钱帖子与专区"><button className={money && view === 'explore' ? 'active' : ''} onClick={() => { patchFilters({ view: 'explore', kind: 'project', money: true, sort: 'latest' }); setMobileMenu(false) }}><Sparkles size={19} /><span>搞钱帖子</span><span className="nav-counter">{opportunities.filter(item => item.kind === 'project' && (item.moneyKeywords?.length ?? 0) > 0).length}</span></button><button className={outcome === FAILURE_ZONE_OUTCOME && view === 'explore' ? 'active' : ''} onClick={() => { patchFilters({ view: 'explore', kind: 'project', outcome: FAILURE_ZONE_OUTCOME, sort: 'latest' }); setMobileMenu(false) }}><ShieldCheck size={19} /><span>失败/零收入/复盘专区</span><span className="nav-counter">{opportunities.filter(item => item.kind === 'project' && matchesOutcomeFilter(projectEvidence(item).outcome, FAILURE_ZONE_OUTCOME)).length}</span></button></nav>
       <div className="nav-section-label category-label">探索领域<span>{categories.length}</span></div>
       <nav className="category-nav" aria-label="项目分类">{categories.map(cat => { const Icon = categoryIcons[cat.id]; return <button key={cat.id} className={category === cat.id && (view === 'explore' || view === 'saved') ? 'selected' : ''} onClick={() => { patchFilters({ view: 'explore', category: cat.id }); setMobileMenu(false); window.setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0) }}><Icon size={17} /><span>{cat.name}</span><span className="category-count">{currentItems.filter(item => item.category === cat.id).length}</span></button> })}</nav>
@@ -479,6 +524,7 @@ function App() {
       <main>
         {loadError && <div className="data-alert" role="alert"><Info size={17} /><span>{loadError}。{catalog ? '正在显示最后读取的快照。' : '真实数据不会用参考模式替代。'}</span><button onClick={() => setLoadVersion(current => current + 1)}>重新连接</button></div>}
         {(view === 'explore' || view === 'saved') && <>
+          {view === 'explore' && <HotStrip data={hotData} items={opportunities} onOpen={openDetail} onViewAll={() => navigate('hot')} />}
           {view === 'explore' ? <section className="hero"><div className="hero-copy"><div className="eyebrow"><span /><span>打开你的全球机会地图</span><ArrowUpRight size={13} /></div><h1>世界很大，<br />你的收入路径<span>不止一条。</span></h1><p>从线上技能到实体生意，发现适合你的赚钱机会。<br className="desktop-break" />少一点信息噪音，多一点值得开始的可能。</p><div className="hero-actions"><button className="primary-button" onClick={exploreAll}>探索全部项目<ArrowRight size={16} /></button><button className="hero-guide" onClick={() => navigate('action')}>先填画像看匹配<ArrowUpRight size={15} /></button></div></div><GlobeArtwork /></section> : <section className="saved-hero"><div className="eyebrow"><Bookmark size={15} />留住值得继续探索的机会</div><h1>我的收藏<span>.</span></h1><p>按跟进状态推进：感兴趣 → 准备中 → 已申请 → 沟通中。状态、备注与打卡只存本地。</p><span className="saved-total">{favorites.length}<small>个已收藏项目</small></span><div className="guide-actions"><button className="secondary-button" onClick={exportFavorites} disabled={!favorites.length}>导出收藏（含备注）</button><label className="secondary-button">导入收藏<input type="file" accept="application/json,.json" hidden onChange={event => { const file = event.target.files?.[0]; if (file) void importFavorites(file); event.target.value = '' }} /></label><button className="secondary-button" onClick={() => navigate('action')}>去我的行动<Target size={15} /></button><button className="secondary-button" onClick={exportPersonal}>导出全部个人数据</button><label className="secondary-button">导入个人数据<input type="file" accept="application/json,.json" hidden onChange={event => { const file = event.target.files?.[0]; if (file) void importPersonal(file); event.target.value = '' }} /></label><button className="secondary-button danger" onClick={clearPersonal}>清除全部个人数据</button></div></section>}
           <div className="stat-strip"><div><span className="stat-icon"><Compass size={19} /></span><div><strong>{opportunities.filter(item => item.kind === 'project').length}</strong><span>真实项目卡 · 带原文链接</span></div></div><div><span className="stat-icon purple"><Boxes size={19} /></span><div><strong>{catalog?.stats.jobs ?? '—'}</strong><span>来源招募信息 · 非保证录用</span></div></div><div><span className="stat-icon blue"><Globe2 size={19} /></span><div><strong>{catalog?.stats.connectedFeeds ?? '—'}<span className="stat-word"> / {catalog?.stats.feedTotal || '—'}</span></strong><span>公开招募 API 已连接</span></div></div><div><span className="stat-icon orange"><Radio size={19} /></span><div><strong>{opportunities.filter(item => item.kind === 'signal').length}</strong><span>全网信号 · 自动收集+精选目录</span></div></div></div>
           <div className="sync-banner"><span><span className={`sync-dot ${catalog?.scheduler.activeSources.length ? 'working' : ''}`} />{!catalog ? '正在读取机会数据…' : catalogMode === 'static' ? `公网版数据更新于 ${formatDate(catalog.generatedAt)}` : catalog.scheduler.activeSources.length ? `正在检查 ${catalog.scheduler.activeSources.length} 个来源` : '本地自动采集已运行'}<small>{catalogMode === 'static' ? '职位数据每小时自动更新 · 平台入口每 24 小时检查 · 个人数据只存浏览器' : '招募 6 小时 / 入口 24 小时 · 服务关闭即停止'}</small></span><button onClick={() => navigate('sources')}>查看接入状态<ArrowUpRight size={14} /></button></div>
@@ -577,6 +623,16 @@ function App() {
           </section>
           <section className="bottom-banner"><span className="banner-icon"><BookOpen size={23} /></span><div><b>好机会不是“保证赚钱”，而是值得认真了解。</b><p>看清成本、资格与风险，再开始你的第一步。</p></div><button onClick={() => navigate('sources')}>了解收录标准<ArrowUpRight size={15} /></button></section>
         </>}
+        {view === 'hot' && <HotView
+          data={hotData}
+          status={hotStatus}
+          error={hotError}
+          refreshing={hotRefreshing}
+          items={opportunities}
+          catalogGeneratedAt={catalog?.generatedAt}
+          onOpen={openDetail}
+          onRefresh={() => refreshHotRef.current()}
+        />}
         {view === 'weekly' && <WeeklyView
           items={opportunities}
           onOpen={openDetail}

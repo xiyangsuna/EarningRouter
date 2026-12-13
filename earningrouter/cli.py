@@ -37,6 +37,19 @@ def _cmd_build_data(args) -> int:
     return 0
 
 
+def _cmd_hot(args) -> int:
+    from .hot import HotError, build_hot, print_hot_report
+
+    try:
+        result = build_hot(out_path=args.out, seed_path=args.seed,
+                           budget_seconds=args.budget)
+    except HotError as error:
+        print(f"热点生成失败，未覆盖已有 hot.json：{error}", file=sys.stderr)
+        return 1
+    print_hot_report(result)
+    return 0
+
+
 def _cmd_serve(args) -> int:
     from .server import serve
 
@@ -124,6 +137,13 @@ def main(argv=None) -> int:
     p.add_argument("--out", help="data.json 输出路径（默认 docs/data.json）")
     p.add_argument("--seed", help="种子快照路径（默认与 --out 相同）")
     p.set_defaults(func=_cmd_build_data)
+
+    p = sub.add_parser("hot", help="轻量热点榜+实时流 docs/hot.json（种子打分+快源增量，约10分钟一轮）")
+    p.add_argument("--out", help="hot.json 输出路径（默认 docs/hot.json）")
+    p.add_argument("--seed", help="种子快照 data.json 路径（默认 docs/data.json）")
+    p.add_argument("--budget", type=float, default=100.0,
+                   help="快源增量采集总预算秒数（默认 100，严格上限）")
+    p.set_defaults(func=_cmd_hot)
 
     p = sub.add_parser("serve", help="启动本地服务（API + 前端，只绑 127.0.0.1）")
     p.add_argument("--port", type=int, default=5186)

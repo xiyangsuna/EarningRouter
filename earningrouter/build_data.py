@@ -37,8 +37,21 @@ _FORBIDDEN = ["/home/", "earningrouter-profile", "earningrouter-tracking",
 
 def trim_catalog_for_static(snapshot: dict, description_limit=DESCRIPTION_LIMIT,
                             archived_limit=ARCHIVED_LIMIT) -> dict:
+    def scrub(value):
+        # 采集正文可能合法含 "/home/" 等子串（如技术博客路径示例），
+        # 公网快照统一打断，避免误触发敏感串校验、也防本地路径泄漏。
+        if isinstance(value, str):
+            for needle in _FORBIDDEN:
+                value = value.replace(needle, needle[:-1] + "…/")
+            return value
+        if isinstance(value, list):
+            return [scrub(v) for v in value]
+        if isinstance(value, dict):
+            return {k: scrub(v) for k, v in value.items()}
+        return value
+
     def trim_item(item):
-        copy = dict(item)
+        copy = scrub(dict(item))
         copy.pop("originalId", None)
         if isinstance(copy.get("description"), str) and js_len(copy["description"]) > description_limit:
             copy["description"] = (js_slice(copy["description"], description_limit)
@@ -351,7 +364,7 @@ def build_feed_xml(data: dict, limit: int = 50, weekly_cards=None) -> str:
 """
 
 
-def build_data(out_path=None, seed_path=None) -> dict:
+def build_data(out_path=None, seed_path=None, hot_budget: float = 60.0) -> dict:
     out = Path(out_path) if out_path else ROOT / "docs" / "data.json"
     seed = Path(seed_path) if seed_path else out
     previous = _read_previous(seed)
@@ -401,8 +414,19 @@ def build_data(out_path=None, seed_path=None) -> dict:
                 separators=(",", ":")) + "\n", "utf-8")
         tmp_details.replace(details_out)
         tmp_out.replace(out)
+        # v0.13 全量成功后顺带刷新热点层（种子即刚写出的新快照）；
+        # 热点失败不阻断全量，旧 hot.json 原样保留。
+        hot_result = None
+        if hot_budget and hot_budget > 0:
+            try:
+                from .hot import build_hot
+                hot_result = build_hot(out.parent / "hot.json", seed_path=out,
+                                       budget_seconds=hot_budget)
+            except Exception as error:
+                log(f"热点 hot.json 生成失败（不阻断全量，保留旧热点）：{error}")
         return {"data": data, "details": details, "seeded": seeded,
-                "forced": forced, "out": out, "detailsOut": details_out}
+                "forced": forced, "out": out, "detailsOut": details_out,
+                "hot": hot_result}
     finally:
         store.close()
         import shutil as _sh

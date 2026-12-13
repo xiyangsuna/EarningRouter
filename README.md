@@ -1,6 +1,6 @@
 # 盈路 EarningRouter · 找到你的下一条收入路径
 
-**公网网站：https://xiyangsuna.github.io/EarningRouter/**（打开即完整应用：筛选/搜索/画像匹配/对比/行动清单/跟进/回本测算全可用，手机也能用；职位数据每小时自动更新，个人数据只存你的浏览器）
+**公网网站：https://xiyangsuna.github.io/EarningRouter/**（打开即完整应用：筛选/搜索/画像匹配/对比/行动清单/跟进/回本测算全可用，手机也能用；热点每10分钟更新、职位数据每小时自动更新，个人数据只存你的浏览器）
 
 EarningRouter 是一个探索全球实体与线上赚钱机会的公网网站与本地仪表盘：把分散在各平台的变现入口、公开招募职位与人工整理的参考模式汇集到一个目录里，按地区、技能、启动成本、难度等维度筛选，并为每条机会标注商业模式、结算方式与风险提示，帮助你在投入时间和资金之前先看清全貌。
 
@@ -14,6 +14,7 @@ EarningRouter 是一个探索全球实体与线上赚钱机会的公网网站与
 
 ## 核心功能
 
+- **热点信息+10分钟推送（v0.13）**：首页热点条+「热点」视图（`?view=hot`）Top 热点榜与实时流，热度分=新近（48h半衰期40分）+来源权重（X精选/HN/PH/GitHub/Telegram/YouTube等0–15）+搞钱相关（0–30）+收入证据档（0–15），标注更新时间与各快源状态；轻量热点采集 `python -m earningrouter hot` 只采快源（HN/Product Hunt/GitHub/Telegram/YouTube最新+RSSHub快路由轮换），严格总预算100秒、失败保留旧热点，产出小文件 `docs/hot.json`（约47KiB）快速加载；工作流模板 `workflow-templates-python/hot-update.yml` cron `*/10 * * * *` 每10分钟只更新 hot.json，与每小时全量更新分工（全量负责职位/项目库/归档，热点负责高频榜单）；GitHub Actions cron 为尽力而为，实际可能延迟数分钟甚至跳过，以页面更新时间为准。数据源继续扩大：RSSHub 路由128→168、YouTube频道73→98、Telegram35→47、博客RSS44→64、ATS公司230→275、精选188→222（X120→154，oEmbed逐条核验）。
 - **极限扩容+量级（v0.12）**：ATS 230 家公司全量岗位分层、职位 API 分页拉满+职位 RSS 扩容、HN/GitHub/IH/Starter Story/ezindie 信号放量、YouTube 73 频道/Telegram 35 频道/博客 RSS 44 个/RSSHub 路由 128 条、精选 188（X 120）；历史累积归档不删除；数据分片懒加载（索引+shards+详情分片）。
 - **全面平台接入（v0.11）**：第一层免费公开源新增 Reddit 搞钱版块公开 RSS（8 版块，被限流如实降级）、Indie Hackers 公开 sitemap 最新社区帖、Starter Story 公开 sitemap 最新创始人案例、ezindie 独立开发变现周刊最近 3 期精选条目（中文解读+X原帖链接）；RSSHub 路由清单 23→36 条（B站排行榜/每周必看/V2EX 酷工作与分享创造标签/36氪快讯/掘金后端周榜/少数派 Matrix 等具体路由，微博/知乎/Reddit 模板需配置如实标注不内置凭据）；YouTube 频道 11→28、Telegram 频道 5→13（逐个实测 RSS/预览可达）；ATS 公司 79→106 家（逐个实测 slug 与远程岗）。第二层精选帖子 89→148 条：X 49→89（ezindie 近 30 期提取+oEmbed 逐条核验）、B站 13/知乎 14/微博 6/抖音 8/即刻 3（单帖）/Discord 公开社区入口 2/微信公众号 2，小红书本轮 0 新增（公开索引无严格单帖，不凑数）。第三层可选 key 源代码就绪未启用：Reddit 官方 API（`REDDIT_CLIENT_ID/SECRET`）、YouTube Data API（`YOUTUBE_API_KEY`）、X 官方 API（`X_BEARER_TOKEN`），环境变量配置后自动启用，未配置跳过不报错。本地真实采集：项目卡 383、搞钱帖子 273、职位 4342、信号 957。
 - **借鉴头部站（v0.10）**：调研 Indie Hackers/ezindie/TrustMRR/Starter Story 后落地——收入证据三档徽标（已验证=支付/后台同步证据如 TrustMRR、作者自述、未核验，可只看已验证）；收入区间筛选（零收入/<$1k/$1k–10k/$10k+/未知，累计/爆发期/时薪/预期/转述口径不折算归未知）；增长渠道标签（SEO/X/Reddit/YouTube/短视频/联盟/社区/付费广告/应用商店等，可筛选）；作者主页式时间线（同作者多卡串联+持续更新标记，卡片/详情可点作者进入）；编辑点评带质疑（每张卡可信点/存疑点各一句，详情页显眼展示）；盈路周刊 Top 10（`?view=weekly` 站内视图 + 静态 `weekly.html` + RSS 条目，中文解读+原帖链接）；失败/零收入/复盘专区（`?outcome=failure-zone` 聚合失败+零收入+复盘，侧栏徽标与列表同口径；新增博客平台 3 条逐条核验的失败复盘，精选帖子共 89 条）；用户投稿入口（粘贴链接进本地待审队列，X/YouTube 尝试公开 oEmbed 取作者，导出投稿包审核后入卡，静态站不自动发布）；原帖嵌入（详情页原文卡，X 可选加载官方嵌入脚本，默认无第三方脚本）。全部筛选进 URL 可分享（`?evidence=verified&band=1k-10k&channel=SEO&outcome=failure-zone`）。

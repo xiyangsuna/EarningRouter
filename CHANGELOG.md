@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.13.0（2026-12-13）
+- 热点信息模块+每10分钟推送（用户要求）：
+  - 前端首页热点条（Top5+更新时间）+「热点」视图 `?view=hot`：Top 热点榜（排名/热度分/平台/作者/相对时间/搞钱关键词/证据徽标）+实时流，导航带更新时间，5分钟静默刷新；hot.json 加载失败时本地 catalog 打分兜底并明确标注非实时。
+  - 热度分 0–100（后端 `earningrouter/hot.py` 与前端 `src/hot.ts` 同口径）：新近40（48h半衰期）+来源权重0–15（X精选15/HN14/PH13/GitHub12/Telegram11/YouTube等10）+搞钱相关0–30+收入证据0–15；单平台上限防高频源独占。
+  - 轻量热点采集 `python -m earningrouter hot`：种子快照打分+快源增量（HN Algolia/Product Hunt Atom/GitHub Search/Telegram/YouTube最新/RSSHub快路由10条轮换），并行严格总预算100秒、单源超时降级、失败保留旧热点不清空，产出 `docs/hot.json` 小文件；每小时全量 build-data 成功后顺带刷新 hot.json。
+  - 工作流模板 `workflow-templates-python/hot-update.yml`：cron `*/10 * * * *` 每10分钟只采集并提交 `docs/hot.json`（RSSHub sidecar 同全量模板，concurrency取消旧轮，超时8分钟），与每小时全量更新分工明确；Actions cron 实际可能延迟数分钟甚至跳过，如实标注以 generatedAt 为准。模板待父 agent 补加到 .github/workflows 后生效。
+- 数据源继续扩大（逐个核验可达，绝不编造）：RSSHub 路由128→168（对照官方文档索引，needsConfig如实标注，未逐条实例实测）、YouTube频道73→98、Telegram频道35→47、博客/周刊RSS44→64、ATS公司230→275（逐个实测防同名误报）、精选帖子188→222（X120→154，oEmbed逐条核验链接/作者/日期，收益口径按原文纠正、作者自述未核验，deep详情同步+34）。
+- 本地真实采集一轮（采集339.9秒+快照加工+热点刷新约7分20秒）：项目卡1343（X154）、职位28518、信号6543；热点脚本单独计时21.4秒（种子6364+快源增量310，榜50/流100，hot.json约49KiB）。修复采集正文含 "/home/" 子串误触发公网敏感串校验（快照统一打断）；热点榜剔除明显招聘标题帖。
+- 版本 0.13.0；前端测试79个、Python单测99个。
+
 ## 0.12.0（2026-12-13）
 - 极限扩容+量级优先（用户强调接入全部数据、量是第一目标）：
   - 职位量级：ATS 公司 106→230 家（124 家逐个实测公开 API、防同名误报），每公司上限 12→300、远程优先+全部岗位分层（remoteTier）、8 线程并行全量；职位 API 分页拉满（Himalayas/Jobicy/Arbeitnow 分页、Remotive/RemoteOK/WorkingNomads 上限放开）；新增核验职位 RSS 源（VueJobs/CryptoJobs/Dribbble/Jobspresso 等 9 个）。

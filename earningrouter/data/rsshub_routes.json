@@ -1,1029 +1,1349 @@
 {
- "note": "v0.12 路由128条：无参数needsConfig=false自动采集（轮换60/轮+搞钱过滤），模板/needsConfig逐条标注，盈路不内置凭据。RSSHub 路由清单（2026-12-12 经官方文档索引/仓库交叉核验；docs.rsshub.app 为 SPA，未在官方实例逐条实测）。无 {参数} 且 needsConfig=false 的具体路由会在自托管 RSSHub（RSSHUB_BASE_URL）下自动采集并做搞钱关键词过滤；模板路由填参数后启用；needsConfig=true 的需自备 Cookie/Key/Playwright，未配置不自动跑。Reddit 官方路由未核实到，不接入（维持精选帖子+目录直达）；HN 已用 Algolia API 直连、Product Hunt/YouTube 用官方 feed，不经 RSSHub 重复采集。X/小红书/抖音/微博/知乎等需登录态 Cookie 的路由只作清单标注，盈路不内置任何账号凭据。",
- "routes": [
-  {
-   "name": "V2EX最热主题",
-   "platform": "V2EX",
-   "path": "/v2ex/topics/hot",
-   "topic": "副业",
-   "needsConfig": false,
-   "note": "文档核验：/v2ex/topics/:type（hot/latest），无强制配置，适合自托管/官方实例"
-  },
-  {
-   "name": "V2EX最新主题",
-   "platform": "V2EX",
-   "path": "/v2ex/topics/latest",
-   "topic": "副业",
-   "needsConfig": false,
-   "note": "同上；搞钱关键词过滤后入信号"
-  },
-  {
-   "name": "即刻圈子（文档示例圈子）",
-   "platform": "即刻",
-   "path": "/jike/topic/556688fae4b00c57d9dd46ee",
-   "topic": "副业",
-   "needsConfig": false,
-   "note": "文档核验：/jike/topic/:id/:showUid?，测试通过无强制配置；此为官方文档示例圈子ID，搞钱关键词过滤后才入信号，可替换为副业/独立开发圈子ID"
-  },
-  {
-   "name": "少数派首页",
-   "platform": "少数派",
-   "path": "/sspai/index",
-   "topic": "副业",
-   "needsConfig": false,
-   "note": "文档核验：/sspai/index、/sspai/matrix、/sspai/tag/:keyword 等多数测试通过"
-  },
-  {
-   "name": "36氪热榜",
-   "platform": "36氪",
-   "path": "/36kr/hot-list",
-   "topic": "副业",
-   "needsConfig": false,
-   "note": "文档索引核验；搞钱关键词过滤，新闻类不进项目卡"
-  },
-  {
-   "name": "掘金周榜",
-   "platform": "掘金",
-   "path": "/juejin/trending/all/weekly",
-   "topic": "自由职业",
-   "needsConfig": false,
-   "note": "文档索引核验；搞钱关键词过滤"
-  },
-  {
-   "name": "知乎日报",
-   "platform": "知乎",
-   "path": "/zhihu/daily",
-   "topic": "副业",
-   "needsConfig": false,
-   "note": "文档核验：/zhihu/daily 未见强制配置；搞钱关键词过滤（日报多为资讯，命中少属正常）"
-  },
-  {
-   "name": "B站UP主投稿",
-   "platform": "B站",
-   "path": "/bilibili/user/video/{uid}",
-   "topic": "内容创作",
-   "needsConfig": false,
-   "note": "文档核验：/bilibili/user/video/:uid/:embed?，未见强制配置；填UP主UID后启用"
-  },
-  {
-   "name": "B站UP主专栏",
-   "platform": "B站",
-   "path": "/bilibili/user/article/{uid}",
-   "topic": "内容创作",
-   "needsConfig": true,
-   "note": "文档核验：/bilibili/user/article/:uid；填UID后启用（v0.12源码核验requirePuppeteer，改标需配置）"
-  },
-  {
-   "name": "B站UP主动态",
-   "platform": "B站",
-   "path": "/bilibili/user/dynamic/{uid}",
-   "topic": "内容创作",
-   "needsConfig": true,
-   "note": "依赖 Puppeteer；BILIBILI_COOKIE_{uid} 可选，无则须 Playwright，建议自建配置后启用"
-  },
-  {
-   "name": "微博博主",
-   "platform": "微博",
-   "path": "/weibo/user/{uid}",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "文档核验：/weibo/user/:uid/:routeParams?，严格反爬需配置，建议自建；盈路不内置Cookie"
-  },
-  {
-   "name": "微博关键词",
-   "platform": "微博",
-   "path": "/weibo/keyword/{keyword}",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "文档核验：/weibo/keyword/:keyword/:routeParams?，需配置；如填 副业/搞钱"
-  },
-  {
-   "name": "微博热搜榜",
-   "platform": "微博",
-   "path": "/weibo/search/hot",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "文档核验：/weibo/search/hot/:fulltext?，需配置且不稳定"
-  },
-  {
-   "name": "知乎热榜",
-   "platform": "知乎",
-   "path": "/zhihu/hot",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "文档核验：/zhihu/hot/:category?（勿与旧 /zhihu/hotlist 混淆），严格反爬需配置，ZHIHU_COOKIES 可选"
-  },
-  {
-   "name": "知乎专栏",
-   "platform": "知乎",
-   "path": "/zhihu/zhuanlan/{id}",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "文档核验：/zhihu/zhuanlan/:id，需配置、反爬；填专栏ID并自备配置后启用"
-  },
-  {
-   "name": "知乎话题",
-   "platform": "知乎",
-   "path": "/zhihu/topic/{topicId}",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "文档核验：/zhihu/topic/:topicId/:isTop?，严格反爬+Puppeteer+需配置"
-  },
-  {
-   "name": "Telegram公开频道",
-   "platform": "Telegram",
-   "path": "/telegram/channel/{username}",
-   "topic": "远程工作",
-   "needsConfig": false,
-   "note": "文档核验：/telegram/channel/:username/:routeParams?，配置均可选；盈路已有5频道公开预览直连，此路由供扩展新频道，填username后启用"
-  },
-  {
-   "name": "即刻用户动态",
-   "platform": "即刻",
-   "path": "/jike/user/{id}",
-   "topic": "副业",
-   "needsConfig": false,
-   "note": "文档核验：/jike/user/:id（用户UUID），未见强制配置，参数说明核验弱于圈子路由，填ID后启用并实测"
-  },
-  {
-   "name": "X用户时间线",
-   "platform": "X",
-   "path": "/twitter/user/{id}",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "文档核验：/twitter/user/:id/:routeParams?，需自备 TWITTER_AUTH_TOKEN（建议小号）或开发者API凭据；盈路不内置凭据，批量采集优先官方API（见 x_watchlist.json）"
-  },
-  {
-   "name": "X关键词",
-   "platform": "X",
-   "path": "/twitter/keyword/{keyword}",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "文档核验：/twitter/keyword/:keyword/:routeParams?，需凭据同上"
-  },
-  {
-   "name": "小红书用户笔记",
-   "platform": "小红书",
-   "path": "/xiaohongshu/user/{user_id}/notes",
-   "topic": "内容创作",
-   "needsConfig": true,
-   "note": "文档核验：/xiaohongshu/user/:user_id/:category/:routeParams?，严格反爬+Puppeteer+需配置，XIAOHONGSHU_COOKIE 可选；盈路不内置Cookie，维持精选+用户导入"
-  },
-  {
-   "name": "抖音用户视频",
-   "platform": "抖音",
-   "path": "/douyin/user/{id}",
-   "topic": "内容创作",
-   "needsConfig": true,
-   "note": "仓库issue核验存在：/douyin/user/:id（sec_uid），Puppeteer/登录态依赖强，需自备 DOUYIN_COOKIE 且有缺最新视频已知问题；盈路不内置Cookie"
-  },
-  {
-   "name": "GitHub Trending",
-   "platform": "GitHub",
-   "path": "/github/trending/daily/any",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "文档核验：/github/trending/:since/:language/:spoken_language?，GITHUB_ACCESS_TOKEN 必选；盈路已用 GitHub Search API 直连，此路由为备选"
-  },
-  {
-   "name": "B站全站排行榜",
-   "platform": "B站",
-   "path": "/bilibili/ranking/0/3",
-   "topic": "内容创作",
-   "needsConfig": false,
-   "note": "v0.11 文档核验：/bilibili/ranking/:rid?/:day?；搞钱关键词过滤后入信号"
-  },
-  {
-   "name": "B站每周必看",
-   "platform": "B站",
-   "path": "/bilibili/weekly",
-   "topic": "内容创作",
-   "needsConfig": false,
-   "note": "v0.11 文档核验：/bilibili/weekly/:embed?；搞钱关键词过滤"
-  },
-  {
-   "name": "B站话题",
-   "platform": "B站",
-   "path": "/bilibili/topic/{topic}",
-   "topic": "内容创作",
-   "needsConfig": false,
-   "note": "v0.11 文档核验：/bilibili/topic/:topic（频道/标签名，如 副业）；填话题后启用"
-  },
-  {
-   "name": "V2EX酷工作标签",
-   "platform": "V2EX",
-   "path": "/v2ex/tab/jobs",
-   "topic": "远程工作",
-   "needsConfig": false,
-   "note": "v0.11 核验：/v2ex/tab/:tabid，v2ex.com/?tab=jobs 可达；搞钱/远程关键词过滤"
-  },
-  {
-   "name": "V2EX分享创造标签",
-   "platform": "V2EX",
-   "path": "/v2ex/tab/creative",
-   "topic": "副业",
-   "needsConfig": false,
-   "note": "v0.11：/v2ex/tab/:tabid，分享创造含独立开发自荐帖；搞钱过滤"
-  },
-  {
-   "name": "36氪快讯",
-   "platform": "36氪",
-   "path": "/36kr/newsflash",
-   "topic": "副业",
-   "needsConfig": false,
-   "note": "v0.11 文档核验：/36kr/newsflash；新闻类只作信号不进项目卡，搞钱过滤"
-  },
-  {
-   "name": "掘金后端周榜",
-   "platform": "掘金",
-   "path": "/juejin/trending/backend/weekly",
-   "topic": "自由职业",
-   "needsConfig": false,
-   "note": "v0.11 文档核验；搞钱关键词过滤"
-  },
-  {
-   "name": "少数派Matrix",
-   "platform": "少数派",
-   "path": "/sspai/matrix",
-   "topic": "副业",
-   "needsConfig": false,
-   "note": "v0.11：/sspai/matrix 社区投稿；搞钱关键词过滤"
-  },
-  {
-   "name": "少数派标签",
-   "platform": "少数派",
-   "path": "/sspai/tag/{keyword}",
-   "topic": "副业",
-   "needsConfig": false,
-   "note": "v0.11：/sspai/tag/:keyword，如填 副业/独立开发；填词后启用"
-  },
-  {
-   "name": "即刻圈子（副业/独立开发）",
-   "platform": "即刻",
-   "path": "/jike/topic/{id}",
-   "topic": "副业",
-   "needsConfig": false,
-   "note": "v0.11：/jike/topic/:id；填副业/独立开发圈子ID后启用，搞钱过滤"
-  },
-  {
-   "name": "知乎用户动态",
-   "platform": "知乎",
-   "path": "/zhihu/people/activities/{id}",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.11：/zhihu/people/activities/:id，严格反爬需配置；盈路不内置Cookie"
-  },
-  {
-   "name": "微博话题",
-   "platform": "微博",
-   "path": "/weibo/topic/{id}",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.11：微博话题路由需自备配置（严格反爬）；盈路不内置Cookie，维持精选+直达搜索"
-  },
-  {
-   "name": "Reddit版块",
-   "platform": "Reddit",
-   "path": "/reddit/subreddit/{sub}",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.11：RSSHub Reddit 路由近年需官方API凭据配置；盈路优先公开.rss直连+官方API可选源，此路由仅清单标注"
-  },
-  {
-   "name": "B站财经分区",
-   "platform": "B站",
-   "path": "/bilibili/partion/207",
-   "topic": "内容创作",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；分区tid见源码description表/示例UID频道ID为源码example"
-  },
-  {
-   "name": "B站职业职场分区",
-   "platform": "B站",
-   "path": "/bilibili/partion/209",
-   "topic": "内容创作",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；分区tid见源码description表/示例UID频道ID为源码example"
-  },
-  {
-   "name": "B站野生技术协会分区",
-   "platform": "B站",
-   "path": "/bilibili/partion/122",
-   "topic": "内容创作",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；分区tid见源码description表/示例UID频道ID为源码example"
-  },
-  {
-   "name": "B站电脑装机分区",
-   "platform": "B站",
-   "path": "/bilibili/partion/189",
-   "topic": "内容创作",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；分区tid见源码description表/示例UID频道ID为源码example"
-  },
-  {
-   "name": "B站财经分区排行榜",
-   "platform": "B站",
-   "path": "/bilibili/partion/ranking/207/7",
-   "topic": "内容创作",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；分区tid见源码description表/示例UID频道ID为源码example"
-  },
-  {
-   "name": "B站职业职场分区排行榜",
-   "platform": "B站",
-   "path": "/bilibili/partion/ranking/209/7",
-   "topic": "内容创作",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；分区tid见源码description表/示例UID频道ID为源码example"
-  },
-  {
-   "name": "B站综合热门",
-   "platform": "B站",
-   "path": "/bilibili/popular/all",
-   "topic": "内容创作",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；分区tid见源码description表/示例UID频道ID为源码example"
-  },
-  {
-   "name": "B站UP主频道示例",
-   "platform": "B站",
-   "path": "/bilibili/user/channel/2267573/396050",
-   "topic": "内容创作",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；分区tid见源码description表/示例UID频道ID为源码example"
-  },
-  {
-   "name": "B站热搜",
-   "platform": "B站",
-   "path": "/bilibili/hot-search",
-   "topic": "内容创作",
-   "needsConfig": true,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；requirePuppeteer=true"
-  },
-  {
-   "name": "B站全站排行榜新格式",
-   "platform": "B站",
-   "path": "/bilibili/ranking/all",
-   "topic": "内容创作",
-   "needsConfig": true,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；源码example=/bilibili/ranking/all，requirePuppeteer=true；旧/ranking/0/3格式已变"
-  },
-  {
-   "name": "B站UP主所有视频示例",
-   "platform": "B站",
-   "path": "/bilibili/user/video-all/2267573",
-   "topic": "内容创作",
-   "needsConfig": true,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；源码example UID，requirePuppeteer=true"
-  },
-  {
-   "name": "B站UP主图文示例",
-   "platform": "B站",
-   "path": "/bilibili/user/article/334958638",
-   "topic": "内容创作",
-   "needsConfig": true,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；源码example UID，requirePuppeteer=true（现有模板条标false与源码不符，建议父任务修正）"
-  },
-  {
-   "name": "B站搜索副业",
-   "platform": "B站",
-   "path": "/bilibili/vsearch/副业/pubdate",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；BILIBILI_COOKIE_*可选，无则须Playwright"
-  },
-  {
-   "name": "B站搜索独立开发",
-   "platform": "B站",
-   "path": "/bilibili/vsearch/独立开发/pubdate",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；同上"
-  },
-  {
-   "name": "微博超话示例",
-   "platform": "微博",
-   "path": "/weibo/super_index/1008084989d223732bf6f02f75ea30efad58a9/sort_time",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；源码example超话ID，WEIBO_COOKIES可选但严格反爬，保守true；盈路不内置Cookie"
-  },
-  {
-   "name": "微博用户时间线示例",
-   "platform": "微博",
-   "path": "/weibo/timeline/3306934123",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；需WEIBO_APP_KEY及用户授权token"
-  },
-  {
-   "name": "微博新鲜事示例",
-   "platform": "微博",
-   "path": "/weibo/fresh/7574046780235777_1",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；源码example，antiCrawler=true，WEIBO_COOKIES可选，保守true"
-  },
-  {
-   "name": "微博分组示例",
-   "platform": "微博",
-   "path": "/weibo/group/4541216424989965",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；需WEIBO_COOKIES"
-  },
-  {
-   "name": "微博关键词副业",
-   "platform": "微博",
-   "path": "/weibo/keyword/副业",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12：RoutePath核验/weibo/keyword/:keyword/:routeParams?，现有清单已核验需配置；具体关键词版，盈路不内置Cookie"
-  },
-  {
-   "name": "微博关键词独立开发",
-   "platform": "微博",
-   "path": "/weibo/keyword/独立开发",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "同上"
-  },
-  {
-   "name": "知乎日报合集示例",
-   "platform": "知乎",
-   "path": "/zhihu/daily/section/2",
-   "topic": "副业",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；源码example sectionId=2，requireConfig/Puppeteer=false，antiCrawler=true"
-  },
-  {
-   "name": "知乎书店周刊",
-   "platform": "知乎",
-   "path": "/zhihu/weekly",
-   "topic": "副业",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；requireConfig/Puppeteer=false，antiCrawler=true"
-  },
-  {
-   "name": "知乎想法热榜",
-   "platform": "知乎",
-   "path": "/zhihu/pin/hotlist",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
-  },
-  {
-   "name": "知乎想法日报",
-   "platform": "知乎",
-   "path": "/zhihu/pin/daily",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
-  },
-  {
-   "name": "知乎用户回答示例",
-   "platform": "知乎",
-   "path": "/zhihu/people/answers/diygod",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；源码example id，ZHIHU_COOKIES可选否则须Playwright"
-  },
-  {
-   "name": "知乎用户文章示例",
-   "platform": "知乎",
-   "path": "/zhihu/posts/people/frederchen",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；源码example，ZHIHU_COOKIES可选否则须Playwright"
-  },
-  {
-   "name": "知乎问题示例",
-   "platform": "知乎",
-   "path": "/zhihu/question/59895982",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；源码example问题ID，ZHIHU_COOKIES可选否则须Playwright"
-  },
-  {
-   "name": "知乎关注动态",
-   "platform": "知乎",
-   "path": "/zhihu/timeline",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；需ZHIHU_COOKIES登录态，盈路不内置"
-  },
-  {
-   "name": "知乎书店新书",
-   "platform": "知乎",
-   "path": "/zhihu/bookstore/newest",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
-  },
-  {
-   "name": "即刻圈子纯文字示例",
-   "platform": "即刻",
-   "path": "/jike/topic/text/553870e8e4b0cafb0a1bef68",
-   "topic": "副业",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；源码example圈子ID"
-  },
-  {
-   "name": "即刻用户动态示例",
-   "platform": "即刻",
-   "path": "/jike/user/3EE02BC9-C5B3-4209-8750-4ED1EE0F67BB",
-   "topic": "副业",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；源码example用户UUID"
-  },
-  {
-   "name": "V2EX技术标签",
-   "platform": "V2EX",
-   "path": "/v2ex/tab/tech",
-   "topic": "副业",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；/v2ex/tab/:tabid源码核验，tabid为V2EX公开频道tab（tech/qna/deals/apple/all经检索核验）"
-  },
-  {
-   "name": "V2EX问与答标签",
-   "platform": "V2EX",
-   "path": "/v2ex/tab/qna",
-   "topic": "副业",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；/v2ex/tab/:tabid源码核验，tabid为V2EX公开频道tab（tech/qna/deals/apple/all经检索核验）"
-  },
-  {
-   "name": "V2EX交易标签",
-   "platform": "V2EX",
-   "path": "/v2ex/tab/deals",
-   "topic": "副业",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；/v2ex/tab/:tabid源码核验，tabid为V2EX公开频道tab（tech/qna/deals/apple/all经检索核验）"
-  },
-  {
-   "name": "V2EXApple标签",
-   "platform": "V2EX",
-   "path": "/v2ex/tab/apple",
-   "topic": "副业",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；/v2ex/tab/:tabid源码核验，tabid为V2EX公开频道tab（tech/qna/deals/apple/all经检索核验）"
-  },
-  {
-   "name": "V2EX全部标签",
-   "platform": "V2EX",
-   "path": "/v2ex/tab/all",
-   "topic": "副业",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；/v2ex/tab/:tabid源码核验，tabid为V2EX公开频道tab（tech/qna/deals/apple/all经检索核验）"
-  },
-  {
-   "name": "V2EX XNA",
-   "platform": "V2EX",
-   "path": "/v2ex/xna",
-   "topic": "副业",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号"
-  },
-  {
-   "name": "掘金前端分类",
-   "platform": "掘金",
-   "path": "/juejin/category/frontend",
-   "topic": "自由职业",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；分类值见源码description表"
-  },
-  {
-   "name": "掘金人工智能分类",
-   "platform": "掘金",
-   "path": "/juejin/category/ai",
-   "topic": "自由职业",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；分类值见源码description表"
-  },
-  {
-   "name": "掘金代码人生分类",
-   "platform": "掘金",
-   "path": "/juejin/category/career",
-   "topic": "自由职业",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；分类值见源码description表"
-  },
-  {
-   "name": "掘金开发工具分类",
-   "platform": "掘金",
-   "path": "/juejin/category/freebie",
-   "topic": "自由职业",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；分类值见源码description表"
-  },
-  {
-   "name": "掘金阅读分类",
-   "platform": "掘金",
-   "path": "/juejin/category/article",
-   "topic": "自由职业",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；分类值见源码description表"
-  },
-  {
-   "name": "掘金前端周榜",
-   "platform": "掘金",
-   "path": "/juejin/trending/frontend/weekly",
-   "topic": "自由职业",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；/juejin/trending/:category/:type，category值同分类表，type weekly/monthly见源码example"
-  },
-  {
-   "name": "掘金人工智能周榜",
-   "platform": "掘金",
-   "path": "/juejin/trending/ai/weekly",
-   "topic": "自由职业",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；/juejin/trending/:category/:type，category值同分类表，type weekly/monthly见源码example"
-  },
-  {
-   "name": "掘金代码人生月榜",
-   "platform": "掘金",
-   "path": "/juejin/trending/career/monthly",
-   "topic": "自由职业",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；/juejin/trending/:category/:type，category值同分类表，type weekly/monthly见源码example"
-  },
-  {
-   "name": "掘金JavaScript标签",
-   "platform": "掘金",
-   "path": "/juejin/tag/JavaScript",
-   "topic": "自由职业",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；源码example标签"
-  },
-  {
-   "name": "掘金沸点推荐",
-   "platform": "掘金",
-   "path": "/juejin/pins/recommend",
-   "topic": "自由职业",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；type值见源码description表"
-  },
-  {
-   "name": "掘金沸点热门",
-   "platform": "掘金",
-   "path": "/juejin/pins/hot",
-   "topic": "自由职业",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；同上"
-  },
-  {
-   "name": "掘金沸点内推招聘",
-   "platform": "掘金",
-   "path": "/juejin/pins/6819970850532360206",
-   "topic": "远程工作",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；圈子ID见源码description表"
-  },
-  {
-   "name": "掘金小册",
-   "platform": "掘金",
-   "path": "/juejin/books",
-   "topic": "副业",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号"
-  },
-  {
-   "name": "掘金AI编程",
-   "platform": "掘金",
-   "path": "/juejin/aicoding",
-   "topic": "自由职业",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；源码example=/juejin/aicoding"
-  },
-  {
-   "name": "掘金专栏示例",
-   "platform": "掘金",
-   "path": "/juejin/column/6960559453037199391",
-   "topic": "自由职业",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；源码example专栏ID"
-  },
-  {
-   "name": "掘金用户文章示例",
-   "platform": "掘金",
-   "path": "/juejin/posts/3051900006845944",
-   "topic": "自由职业",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；源码example用户ID"
-  },
-  {
-   "name": "少数派专题列表",
-   "platform": "少数派",
-   "path": "/sspai/topics",
-   "topic": "副业",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号"
-  },
-  {
-   "name": "少数派专题示例",
-   "platform": "少数派",
-   "path": "/sspai/topic/250",
-   "topic": "副业",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；源码example专题ID"
-  },
-  {
-   "name": "少数派Apple标签",
-   "platform": "少数派",
-   "path": "/sspai/tag/apple",
-   "topic": "副业",
-   "needsConfig": false,
-   "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；源码example标签"
-  },
-  {
-   "name": "少数派连载",
-   "platform": "少数派",
-   "path": "/sspai/series",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
-  },
-  {
-   "name": "少数派Prime社区",
-   "platform": "少数派",
-   "path": "/sspai/prime/community",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
-  },
-  {
-   "name": "少数派快捷指令",
-   "platform": "少数派",
-   "path": "/sspai/shortcuts",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
-  },
-  {
-   "name": "36氪资讯科技栏目",
-   "platform": "36氪",
-   "path": "/36kr/information/technology",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤；路径模式/36kr/:category/:subCategory?经RoutePath核验，category/subCategory取值仅见第三方RSS生成器文档示例，待自托管实测"
-  },
-  {
-   "name": "虎嗅文章",
-   "platform": "虎嗅",
-   "path": "/huxiu/article",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
-  },
-  {
-   "name": "虎嗅24小时",
-   "platform": "虎嗅",
-   "path": "/huxiu/moment",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
-  },
-  {
-   "name": "虎嗅频道",
-   "platform": "虎嗅",
-   "path": "/huxiu/channel",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
-  },
-  {
-   "name": "虎嗅搜索副业",
-   "platform": "虎嗅",
-   "path": "/huxiu/search/副业",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
-  },
-  {
-   "name": "钛媒体最新",
-   "platform": "钛媒体",
-   "path": "/tmtpost/new",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
-  },
-  {
-   "name": "钛媒体快讯",
-   "platform": "钛媒体",
-   "path": "/tmtpost/nictation",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
-  },
-  {
-   "name": "人人都是产品经理热门",
-   "platform": "人人都是产品经理",
-   "path": "/woshipm/popular",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
-  },
-  {
-   "name": "人人都是产品经理天天问",
-   "platform": "人人都是产品经理",
-   "path": "/woshipm/wen",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
-  },
-  {
-   "name": "GitHub Trending Python日榜",
-   "platform": "GitHub",
-   "path": "/github/trending/daily/python",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12：RoutePath核验/github/trending/:since/:language/:spoken_language?；现有清单已核验GITHUB_ACCESS_TOKEN必选；language为GitHub Trending语言slug（python/typescript/javascript/go/rust经检索核验），since=daily/weekly"
-  },
-  {
-   "name": "GitHub Trending TypeScript日榜",
-   "platform": "GitHub",
-   "path": "/github/trending/daily/typescript",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12：RoutePath核验/github/trending/:since/:language/:spoken_language?；现有清单已核验GITHUB_ACCESS_TOKEN必选；language为GitHub Trending语言slug（python/typescript/javascript/go/rust经检索核验），since=daily/weekly"
-  },
-  {
-   "name": "GitHub Trending JavaScript日榜",
-   "platform": "GitHub",
-   "path": "/github/trending/daily/javascript",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12：RoutePath核验/github/trending/:since/:language/:spoken_language?；现有清单已核验GITHUB_ACCESS_TOKEN必选；language为GitHub Trending语言slug（python/typescript/javascript/go/rust经检索核验），since=daily/weekly"
-  },
-  {
-   "name": "GitHub Trending Go日榜",
-   "platform": "GitHub",
-   "path": "/github/trending/daily/go",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12：RoutePath核验/github/trending/:since/:language/:spoken_language?；现有清单已核验GITHUB_ACCESS_TOKEN必选；language为GitHub Trending语言slug（python/typescript/javascript/go/rust经检索核验），since=daily/weekly"
-  },
-  {
-   "name": "GitHub Trending Rust日榜",
-   "platform": "GitHub",
-   "path": "/github/trending/daily/rust",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12：RoutePath核验/github/trending/:since/:language/:spoken_language?；现有清单已核验GITHUB_ACCESS_TOKEN必选；language为GitHub Trending语言slug（python/typescript/javascript/go/rust经检索核验），since=daily/weekly"
-  },
-  {
-   "name": "GitHub Trending Python周榜",
-   "platform": "GitHub",
-   "path": "/github/trending/weekly/python",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12：RoutePath核验/github/trending/:since/:language/:spoken_language?；现有清单已核验GITHUB_ACCESS_TOKEN必选；language为GitHub Trending语言slug（python/typescript/javascript/go/rust经检索核验），since=daily/weekly"
-  },
-  {
-   "name": "Hacker News最佳",
-   "platform": "Hacker News",
-   "path": "/hackernews/best",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤；/hackernews/:section?/:type?/:user?经RoutePath核验，section=best有自托管实测引用；盈路已有Algolia直连，此为备选"
-  },
-  {
-   "name": "Hacker News默认版块",
-   "platform": "Hacker News",
-   "path": "/hackernews",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤；section可选参数缺省版；盈路已有Algolia直连，此为备选"
-  },
-  {
-   "name": "Product Hunt今日",
-   "platform": "Product Hunt",
-   "path": "/producthunt/today",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤；RoutePath中Product Hunt仅此一条；盈路已有官方feed直连，此为备选"
-  },
-  {
-   "name": "爱范儿首页",
-   "platform": "爱范儿",
-   "path": "/ifanr/index",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
-  },
-  {
-   "name": "爱范儿Digest",
-   "platform": "爱范儿",
-   "path": "/ifanr/digest",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
-  },
-  {
-   "name": "极客公园",
-   "platform": "极客公园",
-   "path": "/geekpark",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
-  },
-  {
-   "name": "品玩快讯",
-   "platform": "品玩",
-   "path": "/pingwest/status",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
-  },
-  {
-   "name": "雷锋网快讯",
-   "platform": "雷锋网",
-   "path": "/leiphone/newsflash",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
-  },
-  {
-   "name": "雷锋网首页",
-   "platform": "雷锋网",
-   "path": "/leiphone",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
-  },
-  {
-   "name": "IT之家",
-   "platform": "IT之家",
-   "path": "/ithome/it",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤；/ithome/:caty，caty=it有自托管实测引用"
-  },
-  {
-   "name": "开源中国资讯",
-   "platform": "开源中国",
-   "path": "/oschina/news",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
-  },
-  {
-   "name": "InfoQ推荐",
-   "platform": "InfoQ",
-   "path": "/infoq/recommend",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
-  },
-  {
-   "name": "TechCrunch新闻",
-   "platform": "TechCrunch",
-   "path": "/techcrunch/news",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
-  },
-  {
-   "name": "简书首页",
-   "platform": "简书",
-   "path": "/jianshu/home",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
-  },
-  {
-   "name": "BestBlogs周刊",
-   "platform": "BestBlogs",
-   "path": "/bestblogs/newsletter",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
-  },
-  {
-   "name": "AIbase新闻",
-   "platform": "AIbase",
-   "path": "/aibase/news",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
-  },
-  {
-   "name": "AIbase日报",
-   "platform": "AIbase",
-   "path": "/aibase/daily",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
-  },
-  {
-   "name": "i黑马推荐",
-   "platform": "i黑马",
-   "path": "/iheima/recommend",
-   "topic": "副业",
-   "needsConfig": true,
-   "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
-  }
- ]
+  "note": "v0.13 路由168条（新增40条，2026-12-13 经 RSSHub 官方文档 routes.json 逐条核验路由存在、参数取值与 requireConfig/requirePuppeteer/antiCrawler，needsConfig 如实标注：任一为真或 features 未标注保守标 true；未在官方实例逐条实测）。RSSHub 路由清单（2026-12-12 经官方文档索引/仓库交叉核验；docs.rsshub.app 为 SPA，未在官方实例逐条实测）。无 {参数} 且 needsConfig=false 的具体路由会在自托管 RSSHub（RSSHUB_BASE_URL）下自动采集并做搞钱关键词过滤；模板路由填参数后启用；needsConfig=true 的需自备 Cookie/Key/Playwright，未配置不自动跑。Reddit 官方路由未核实到，不接入（维持精选帖子+目录直达）；HN 已用 Algolia API 直连、Product Hunt/YouTube 用官方 feed，不经 RSSHub 重复采集。X/小红书/抖音/微博/知乎等需登录态 Cookie 的路由只作清单标注，盈路不内置任何账号凭据。",
+  "routes": [
+    {
+      "name": "V2EX最热主题",
+      "platform": "V2EX",
+      "path": "/v2ex/topics/hot",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "文档核验：/v2ex/topics/:type（hot/latest），无强制配置，适合自托管/官方实例"
+    },
+    {
+      "name": "V2EX最新主题",
+      "platform": "V2EX",
+      "path": "/v2ex/topics/latest",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "同上；搞钱关键词过滤后入信号"
+    },
+    {
+      "name": "即刻圈子（文档示例圈子）",
+      "platform": "即刻",
+      "path": "/jike/topic/556688fae4b00c57d9dd46ee",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "文档核验：/jike/topic/:id/:showUid?，测试通过无强制配置；此为官方文档示例圈子ID，搞钱关键词过滤后才入信号，可替换为副业/独立开发圈子ID"
+    },
+    {
+      "name": "少数派首页",
+      "platform": "少数派",
+      "path": "/sspai/index",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "文档核验：/sspai/index、/sspai/matrix、/sspai/tag/:keyword 等多数测试通过"
+    },
+    {
+      "name": "36氪热榜",
+      "platform": "36氪",
+      "path": "/36kr/hot-list",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "文档索引核验；搞钱关键词过滤，新闻类不进项目卡"
+    },
+    {
+      "name": "掘金周榜",
+      "platform": "掘金",
+      "path": "/juejin/trending/all/weekly",
+      "topic": "自由职业",
+      "needsConfig": false,
+      "note": "文档索引核验；搞钱关键词过滤"
+    },
+    {
+      "name": "知乎日报",
+      "platform": "知乎",
+      "path": "/zhihu/daily",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "文档核验：/zhihu/daily 未见强制配置；搞钱关键词过滤（日报多为资讯，命中少属正常）"
+    },
+    {
+      "name": "B站UP主投稿",
+      "platform": "B站",
+      "path": "/bilibili/user/video/{uid}",
+      "topic": "内容创作",
+      "needsConfig": false,
+      "note": "文档核验：/bilibili/user/video/:uid/:embed?，未见强制配置；填UP主UID后启用"
+    },
+    {
+      "name": "B站UP主专栏",
+      "platform": "B站",
+      "path": "/bilibili/user/article/{uid}",
+      "topic": "内容创作",
+      "needsConfig": true,
+      "note": "文档核验：/bilibili/user/article/:uid；填UID后启用（v0.12源码核验requirePuppeteer，改标需配置）"
+    },
+    {
+      "name": "B站UP主动态",
+      "platform": "B站",
+      "path": "/bilibili/user/dynamic/{uid}",
+      "topic": "内容创作",
+      "needsConfig": true,
+      "note": "依赖 Puppeteer；BILIBILI_COOKIE_{uid} 可选，无则须 Playwright，建议自建配置后启用"
+    },
+    {
+      "name": "微博博主",
+      "platform": "微博",
+      "path": "/weibo/user/{uid}",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "文档核验：/weibo/user/:uid/:routeParams?，严格反爬需配置，建议自建；盈路不内置Cookie"
+    },
+    {
+      "name": "微博关键词",
+      "platform": "微博",
+      "path": "/weibo/keyword/{keyword}",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "文档核验：/weibo/keyword/:keyword/:routeParams?，需配置；如填 副业/搞钱"
+    },
+    {
+      "name": "微博热搜榜",
+      "platform": "微博",
+      "path": "/weibo/search/hot",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "文档核验：/weibo/search/hot/:fulltext?，需配置且不稳定"
+    },
+    {
+      "name": "知乎热榜",
+      "platform": "知乎",
+      "path": "/zhihu/hot",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "文档核验：/zhihu/hot/:category?（勿与旧 /zhihu/hotlist 混淆），严格反爬需配置，ZHIHU_COOKIES 可选"
+    },
+    {
+      "name": "知乎专栏",
+      "platform": "知乎",
+      "path": "/zhihu/zhuanlan/{id}",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "文档核验：/zhihu/zhuanlan/:id，需配置、反爬；填专栏ID并自备配置后启用"
+    },
+    {
+      "name": "知乎话题",
+      "platform": "知乎",
+      "path": "/zhihu/topic/{topicId}",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "文档核验：/zhihu/topic/:topicId/:isTop?，严格反爬+Puppeteer+需配置"
+    },
+    {
+      "name": "Telegram公开频道",
+      "platform": "Telegram",
+      "path": "/telegram/channel/{username}",
+      "topic": "远程工作",
+      "needsConfig": false,
+      "note": "文档核验：/telegram/channel/:username/:routeParams?，配置均可选；盈路已有5频道公开预览直连，此路由供扩展新频道，填username后启用"
+    },
+    {
+      "name": "即刻用户动态",
+      "platform": "即刻",
+      "path": "/jike/user/{id}",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "文档核验：/jike/user/:id（用户UUID），未见强制配置，参数说明核验弱于圈子路由，填ID后启用并实测"
+    },
+    {
+      "name": "X用户时间线",
+      "platform": "X",
+      "path": "/twitter/user/{id}",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "文档核验：/twitter/user/:id/:routeParams?，需自备 TWITTER_AUTH_TOKEN（建议小号）或开发者API凭据；盈路不内置凭据，批量采集优先官方API（见 x_watchlist.json）"
+    },
+    {
+      "name": "X关键词",
+      "platform": "X",
+      "path": "/twitter/keyword/{keyword}",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "文档核验：/twitter/keyword/:keyword/:routeParams?，需凭据同上"
+    },
+    {
+      "name": "小红书用户笔记",
+      "platform": "小红书",
+      "path": "/xiaohongshu/user/{user_id}/notes",
+      "topic": "内容创作",
+      "needsConfig": true,
+      "note": "文档核验：/xiaohongshu/user/:user_id/:category/:routeParams?，严格反爬+Puppeteer+需配置，XIAOHONGSHU_COOKIE 可选；盈路不内置Cookie，维持精选+用户导入"
+    },
+    {
+      "name": "抖音用户视频",
+      "platform": "抖音",
+      "path": "/douyin/user/{id}",
+      "topic": "内容创作",
+      "needsConfig": true,
+      "note": "仓库issue核验存在：/douyin/user/:id（sec_uid），Puppeteer/登录态依赖强，需自备 DOUYIN_COOKIE 且有缺最新视频已知问题；盈路不内置Cookie"
+    },
+    {
+      "name": "GitHub Trending",
+      "platform": "GitHub",
+      "path": "/github/trending/daily/any",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "文档核验：/github/trending/:since/:language/:spoken_language?，GITHUB_ACCESS_TOKEN 必选；盈路已用 GitHub Search API 直连，此路由为备选"
+    },
+    {
+      "name": "B站全站排行榜",
+      "platform": "B站",
+      "path": "/bilibili/ranking/0/3",
+      "topic": "内容创作",
+      "needsConfig": false,
+      "note": "v0.11 文档核验：/bilibili/ranking/:rid?/:day?；搞钱关键词过滤后入信号"
+    },
+    {
+      "name": "B站每周必看",
+      "platform": "B站",
+      "path": "/bilibili/weekly",
+      "topic": "内容创作",
+      "needsConfig": false,
+      "note": "v0.11 文档核验：/bilibili/weekly/:embed?；搞钱关键词过滤"
+    },
+    {
+      "name": "B站话题",
+      "platform": "B站",
+      "path": "/bilibili/topic/{topic}",
+      "topic": "内容创作",
+      "needsConfig": false,
+      "note": "v0.11 文档核验：/bilibili/topic/:topic（频道/标签名，如 副业）；填话题后启用"
+    },
+    {
+      "name": "V2EX酷工作标签",
+      "platform": "V2EX",
+      "path": "/v2ex/tab/jobs",
+      "topic": "远程工作",
+      "needsConfig": false,
+      "note": "v0.11 核验：/v2ex/tab/:tabid，v2ex.com/?tab=jobs 可达；搞钱/远程关键词过滤"
+    },
+    {
+      "name": "V2EX分享创造标签",
+      "platform": "V2EX",
+      "path": "/v2ex/tab/creative",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "v0.11：/v2ex/tab/:tabid，分享创造含独立开发自荐帖；搞钱过滤"
+    },
+    {
+      "name": "36氪快讯",
+      "platform": "36氪",
+      "path": "/36kr/newsflash",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "v0.11 文档核验：/36kr/newsflash；新闻类只作信号不进项目卡，搞钱过滤"
+    },
+    {
+      "name": "掘金后端周榜",
+      "platform": "掘金",
+      "path": "/juejin/trending/backend/weekly",
+      "topic": "自由职业",
+      "needsConfig": false,
+      "note": "v0.11 文档核验；搞钱关键词过滤"
+    },
+    {
+      "name": "少数派Matrix",
+      "platform": "少数派",
+      "path": "/sspai/matrix",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "v0.11：/sspai/matrix 社区投稿；搞钱关键词过滤"
+    },
+    {
+      "name": "少数派标签",
+      "platform": "少数派",
+      "path": "/sspai/tag/{keyword}",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "v0.11：/sspai/tag/:keyword，如填 副业/独立开发；填词后启用"
+    },
+    {
+      "name": "即刻圈子（副业/独立开发）",
+      "platform": "即刻",
+      "path": "/jike/topic/{id}",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "v0.11：/jike/topic/:id；填副业/独立开发圈子ID后启用，搞钱过滤"
+    },
+    {
+      "name": "知乎用户动态",
+      "platform": "知乎",
+      "path": "/zhihu/people/activities/{id}",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.11：/zhihu/people/activities/:id，严格反爬需配置；盈路不内置Cookie"
+    },
+    {
+      "name": "微博话题",
+      "platform": "微博",
+      "path": "/weibo/topic/{id}",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.11：微博话题路由需自备配置（严格反爬）；盈路不内置Cookie，维持精选+直达搜索"
+    },
+    {
+      "name": "Reddit版块",
+      "platform": "Reddit",
+      "path": "/reddit/subreddit/{sub}",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.11：RSSHub Reddit 路由近年需官方API凭据配置；盈路优先公开.rss直连+官方API可选源，此路由仅清单标注"
+    },
+    {
+      "name": "B站财经分区",
+      "platform": "B站",
+      "path": "/bilibili/partion/207",
+      "topic": "内容创作",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；分区tid见源码description表/示例UID频道ID为源码example"
+    },
+    {
+      "name": "B站职业职场分区",
+      "platform": "B站",
+      "path": "/bilibili/partion/209",
+      "topic": "内容创作",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；分区tid见源码description表/示例UID频道ID为源码example"
+    },
+    {
+      "name": "B站野生技术协会分区",
+      "platform": "B站",
+      "path": "/bilibili/partion/122",
+      "topic": "内容创作",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；分区tid见源码description表/示例UID频道ID为源码example"
+    },
+    {
+      "name": "B站电脑装机分区",
+      "platform": "B站",
+      "path": "/bilibili/partion/189",
+      "topic": "内容创作",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；分区tid见源码description表/示例UID频道ID为源码example"
+    },
+    {
+      "name": "B站财经分区排行榜",
+      "platform": "B站",
+      "path": "/bilibili/partion/ranking/207/7",
+      "topic": "内容创作",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；分区tid见源码description表/示例UID频道ID为源码example"
+    },
+    {
+      "name": "B站职业职场分区排行榜",
+      "platform": "B站",
+      "path": "/bilibili/partion/ranking/209/7",
+      "topic": "内容创作",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；分区tid见源码description表/示例UID频道ID为源码example"
+    },
+    {
+      "name": "B站综合热门",
+      "platform": "B站",
+      "path": "/bilibili/popular/all",
+      "topic": "内容创作",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；分区tid见源码description表/示例UID频道ID为源码example"
+    },
+    {
+      "name": "B站UP主频道示例",
+      "platform": "B站",
+      "path": "/bilibili/user/channel/2267573/396050",
+      "topic": "内容创作",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；分区tid见源码description表/示例UID频道ID为源码example"
+    },
+    {
+      "name": "B站热搜",
+      "platform": "B站",
+      "path": "/bilibili/hot-search",
+      "topic": "内容创作",
+      "needsConfig": true,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；requirePuppeteer=true"
+    },
+    {
+      "name": "B站全站排行榜新格式",
+      "platform": "B站",
+      "path": "/bilibili/ranking/all",
+      "topic": "内容创作",
+      "needsConfig": true,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；源码example=/bilibili/ranking/all，requirePuppeteer=true；旧/ranking/0/3格式已变"
+    },
+    {
+      "name": "B站UP主所有视频示例",
+      "platform": "B站",
+      "path": "/bilibili/user/video-all/2267573",
+      "topic": "内容创作",
+      "needsConfig": true,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；源码example UID，requirePuppeteer=true"
+    },
+    {
+      "name": "B站UP主图文示例",
+      "platform": "B站",
+      "path": "/bilibili/user/article/334958638",
+      "topic": "内容创作",
+      "needsConfig": true,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；源码example UID，requirePuppeteer=true（现有模板条标false与源码不符，建议父任务修正）"
+    },
+    {
+      "name": "B站搜索副业",
+      "platform": "B站",
+      "path": "/bilibili/vsearch/副业/pubdate",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；BILIBILI_COOKIE_*可选，无则须Playwright"
+    },
+    {
+      "name": "B站搜索独立开发",
+      "platform": "B站",
+      "path": "/bilibili/vsearch/独立开发/pubdate",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；同上"
+    },
+    {
+      "name": "微博超话示例",
+      "platform": "微博",
+      "path": "/weibo/super_index/1008084989d223732bf6f02f75ea30efad58a9/sort_time",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；源码example超话ID，WEIBO_COOKIES可选但严格反爬，保守true；盈路不内置Cookie"
+    },
+    {
+      "name": "微博用户时间线示例",
+      "platform": "微博",
+      "path": "/weibo/timeline/3306934123",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；需WEIBO_APP_KEY及用户授权token"
+    },
+    {
+      "name": "微博新鲜事示例",
+      "platform": "微博",
+      "path": "/weibo/fresh/7574046780235777_1",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；源码example，antiCrawler=true，WEIBO_COOKIES可选，保守true"
+    },
+    {
+      "name": "微博分组示例",
+      "platform": "微博",
+      "path": "/weibo/group/4541216424989965",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；需WEIBO_COOKIES"
+    },
+    {
+      "name": "微博关键词副业",
+      "platform": "微博",
+      "path": "/weibo/keyword/副业",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12：RoutePath核验/weibo/keyword/:keyword/:routeParams?，现有清单已核验需配置；具体关键词版，盈路不内置Cookie"
+    },
+    {
+      "name": "微博关键词独立开发",
+      "platform": "微博",
+      "path": "/weibo/keyword/独立开发",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "同上"
+    },
+    {
+      "name": "知乎日报合集示例",
+      "platform": "知乎",
+      "path": "/zhihu/daily/section/2",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；源码example sectionId=2，requireConfig/Puppeteer=false，antiCrawler=true"
+    },
+    {
+      "name": "知乎书店周刊",
+      "platform": "知乎",
+      "path": "/zhihu/weekly",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；requireConfig/Puppeteer=false，antiCrawler=true"
+    },
+    {
+      "name": "知乎想法热榜",
+      "platform": "知乎",
+      "path": "/zhihu/pin/hotlist",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
+    },
+    {
+      "name": "知乎想法日报",
+      "platform": "知乎",
+      "path": "/zhihu/pin/daily",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
+    },
+    {
+      "name": "知乎用户回答示例",
+      "platform": "知乎",
+      "path": "/zhihu/people/answers/diygod",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；源码example id，ZHIHU_COOKIES可选否则须Playwright"
+    },
+    {
+      "name": "知乎用户文章示例",
+      "platform": "知乎",
+      "path": "/zhihu/posts/people/frederchen",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；源码example，ZHIHU_COOKIES可选否则须Playwright"
+    },
+    {
+      "name": "知乎问题示例",
+      "platform": "知乎",
+      "path": "/zhihu/question/59895982",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；源码example问题ID，ZHIHU_COOKIES可选否则须Playwright"
+    },
+    {
+      "name": "知乎关注动态",
+      "platform": "知乎",
+      "path": "/zhihu/timeline",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；需ZHIHU_COOKIES登录态，盈路不内置"
+    },
+    {
+      "name": "知乎书店新书",
+      "platform": "知乎",
+      "path": "/zhihu/bookstore/newest",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
+    },
+    {
+      "name": "即刻圈子纯文字示例",
+      "platform": "即刻",
+      "path": "/jike/topic/text/553870e8e4b0cafb0a1bef68",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；源码example圈子ID"
+    },
+    {
+      "name": "即刻用户动态示例",
+      "platform": "即刻",
+      "path": "/jike/user/3EE02BC9-C5B3-4209-8750-4ED1EE0F67BB",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；源码example用户UUID"
+    },
+    {
+      "name": "V2EX技术标签",
+      "platform": "V2EX",
+      "path": "/v2ex/tab/tech",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；/v2ex/tab/:tabid源码核验，tabid为V2EX公开频道tab（tech/qna/deals/apple/all经检索核验）"
+    },
+    {
+      "name": "V2EX问与答标签",
+      "platform": "V2EX",
+      "path": "/v2ex/tab/qna",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；/v2ex/tab/:tabid源码核验，tabid为V2EX公开频道tab（tech/qna/deals/apple/all经检索核验）"
+    },
+    {
+      "name": "V2EX交易标签",
+      "platform": "V2EX",
+      "path": "/v2ex/tab/deals",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；/v2ex/tab/:tabid源码核验，tabid为V2EX公开频道tab（tech/qna/deals/apple/all经检索核验）"
+    },
+    {
+      "name": "V2EXApple标签",
+      "platform": "V2EX",
+      "path": "/v2ex/tab/apple",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；/v2ex/tab/:tabid源码核验，tabid为V2EX公开频道tab（tech/qna/deals/apple/all经检索核验）"
+    },
+    {
+      "name": "V2EX全部标签",
+      "platform": "V2EX",
+      "path": "/v2ex/tab/all",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；/v2ex/tab/:tabid源码核验，tabid为V2EX公开频道tab（tech/qna/deals/apple/all经检索核验）"
+    },
+    {
+      "name": "V2EX XNA",
+      "platform": "V2EX",
+      "path": "/v2ex/xna",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号"
+    },
+    {
+      "name": "掘金前端分类",
+      "platform": "掘金",
+      "path": "/juejin/category/frontend",
+      "topic": "自由职业",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；分类值见源码description表"
+    },
+    {
+      "name": "掘金人工智能分类",
+      "platform": "掘金",
+      "path": "/juejin/category/ai",
+      "topic": "自由职业",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；分类值见源码description表"
+    },
+    {
+      "name": "掘金代码人生分类",
+      "platform": "掘金",
+      "path": "/juejin/category/career",
+      "topic": "自由职业",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；分类值见源码description表"
+    },
+    {
+      "name": "掘金开发工具分类",
+      "platform": "掘金",
+      "path": "/juejin/category/freebie",
+      "topic": "自由职业",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；分类值见源码description表"
+    },
+    {
+      "name": "掘金阅读分类",
+      "platform": "掘金",
+      "path": "/juejin/category/article",
+      "topic": "自由职业",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；分类值见源码description表"
+    },
+    {
+      "name": "掘金前端周榜",
+      "platform": "掘金",
+      "path": "/juejin/trending/frontend/weekly",
+      "topic": "自由职业",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；/juejin/trending/:category/:type，category值同分类表，type weekly/monthly见源码example"
+    },
+    {
+      "name": "掘金人工智能周榜",
+      "platform": "掘金",
+      "path": "/juejin/trending/ai/weekly",
+      "topic": "自由职业",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；/juejin/trending/:category/:type，category值同分类表，type weekly/monthly见源码example"
+    },
+    {
+      "name": "掘金代码人生月榜",
+      "platform": "掘金",
+      "path": "/juejin/trending/career/monthly",
+      "topic": "自由职业",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；/juejin/trending/:category/:type，category值同分类表，type weekly/monthly见源码example"
+    },
+    {
+      "name": "掘金JavaScript标签",
+      "platform": "掘金",
+      "path": "/juejin/tag/JavaScript",
+      "topic": "自由职业",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；源码example标签"
+    },
+    {
+      "name": "掘金沸点推荐",
+      "platform": "掘金",
+      "path": "/juejin/pins/recommend",
+      "topic": "自由职业",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；type值见源码description表"
+    },
+    {
+      "name": "掘金沸点热门",
+      "platform": "掘金",
+      "path": "/juejin/pins/hot",
+      "topic": "自由职业",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；同上"
+    },
+    {
+      "name": "掘金沸点内推招聘",
+      "platform": "掘金",
+      "path": "/juejin/pins/6819970850532360206",
+      "topic": "远程工作",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；圈子ID见源码description表"
+    },
+    {
+      "name": "掘金小册",
+      "platform": "掘金",
+      "path": "/juejin/books",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号"
+    },
+    {
+      "name": "掘金AI编程",
+      "platform": "掘金",
+      "path": "/juejin/aicoding",
+      "topic": "自由职业",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；源码example=/juejin/aicoding"
+    },
+    {
+      "name": "掘金专栏示例",
+      "platform": "掘金",
+      "path": "/juejin/column/6960559453037199391",
+      "topic": "自由职业",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；源码example专栏ID"
+    },
+    {
+      "name": "掘金用户文章示例",
+      "platform": "掘金",
+      "path": "/juejin/posts/3051900006845944",
+      "topic": "自由职业",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；源码example用户ID"
+    },
+    {
+      "name": "少数派专题列表",
+      "platform": "少数派",
+      "path": "/sspai/topics",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号"
+    },
+    {
+      "name": "少数派专题示例",
+      "platform": "少数派",
+      "path": "/sspai/topic/250",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；源码example专题ID"
+    },
+    {
+      "name": "少数派Apple标签",
+      "platform": "少数派",
+      "path": "/sspai/tag/apple",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "v0.12核验A：RSSHub仓库源码核验path/example/features；搞钱关键词过滤后入信号；源码example标签"
+    },
+    {
+      "name": "少数派连载",
+      "platform": "少数派",
+      "path": "/sspai/series",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
+    },
+    {
+      "name": "少数派Prime社区",
+      "platform": "少数派",
+      "path": "/sspai/prime/community",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
+    },
+    {
+      "name": "少数派快捷指令",
+      "platform": "少数派",
+      "path": "/sspai/shortcuts",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
+    },
+    {
+      "name": "36氪资讯科技栏目",
+      "platform": "36氪",
+      "path": "/36kr/information/technology",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤；路径模式/36kr/:category/:subCategory?经RoutePath核验，category/subCategory取值仅见第三方RSS生成器文档示例，待自托管实测"
+    },
+    {
+      "name": "虎嗅文章",
+      "platform": "虎嗅",
+      "path": "/huxiu/article",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
+    },
+    {
+      "name": "虎嗅24小时",
+      "platform": "虎嗅",
+      "path": "/huxiu/moment",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
+    },
+    {
+      "name": "虎嗅频道",
+      "platform": "虎嗅",
+      "path": "/huxiu/channel",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
+    },
+    {
+      "name": "虎嗅搜索副业",
+      "platform": "虎嗅",
+      "path": "/huxiu/search/副业",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
+    },
+    {
+      "name": "钛媒体最新",
+      "platform": "钛媒体",
+      "path": "/tmtpost/new",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
+    },
+    {
+      "name": "钛媒体快讯",
+      "platform": "钛媒体",
+      "path": "/tmtpost/nictation",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
+    },
+    {
+      "name": "人人都是产品经理热门",
+      "platform": "人人都是产品经理",
+      "path": "/woshipm/popular",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
+    },
+    {
+      "name": "人人都是产品经理天天问",
+      "platform": "人人都是产品经理",
+      "path": "/woshipm/wen",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
+    },
+    {
+      "name": "GitHub Trending Python日榜",
+      "platform": "GitHub",
+      "path": "/github/trending/daily/python",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12：RoutePath核验/github/trending/:since/:language/:spoken_language?；现有清单已核验GITHUB_ACCESS_TOKEN必选；language为GitHub Trending语言slug（python/typescript/javascript/go/rust经检索核验），since=daily/weekly"
+    },
+    {
+      "name": "GitHub Trending TypeScript日榜",
+      "platform": "GitHub",
+      "path": "/github/trending/daily/typescript",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12：RoutePath核验/github/trending/:since/:language/:spoken_language?；现有清单已核验GITHUB_ACCESS_TOKEN必选；language为GitHub Trending语言slug（python/typescript/javascript/go/rust经检索核验），since=daily/weekly"
+    },
+    {
+      "name": "GitHub Trending JavaScript日榜",
+      "platform": "GitHub",
+      "path": "/github/trending/daily/javascript",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12：RoutePath核验/github/trending/:since/:language/:spoken_language?；现有清单已核验GITHUB_ACCESS_TOKEN必选；language为GitHub Trending语言slug（python/typescript/javascript/go/rust经检索核验），since=daily/weekly"
+    },
+    {
+      "name": "GitHub Trending Go日榜",
+      "platform": "GitHub",
+      "path": "/github/trending/daily/go",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12：RoutePath核验/github/trending/:since/:language/:spoken_language?；现有清单已核验GITHUB_ACCESS_TOKEN必选；language为GitHub Trending语言slug（python/typescript/javascript/go/rust经检索核验），since=daily/weekly"
+    },
+    {
+      "name": "GitHub Trending Rust日榜",
+      "platform": "GitHub",
+      "path": "/github/trending/daily/rust",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12：RoutePath核验/github/trending/:since/:language/:spoken_language?；现有清单已核验GITHUB_ACCESS_TOKEN必选；language为GitHub Trending语言slug（python/typescript/javascript/go/rust经检索核验），since=daily/weekly"
+    },
+    {
+      "name": "GitHub Trending Python周榜",
+      "platform": "GitHub",
+      "path": "/github/trending/weekly/python",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12：RoutePath核验/github/trending/:since/:language/:spoken_language?；现有清单已核验GITHUB_ACCESS_TOKEN必选；language为GitHub Trending语言slug（python/typescript/javascript/go/rust经检索核验），since=daily/weekly"
+    },
+    {
+      "name": "Hacker News最佳",
+      "platform": "Hacker News",
+      "path": "/hackernews/best",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤；/hackernews/:section?/:type?/:user?经RoutePath核验，section=best有自托管实测引用；盈路已有Algolia直连，此为备选"
+    },
+    {
+      "name": "Hacker News默认版块",
+      "platform": "Hacker News",
+      "path": "/hackernews",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤；section可选参数缺省版；盈路已有Algolia直连，此为备选"
+    },
+    {
+      "name": "Product Hunt今日",
+      "platform": "Product Hunt",
+      "path": "/producthunt/today",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤；RoutePath中Product Hunt仅此一条；盈路已有官方feed直连，此为备选"
+    },
+    {
+      "name": "爱范儿首页",
+      "platform": "爱范儿",
+      "path": "/ifanr/index",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
+    },
+    {
+      "name": "爱范儿Digest",
+      "platform": "爱范儿",
+      "path": "/ifanr/digest",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
+    },
+    {
+      "name": "极客公园",
+      "platform": "极客公园",
+      "path": "/geekpark",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
+    },
+    {
+      "name": "品玩快讯",
+      "platform": "品玩",
+      "path": "/pingwest/status",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
+    },
+    {
+      "name": "雷锋网快讯",
+      "platform": "雷锋网",
+      "path": "/leiphone/newsflash",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
+    },
+    {
+      "name": "雷锋网首页",
+      "platform": "雷锋网",
+      "path": "/leiphone",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
+    },
+    {
+      "name": "IT之家",
+      "platform": "IT之家",
+      "path": "/ithome/it",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤；/ithome/:caty，caty=it有自托管实测引用"
+    },
+    {
+      "name": "开源中国资讯",
+      "platform": "开源中国",
+      "path": "/oschina/news",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
+    },
+    {
+      "name": "InfoQ推荐",
+      "platform": "InfoQ",
+      "path": "/infoq/recommend",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
+    },
+    {
+      "name": "TechCrunch新闻",
+      "platform": "TechCrunch",
+      "path": "/techcrunch/news",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
+    },
+    {
+      "name": "简书首页",
+      "platform": "简书",
+      "path": "/jianshu/home",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
+    },
+    {
+      "name": "BestBlogs周刊",
+      "platform": "BestBlogs",
+      "path": "/bestblogs/newsletter",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
+    },
+    {
+      "name": "AIbase新闻",
+      "platform": "AIbase",
+      "path": "/aibase/news",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
+    },
+    {
+      "name": "AIbase日报",
+      "platform": "AIbase",
+      "path": "/aibase/daily",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
+    },
+    {
+      "name": "i黑马推荐",
+      "platform": "i黑马",
+      "path": "/iheima/recommend",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.12核验B：RSSHub仓库文件存在+npm包RoutePath类型核验路径，features未逐条核验（GitHub连接器429后停查），保守needsConfig=true待自托管实测后可改false；搞钱关键词过滤"
+    },
+    {
+      "name": "36氪职场频道",
+      "platform": "36氪",
+      "path": "/36kr/workplace",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "v0.13 官方 routes.json 核验：/36kr/:category 参数表含 workplace（职场）；无强制配置，搞钱关键词过滤"
+    },
+    {
+      "name": "36氪搜索文章副业",
+      "platform": "36氪",
+      "path": "/36kr/search/articles/副业",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "v0.13 官方 routes.json 核验：search/articles/关键词 形式；无强制配置"
+    },
+    {
+      "name": "虎嗅AI标签",
+      "platform": "虎嗅",
+      "path": "/huxiu/tag/10761",
+      "topic": "AI变现",
+      "needsConfig": true,
+      "note": "v0.13 官方 routes.json 核验：/huxiu/tag/:id，topFeeds 标题为虎嗅标签-AI；antiCrawler=true，需自建配置后启用"
+    },
+    {
+      "name": "虎嗅搜索独立开发",
+      "platform": "虎嗅",
+      "path": "/huxiu/search/独立开发",
+      "topic": "副业",
+      "needsConfig": true,
+      "note": "v0.13 官方 routes.json 核验：/huxiu/search/:keyword；antiCrawler=true，需自建配置后启用"
+    },
+    {
+      "name": "钛媒体AGI专栏",
+      "platform": "钛媒体",
+      "path": "/tmtpost/column/6916385",
+      "topic": "AI变现",
+      "needsConfig": false,
+      "note": "v0.13 官方 routes.json 核验：/tmtpost/column/:id，topFeeds 标题 AGI-钛媒体；requireConfig=false"
+    },
+    {
+      "name": "少数派Obsidian标签",
+      "platform": "少数派",
+      "path": "/sspai/tag/Obsidian",
+      "topic": "内容创作",
+      "needsConfig": false,
+      "note": "v0.13 官方 routes.json 核验：/sspai/tag/:keyword，topFeeds 含 #Obsidian；无强制配置"
+    },
+    {
+      "name": "少数派生产力周报专栏",
+      "platform": "少数派",
+      "path": "/sspai/column/266",
+      "topic": "内容创作",
+      "needsConfig": true,
+      "note": "v0.13 官方 routes.json 核验：/sspai/column/:id，topFeeds 标题少数派专栏-生产力周报；antiCrawler=true"
+    },
+    {
+      "name": "掘金后端分类",
+      "platform": "掘金",
+      "path": "/juejin/category/backend",
+      "topic": "自由职业",
+      "needsConfig": false,
+      "note": "v0.13 官方 routes.json 核验：分类参数表含 backend；无强制配置"
+    },
+    {
+      "name": "掘金设计周榜",
+      "platform": "掘金",
+      "path": "/juejin/trending/design/weekly",
+      "topic": "自由职业",
+      "needsConfig": false,
+      "note": "v0.13 官方 routes.json 核验：trending 分类选项含 design、weekly；无强制配置"
+    },
+    {
+      "name": "掘金产品周榜",
+      "platform": "掘金",
+      "path": "/juejin/trending/product/weekly",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "v0.13 官方 routes.json 核验：trending 分类选项含 product、weekly；无强制配置"
+    },
+    {
+      "name": "V2EX热门标签",
+      "platform": "V2EX",
+      "path": "/v2ex/tab/hot",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "v0.13 官方 routes.json 核验：/v2ex/tab/:tabid 官方示例 /v2ex/tab/hot；无强制配置，搞钱关键词过滤"
+    },
+    {
+      "name": "GitHub Topics AI",
+      "platform": "GitHub",
+      "path": "/github/topics/ai",
+      "topic": "AI变现",
+      "needsConfig": false,
+      "note": "v0.13 官方 routes.json 核验：/github/topics/:name，topFeeds 含 ai 主题；无强制配置"
+    },
+    {
+      "name": "GitHub搜索独立开发",
+      "platform": "GitHub",
+      "path": "/github/search/indie-hacker/updated/desc",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "v0.13 官方 routes.json 核验：/github/search/:query/:sort/:order 形式；无强制配置，搞钱关键词过滤"
+    },
+    {
+      "name": "Hacker News Show HN",
+      "platform": "Hacker News",
+      "path": "/hackernews/show",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "v0.13 官方 routes.json 核验：section 选项含 show；无强制配置（与 Algolia 直连互补，靠链接去重）"
+    },
+    {
+      "name": "Hacker News Jobs",
+      "platform": "Hacker News",
+      "path": "/hackernews/jobs",
+      "topic": "远程工作",
+      "needsConfig": false,
+      "note": "v0.13 官方 routes.json 核验：section 选项含 jobs；无强制配置"
+    },
+    {
+      "name": "知乎专栏GitHubDaily",
+      "platform": "知乎",
+      "path": "/zhihu/xhu/zhuanlan/githubdaily",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "v0.13 官方 routes.json 核验：/zhihu/xhu/zhuanlan/:id 官方示例 githubdaily；xhu 路由无强制配置"
+    },
+    {
+      "name": "微博关键词跨境电商",
+      "platform": "微博",
+      "path": "/weibo/keyword/跨境电商",
+      "topic": "跨境电商",
+      "needsConfig": true,
+      "note": "v0.13 官方 routes.json 核验：/weibo/keyword/:keyword 需 WEIBO_COOKIES（可选配置）且反爬，盈路不内置 Cookie"
+    },
+    {
+      "name": "即刻招聘发布市场圈子",
+      "platform": "即刻",
+      "path": "/jike/topic/text/5af18fe3064445001748dcb8",
+      "topic": "远程工作",
+      "needsConfig": false,
+      "note": "v0.13 官方 routes.json 核验：topFeeds 标题招聘发布市场-即刻圈子；无强制配置"
+    },
+    {
+      "name": "B站科学科普分区",
+      "platform": "B站",
+      "path": "/bilibili/partion/201",
+      "topic": "内容创作",
+      "needsConfig": false,
+      "note": "v0.13 官方 routes.json 核验：分区表 201=科学科普；无强制配置，搞钱关键词过滤"
+    },
+    {
+      "name": "创业邦资讯",
+      "platform": "创业邦",
+      "path": "/cyzone",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "v0.13 官方 routes.json 核验：/cyzone/:id? 官方示例 /cyzone；无强制配置"
+    },
+    {
+      "name": "创业邦周报标签",
+      "platform": "创业邦",
+      "path": "/cyzone/label/创业邦周报",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "v0.13 官方 routes.json 核验：/cyzone/label/:name 官方示例创业邦周报；无强制配置"
+    },
+    {
+      "name": "AMZ123快讯",
+      "platform": "AMZ123",
+      "path": "/amz123/kx",
+      "topic": "跨境电商",
+      "needsConfig": false,
+      "note": "v0.13 官方 routes.json 核验：/amz123/kx，topFeeds 标题 AMZ123 快讯；无强制配置"
+    },
+    {
+      "name": "亿邦动力快讯",
+      "platform": "亿邦动力",
+      "path": "/ebrun/news/newest",
+      "topic": "跨境电商",
+      "needsConfig": true,
+      "note": "v0.13 官方 routes.json 核验：section 参数 newest=快讯；requirePuppeteer=true，需自建配置后启用"
+    },
+    {
+      "name": "电鸭工作机会",
+      "platform": "电鸭社区",
+      "path": "/eleduck/jobs",
+      "topic": "远程工作",
+      "needsConfig": false,
+      "note": "v0.13 官方 routes.json 核验：/eleduck/jobs，topFeeds 标题招聘|电鸭社区；无强制配置"
+    },
+    {
+      "name": "电鸭独立产品分类",
+      "platform": "电鸭社区",
+      "path": "/eleduck/posts/15",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "v0.13 官方 routes.json 核验：分类表 15=独立产品；无强制配置"
+    },
+    {
+      "name": "电鸭Upwork分类",
+      "platform": "电鸭社区",
+      "path": "/eleduck/posts/23",
+      "topic": "自由职业",
+      "needsConfig": false,
+      "note": "v0.13 官方 routes.json 核验：分类表 23=Upwork；无强制配置"
+    },
+    {
+      "name": "白鲸出海资讯",
+      "platform": "白鲸出海",
+      "path": "/baijing/article",
+      "topic": "跨境电商",
+      "needsConfig": true,
+      "note": "v0.13 官方 routes.json 核验：/baijing/article，topFeeds 标题白鲸出海-资讯；features 未标注，保守标需配置"
+    },
+    {
+      "name": "出海笔记资讯",
+      "platform": "出海笔记",
+      "path": "/chuhaibiji",
+      "topic": "跨境电商",
+      "needsConfig": true,
+      "note": "v0.13 官方 routes.json 核验：/chuhaibiji/ 官方示例 /chuhaibiji；features 未标注，保守标需配置"
+    },
+    {
+      "name": "快出海资讯",
+      "platform": "快出海",
+      "path": "/kchuhai/report",
+      "topic": "跨境电商",
+      "needsConfig": true,
+      "note": "v0.13 官方 routes.json 核验：/kchuhai/report；features 未标注，保守标需配置"
+    },
+    {
+      "name": "轻松游牧远程工作列表",
+      "platform": "轻松游牧",
+      "path": "/easynomad",
+      "topic": "远程工作",
+      "needsConfig": false,
+      "note": "v0.13 官方 routes.json 核验：/easynomad/ 远程工作列表；无强制配置"
+    },
+    {
+      "name": "远程.work开发类职位",
+      "platform": "远程.work",
+      "path": "/yuancheng.work/development",
+      "topic": "远程工作",
+      "needsConfig": true,
+      "note": "v0.13 官方 routes.json 核验：分类表 development=Development；features 未标注，保守标需配置"
+    },
+    {
+      "name": "量子位大语言模型标签",
+      "platform": "量子位",
+      "path": "/qbitai/tag/大语言模型",
+      "topic": "AI变现",
+      "needsConfig": false,
+      "note": "v0.13 官方 routes.json 核验：/qbitai/tag/:tag 官方示例大语言模型；无强制配置"
+    },
+    {
+      "name": "AIbase产品发现",
+      "platform": "AIbase",
+      "path": "/aibase/discover",
+      "topic": "AI变现",
+      "needsConfig": false,
+      "note": "v0.13 官方 routes.json 核验：/aibase/discover/:id? 默认全部产品；无强制配置"
+    },
+    {
+      "name": "AI工具集每日AI资讯",
+      "platform": "AI工具集",
+      "path": "/ai-bot/daily-ai-news",
+      "topic": "AI变现",
+      "needsConfig": false,
+      "note": "v0.13 官方 routes.json 核验：/ai-bot/daily-ai-news；无强制配置"
+    },
+    {
+      "name": "Hugging Face中文博客",
+      "platform": "Hugging Face",
+      "path": "/huggingface/blog-zh",
+      "topic": "AI变现",
+      "needsConfig": false,
+      "note": "v0.13 官方 routes.json 核验：/huggingface/blog-zh；无强制配置"
+    },
+    {
+      "name": "LinkedIn远程职位",
+      "platform": "LinkedIn",
+      "path": "/linkedin/jobs/C-P/all/remote",
+      "topic": "远程工作",
+      "needsConfig": false,
+      "note": "v0.13 官方 routes.json 核验：job_types C=Contractor/P=Part Time，exp_levels all，关键词 remote；无强制配置，搞钱关键词过滤"
+    },
+    {
+      "name": "indienova独立游戏开发",
+      "platform": "indienova",
+      "path": "/indienova/development",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "v0.13 官方 routes.json 核验：type 参数 development=开发；无强制配置"
+    },
+    {
+      "name": "小宇宙半拿铁商业沉浮录",
+      "platform": "小宇宙",
+      "path": "/xiaoyuzhou/podcast/62382c1103bea1ebfffa1c00",
+      "topic": "副业",
+      "needsConfig": false,
+      "note": "v0.13 官方 routes.json 核验：topFeeds 标题半拿铁|商业沉浮录；无强制配置"
+    },
+    {
+      "name": "抖店开放平台规则变更",
+      "platform": "抖店",
+      "path": "/jinritemai/docs/21",
+      "topic": "跨境电商",
+      "needsConfig": false,
+      "note": "v0.13 官方 routes.json 核验：topFeeds 标题抖店开放平台-规则变更；无强制配置"
+    },
+    {
+      "name": "开源中国AI大模型资讯",
+      "platform": "开源中国",
+      "path": "/oschina/news/4",
+      "topic": "AI变现",
+      "needsConfig": false,
+      "note": "v0.13 官方 routes.json 核验：分类选项 4=AI & 大模型；无强制配置"
+    }
+  ]
 }

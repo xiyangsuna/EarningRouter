@@ -1,1561 +1,1876 @@
 {
- "note": "v0.12 ATS 230家逐个实测公开API（Greenhouse/Lever/Ashby），远程优先+全部岗位分层。ATS 公开职位 API 公司注册表：2026-12-12 实测 129 家候选 × Greenhouse/Lever/Ashby 三端点，只保留 HTTP 200、职位>0 且经身份复核确为目标公司的 79 家（Greenhouse 40/Ashby 38/Lever 1），实测快照职位 9584、远程 3558。jobs/remoteJobs 为验证瞬间快照会漂移，采集时实时计算；按 remoteJobs 降序排列，采集上限截断时优先保留远程岗多的公司。同名 slug 误报（Remote/Axiom/Ghost/Crisp/Neon 等非目标公司）已剔除，勿按裸 slug 猜公司。Greenhouse 远程数可能低估（只写城市名），无远程标记公司采集保留少量。",
- "companies": [
-  {
-   "company": "OpenAI",
-   "ats": "ashby",
-   "slug": "openai",
-   "jobs": 905,
-   "remoteJobs": 664
-  },
-  {
-   "company": "GitLab",
-   "ats": "greenhouse",
-   "slug": "gitlab",
-   "jobs": 229,
-   "remoteJobs": 219
-  },
-  {
-   "company": "Coinbase",
-   "ats": "greenhouse",
-   "slug": "coinbase",
-   "jobs": 243,
-   "remoteJobs": 209
-  },
-  {
-   "company": "Snowflake",
-   "ats": "ashby",
-   "slug": "snowflake",
-   "jobs": 411,
-   "remoteJobs": 185
-  },
-  {
-   "company": "Ramp",
-   "ats": "ashby",
-   "slug": "ramp",
-   "jobs": 185,
-   "remoteJobs": 169
-  },
-  {
-   "company": "Mozilla",
-   "ats": "greenhouse",
-   "slug": "mozilla",
-   "jobs": 135,
-   "remoteJobs": 135
-  },
-  {
-   "company": "Grafana Labs",
-   "ats": "greenhouse",
-   "slug": "grafanalabs",
-   "jobs": 119,
-   "remoteJobs": 119
-  },
-  {
-   "company": "Stripe",
-   "ats": "greenhouse",
-   "slug": "stripe",
-   "jobs": 734,
-   "remoteJobs": 115
-  },
-  {
-   "company": "Reddit",
-   "ats": "greenhouse",
-   "slug": "reddit",
-   "jobs": 183,
-   "remoteJobs": 113
-  },
-  {
-   "company": "Twilio",
-   "ats": "greenhouse",
-   "slug": "twilio",
-   "jobs": 109,
-   "remoteJobs": 108
-  },
-  {
-   "company": "Notion",
-   "ats": "ashby",
-   "slug": "notion",
-   "jobs": 172,
-   "remoteJobs": 105
-  },
-  {
-   "company": "Canonical",
-   "ats": "greenhouse",
-   "slug": "canonical",
-   "jobs": 320,
-   "remoteJobs": 96
-  },
-  {
-   "company": "Dropbox",
-   "ats": "greenhouse",
-   "slug": "dropbox",
-   "jobs": 91,
-   "remoteJobs": 91
-  },
-  {
-   "company": "Tailscale",
-   "ats": "greenhouse",
-   "slug": "tailscale",
-   "jobs": 90,
-   "remoteJobs": 81
-  },
-  {
-   "company": "Supabase",
-   "ats": "ashby",
-   "slug": "supabase",
-   "jobs": 80,
-   "remoteJobs": 79
-  },
-  {
-   "company": "ElevenLabs",
-   "ats": "ashby",
-   "slug": "elevenlabs",
-   "jobs": 84,
-   "remoteJobs": 74
-  },
-  {
-   "company": "Datadog",
-   "ats": "greenhouse",
-   "slug": "datadog",
-   "jobs": 405,
-   "remoteJobs": 72
-  },
-  {
-   "company": "Perplexity",
-   "ats": "ashby",
-   "slug": "perplexity",
-   "jobs": 146,
-   "remoteJobs": 72
-  },
-  {
-   "company": "1Password",
-   "ats": "ashby",
-   "slug": "1password",
-   "jobs": 64,
-   "remoteJobs": 64
-  },
-  {
-   "company": "Pinterest",
-   "ats": "greenhouse",
-   "slug": "pinterest",
-   "jobs": 131,
-   "remoteJobs": 63
-  },
-  {
-   "company": "Anthropic",
-   "ats": "greenhouse",
-   "slug": "anthropic",
-   "jobs": 718,
-   "remoteJobs": 62
-  },
-  {
-   "company": "Mercury",
-   "ats": "greenhouse",
-   "slug": "mercury",
-   "jobs": 65,
-   "remoteJobs": 57
-  },
-  {
-   "company": "ClickUp",
-   "ats": "ashby",
-   "slug": "clickup",
-   "jobs": 50,
-   "remoteJobs": 50
-  },
-  {
-   "company": "Vanta",
-   "ats": "ashby",
-   "slug": "vanta",
-   "jobs": 49,
-   "remoteJobs": 43
-  },
-  {
-   "company": "Render",
-   "ats": "ashby",
-   "slug": "render",
-   "jobs": 40,
-   "remoteJobs": 40
-  },
-  {
-   "company": "Sentry",
-   "ats": "ashby",
-   "slug": "sentry",
-   "jobs": 39,
-   "remoteJobs": 38
-  },
-  {
-   "company": "LangChain",
-   "ats": "ashby",
-   "slug": "langchain",
-   "jobs": 105,
-   "remoteJobs": 37
-  },
-  {
-   "company": "Replit",
-   "ats": "ashby",
-   "slug": "replit",
-   "jobs": 36,
-   "remoteJobs": 36
-  },
-  {
-   "company": "Linear",
-   "ats": "ashby",
-   "slug": "linear",
-   "jobs": 30,
-   "remoteJobs": 30
-  },
-  {
-   "company": "Webflow",
-   "ats": "ashby",
-   "slug": "webflow",
-   "jobs": 25,
-   "remoteJobs": 25
-  },
-  {
-   "company": "Substack",
-   "ats": "ashby",
-   "slug": "substack",
-   "jobs": 21,
-   "remoteJobs": 21
-  },
-  {
-   "company": "Bitwarden",
-   "ats": "greenhouse",
-   "slug": "bitwarden",
-   "jobs": 34,
-   "remoteJobs": 19
-  },
-  {
-   "company": "Okta",
-   "ats": "greenhouse",
-   "slug": "okta",
-   "jobs": 344,
-   "remoteJobs": 18
-  },
-  {
-   "company": "Airbnb",
-   "ats": "greenhouse",
-   "slug": "airbnb",
-   "jobs": 179,
-   "remoteJobs": 18
-  },
-  {
-   "company": "Gusto",
-   "ats": "greenhouse",
-   "slug": "gusto",
-   "jobs": 85,
-   "remoteJobs": 17
-  },
-  {
-   "company": "Wikimedia Foundation",
-   "ats": "greenhouse",
-   "slug": "wikimedia",
-   "jobs": 16,
-   "remoteJobs": 16
-  },
-  {
-   "company": "Oyster",
-   "ats": "ashby",
-   "slug": "oyster",
-   "jobs": 16,
-   "remoteJobs": 16
-  },
-  {
-   "company": "Customer.io",
-   "ats": "greenhouse",
-   "slug": "customerio",
-   "jobs": 16,
-   "remoteJobs": 16
-  },
-  {
-   "company": "Paddle",
-   "ats": "ashby",
-   "slug": "paddle",
-   "jobs": 12,
-   "remoteJobs": 12
-  },
-  {
-   "company": "PostHog",
-   "ats": "ashby",
-   "slug": "posthog",
-   "jobs": 11,
-   "remoteJobs": 11
-  },
-  {
-   "company": "Patreon",
-   "ats": "ashby",
-   "slug": "patreon",
-   "jobs": 16,
-   "remoteJobs": 10
-  },
-  {
-   "company": "Descript",
-   "ats": "greenhouse",
-   "slug": "descript",
-   "jobs": 12,
-   "remoteJobs": 10
-  },
-  {
-   "company": "CircleCI",
-   "ats": "greenhouse",
-   "slug": "circleci",
-   "jobs": 16,
-   "remoteJobs": 9
-  },
-  {
-   "company": "Resend",
-   "ats": "ashby",
-   "slug": "resend",
-   "jobs": 9,
-   "remoteJobs": 9
-  },
-  {
-   "company": "WorkOS",
-   "ats": "ashby",
-   "slug": "workos",
-   "jobs": 27,
-   "remoteJobs": 8
-  },
-  {
-   "company": "Help Scout",
-   "ats": "ashby",
-   "slug": "helpscout",
-   "jobs": 8,
-   "remoteJobs": 8
-  },
-  {
-   "company": "Kit (ConvertKit)",
-   "ats": "ashby",
-   "slug": "kit",
-   "jobs": 8,
-   "remoteJobs": 8
-  },
-  {
-   "company": "Pinecone",
-   "ats": "ashby",
-   "slug": "pinecone",
-   "jobs": 9,
-   "remoteJobs": 7
-  },
-  {
-   "company": "Zapier",
-   "ats": "ashby",
-   "slug": "zapier",
-   "jobs": 6,
-   "remoteJobs": 6
-  },
-  {
-   "company": "Discord",
-   "ats": "greenhouse",
-   "slug": "discord",
-   "jobs": 28,
-   "remoteJobs": 5
-  },
-  {
-   "company": "Airtable",
-   "ats": "greenhouse",
-   "slug": "airtable",
-   "jobs": 11,
-   "remoteJobs": 5
-  },
-  {
-   "company": "Netlify",
-   "ats": "greenhouse",
-   "slug": "netlify",
-   "jobs": 5,
-   "remoteJobs": 5
-  },
-  {
-   "company": "Trigger.dev",
-   "ats": "ashby",
-   "slug": "triggerdev",
-   "jobs": 5,
-   "remoteJobs": 5
-  },
-  {
-   "company": "Drata",
-   "ats": "ashby",
-   "slug": "drata",
-   "jobs": 5,
-   "remoteJobs": 5
-  },
-  {
-   "company": "Intercom",
-   "ats": "greenhouse",
-   "slug": "intercom",
-   "jobs": 142,
-   "remoteJobs": 4
-  },
-  {
-   "company": "Vercel",
-   "ats": "greenhouse",
-   "slug": "vercel",
-   "jobs": 77,
-   "remoteJobs": 4
-  },
-  {
-   "company": "Asana",
-   "ats": "greenhouse",
-   "slug": "asana",
-   "jobs": 116,
-   "remoteJobs": 3
-  },
-  {
-   "company": "Fastly",
-   "ats": "greenhouse",
-   "slug": "fastly",
-   "jobs": 52,
-   "remoteJobs": 3
-  },
-  {
-   "company": "PlanetScale",
-   "ats": "greenhouse",
-   "slug": "planetscale",
-   "jobs": 5,
-   "remoteJobs": 3
-  },
-  {
-   "company": "Plain",
-   "ats": "ashby",
-   "slug": "plain",
-   "jobs": 4,
-   "remoteJobs": 3
-  },
-  {
-   "company": "Runway",
-   "ats": "ashby",
-   "slug": "runway",
-   "jobs": 3,
-   "remoteJobs": 3
-  },
-  {
-   "company": "Doppler",
-   "ats": "ashby",
-   "slug": "doppler",
-   "jobs": 3,
-   "remoteJobs": 3
-  },
-  {
-   "company": "Cloudflare",
-   "ats": "greenhouse",
-   "slug": "cloudflare",
-   "jobs": 551,
-   "remoteJobs": 2
-  },
-  {
-   "company": "Together AI",
-   "ats": "greenhouse",
-   "slug": "togetherai",
-   "jobs": 83,
-   "remoteJobs": 2
-  },
-  {
-   "company": "Buffer",
-   "ats": "ashby",
-   "slug": "buffer",
-   "jobs": 2,
-   "remoteJobs": 2
-  },
-  {
-   "company": "Fly.io",
-   "ats": "lever",
-   "slug": "fly",
-   "jobs": 2,
-   "remoteJobs": 2
-  },
-  {
-   "company": "Clerk",
-   "ats": "ashby",
-   "slug": "clerk",
-   "jobs": 2,
-   "remoteJobs": 2
-  },
-  {
-   "company": "Inngest",
-   "ats": "ashby",
-   "slug": "inngest",
-   "jobs": 2,
-   "remoteJobs": 2
-  },
-  {
-   "company": "GitBook",
-   "ats": "ashby",
-   "slug": "gitbook",
-   "jobs": 2,
-   "remoteJobs": 2
-  },
-  {
-   "company": "Carta",
-   "ats": "greenhouse",
-   "slug": "carta",
-   "jobs": 64,
-   "remoteJobs": 1
-  },
-  {
-   "company": "Modal",
-   "ats": "ashby",
-   "slug": "modal",
-   "jobs": 63,
-   "remoteJobs": 1
-  },
-  {
-   "company": "Proton",
-   "ats": "greenhouse",
-   "slug": "proton",
-   "jobs": 46,
-   "remoteJobs": 1
-  },
-  {
-   "company": "MongoDB",
-   "ats": "greenhouse",
-   "slug": "mongodb",
-   "jobs": 450,
-   "remoteJobs": 0
-  },
-  {
-   "company": "Elastic",
-   "ats": "greenhouse",
-   "slug": "elastic",
-   "jobs": 347,
-   "remoteJobs": 0
-  },
-  {
-   "company": "Brex",
-   "ats": "greenhouse",
-   "slug": "brex",
-   "jobs": 285,
-   "remoteJobs": 0
-  },
-  {
-   "company": "Scale AI",
-   "ats": "greenhouse",
-   "slug": "scaleai",
-   "jobs": 162,
-   "remoteJobs": 0
-  },
-  {
-   "company": "Figma",
-   "ats": "greenhouse",
-   "slug": "figma",
-   "jobs": 147,
-   "remoteJobs": 0
-  },
-  {
-   "company": "Faire",
-   "ats": "greenhouse",
-   "slug": "faire",
-   "jobs": 71,
-   "remoteJobs": 0
-  },
-  {
-   "company": "Miro",
-   "ats": "ashby",
-   "slug": "miro",
-   "jobs": 11,
-   "remoteJobs": 0
-  },
-  {
-   "company": "Affirm",
-   "slug": "affirm",
-   "ats": "greenhouse"
-  },
-  {
-   "company": "Airwallex",
-   "slug": "airwallex",
-   "ats": "ashby"
-  },
-  {
-   "company": "ClickHouse",
-   "slug": "clickhouse",
-   "ats": "ashby"
-  },
-  {
-   "company": "Kong",
-   "slug": "kong",
-   "ats": "ashby"
-  },
-  {
-   "company": "Cohere",
-   "slug": "cohere",
-   "ats": "ashby"
-  },
-  {
-   "company": "Temporal",
-   "slug": "temporal",
-   "ats": "ashby"
-  },
-  {
-   "company": "Monzo",
-   "slug": "monzo",
-   "ats": "greenhouse"
-  },
-  {
-   "company": "Amplitude",
-   "slug": "amplitude",
-   "ats": "ashby"
-  },
-  {
-   "company": "Deepgram",
-   "slug": "deepgram",
-   "ats": "ashby"
-  },
-  {
-   "company": "Fivetran",
-   "slug": "fivetran",
-   "ats": "greenhouse"
-  },
-  {
-   "company": "LiveKit",
-   "slug": "livekit",
-   "ats": "ashby"
-  },
-  {
-   "company": "Backblaze",
-   "slug": "backblaze",
-   "ats": "greenhouse"
-  },
-  {
-   "company": "Snyk",
-   "slug": "snyk",
-   "ats": "ashby"
-  },
-  {
-   "company": "Coder",
-   "slug": "coder",
-   "ats": "ashby"
-  },
-  {
-   "company": "Ledger",
-   "slug": "ledger",
-   "ats": "ashby"
-  },
-  {
-   "company": "Alchemy",
-   "slug": "alchemy",
-   "ats": "ashby"
-  },
-  {
-   "company": "Mural",
-   "slug": "mural",
-   "ats": "ashby"
-  },
-  {
-   "company": "Airbyte",
-   "slug": "airbyte",
-   "ats": "ashby"
-  },
-  {
-   "company": "Pika",
-   "slug": "pika",
-   "ats": "ashby"
-  },
-  {
-   "company": "Railway",
-   "slug": "railway",
-   "ats": "ashby"
-  },
-  {
-   "company": "Quora",
-   "slug": "quora",
-   "ats": "ashby"
-  },
-  {
-   "company": "MotherDuck",
-   "slug": "motherduck",
-   "ats": "ashby"
-  },
-  {
-   "company": "Khan Academy",
-   "slug": "khanacademy",
-   "ats": "greenhouse"
-  },
-  {
-   "company": "Typeform",
-   "slug": "typeform",
-   "ats": "greenhouse"
-  },
-  {
-   "company": "Lattice",
-   "slug": "lattice",
-   "ats": "greenhouse"
-  },
-  {
-   "company": "Mixpanel",
-   "slug": "mixpanel",
-   "ats": "greenhouse"
-  },
-  {
-   "company": "Warp",
-   "slug": "warp",
-   "ats": "greenhouse"
-  },
-  {
-   "company": "Harvey",
-   "ats": "ashby",
-   "slug": "harvey",
-   "jobs": 337,
-   "remoteJobs": 291
-  },
-  {
-   "company": "Lyra Health",
-   "ats": "lever",
-   "slug": "lyrahealth",
-   "jobs": 398,
-   "remoteJobs": 143
-  },
-  {
-   "company": "Zscaler",
-   "ats": "greenhouse",
-   "slug": "zscaler",
-   "jobs": 348,
-   "remoteJobs": 120
-  },
-  {
-   "company": "Baseten",
-   "ats": "ashby",
-   "slug": "baseten",
-   "jobs": 112,
-   "remoteJobs": 110
-  },
-  {
-   "company": "Instacart",
-   "ats": "greenhouse",
-   "slug": "instacart",
-   "jobs": 109,
-   "remoteJobs": 107
-  },
-  {
-   "company": "Cerebras",
-   "ats": "ashby",
-   "slug": "cerebras",
-   "jobs": 113,
-   "remoteJobs": 93
-  },
-  {
-   "company": "Databricks",
-   "ats": "greenhouse",
-   "slug": "databricks",
-   "jobs": 802,
-   "remoteJobs": 91
-  },
-  {
-   "company": "n8n",
-   "ats": "ashby",
-   "slug": "n8n",
-   "jobs": 84,
-   "remoteJobs": 84
-  },
-  {
-   "company": "Nubank",
-   "ats": "ashby",
-   "slug": "nubank",
-   "jobs": 98,
-   "remoteJobs": 78
-  },
-  {
-   "company": "Headway",
-   "ats": "ashby",
-   "slug": "headway",
-   "jobs": 76,
-   "remoteJobs": 69
-  },
-  {
-   "company": "Hopper",
-   "ats": "ashby",
-   "slug": "hopper",
-   "jobs": 44,
-   "remoteJobs": 44
-  },
-  {
-   "company": "Keeper Security",
-   "ats": "greenhouse",
-   "slug": "keepersecurity",
-   "jobs": 58,
-   "remoteJobs": 41
-  },
-  {
-   "company": "Thumbtack",
-   "ats": "ashby",
-   "slug": "thumbtack",
-   "jobs": 42,
-   "remoteJobs": 41
-  },
-  {
-   "company": "Oscar Health",
-   "ats": "greenhouse",
-   "slug": "oscar",
-   "jobs": 164,
-   "remoteJobs": 37
-  },
-  {
-   "company": "Wrike",
-   "ats": "greenhouse",
-   "slug": "wrike",
-   "jobs": 57,
-   "remoteJobs": 33
-  },
-  {
-   "company": "Oura",
-   "ats": "greenhouse",
-   "slug": "oura",
-   "jobs": 105,
-   "remoteJobs": 32
-  },
-  {
-   "company": "Alma (法国 BNPL)",
-   "ats": "ashby",
-   "slug": "alma",
-   "jobs": 37,
-   "remoteJobs": 28
-  },
-  {
-   "company": "Anduril",
-   "ats": "greenhouse",
-   "slug": "andurilindustries",
-   "jobs": 2635,
-   "remoteJobs": 27
-  },
-  {
-   "company": "KAYAK",
-   "ats": "ashby",
-   "slug": "kayak",
-   "jobs": 39,
-   "remoteJobs": 26
-  },
-  {
-   "company": "Redis",
-   "ats": "ashby",
-   "slug": "redis",
-   "jobs": 28,
-   "remoteJobs": 25
-  },
-  {
-   "company": "Smartsheet",
-   "ats": "greenhouse",
-   "slug": "smartsheet",
-   "jobs": 75,
-   "remoteJobs": 24
-  },
-  {
-   "company": "Toptal",
-   "ats": "lever",
-   "slug": "toptal",
-   "jobs": 22,
-   "remoteJobs": 22
-  },
-  {
-   "company": "Iterable",
-   "ats": "ashby",
-   "slug": "iterable",
-   "jobs": 22,
-   "remoteJobs": 22
-  },
-  {
-   "company": "Neo4j",
-   "ats": "greenhouse",
-   "slug": "neo4j",
-   "jobs": 58,
-   "remoteJobs": 21
-  },
-  {
-   "company": "Sierra",
-   "ats": "ashby",
-   "slug": "sierra",
-   "jobs": 201,
-   "remoteJobs": 21
-  },
-  {
-   "company": "Astronomer",
-   "ats": "ashby",
-   "slug": "astronomer",
-   "jobs": 21,
-   "remoteJobs": 21
-  },
-  {
-   "company": "Phantom",
-   "ats": "ashby",
-   "slug": "phantom",
-   "jobs": 19,
-   "remoteJobs": 19
-  },
-  {
-   "company": "Cognition (Devin)",
-   "ats": "ashby",
-   "slug": "cognition",
-   "jobs": 147,
-   "remoteJobs": 18
-  },
-  {
-   "company": "Honeycomb",
-   "ats": "greenhouse",
-   "slug": "honeycomb",
-   "jobs": 17,
-   "remoteJobs": 17
-  },
-  {
-   "company": "LaunchDarkly",
-   "ats": "greenhouse",
-   "slug": "launchdarkly",
-   "jobs": 31,
-   "remoteJobs": 16
-  },
-  {
-   "company": "KnowBe4",
-   "ats": "greenhouse",
-   "slug": "knowbe4",
-   "jobs": 57,
-   "remoteJobs": 14
-  },
-  {
-   "company": "Decagon",
-   "ats": "ashby",
-   "slug": "decagon",
-   "jobs": 88,
-   "remoteJobs": 14
-  },
-  {
-   "company": "FullStory",
-   "ats": "ashby",
-   "slug": "fullstory",
-   "jobs": 14,
-   "remoteJobs": 13
-  },
-  {
-   "company": "Zocdoc",
-   "ats": "greenhouse",
-   "slug": "zocdoc",
-   "jobs": 66,
-   "remoteJobs": 13
-  },
-  {
-   "company": "Outreach",
-   "ats": "lever",
-   "slug": "outreach",
-   "jobs": 15,
-   "remoteJobs": 11
-  },
-  {
-   "company": "Justworks",
-   "ats": "greenhouse",
-   "slug": "justworks",
-   "jobs": 93,
-   "remoteJobs": 11
-  },
-  {
-   "company": "Cribl",
-   "ats": "ashby",
-   "slug": "cribl",
-   "jobs": 74,
-   "remoteJobs": 11
-  },
-  {
-   "company": "Nextdoor",
-   "ats": "greenhouse",
-   "slug": "nextdoor",
-   "jobs": 26,
-   "remoteJobs": 11
-  },
-  {
-   "company": "Collibra",
-   "ats": "greenhouse",
-   "slug": "collibra",
-   "jobs": 21,
-   "remoteJobs": 11
-  },
-  {
-   "company": "Anchorage Digital",
-   "ats": "lever",
-   "slug": "anchorage",
-   "jobs": 10,
-   "remoteJobs": 10
-  },
-  {
-   "company": "Consensys / MetaMask",
-   "ats": "greenhouse",
-   "slug": "consensys",
-   "jobs": 10,
-   "remoteJobs": 10
-  },
-  {
-   "company": "Character.AI",
-   "ats": "ashby",
-   "slug": "character",
-   "jobs": 13,
-   "remoteJobs": 10
-  },
-  {
-   "company": "FourKites",
-   "ats": "greenhouse",
-   "slug": "fourkites",
-   "jobs": 12,
-   "remoteJobs": 10
-  },
-  {
-   "company": "Monte Carlo",
-   "ats": "ashby",
-   "slug": "montecarlodata",
-   "jobs": 10,
-   "remoteJobs": 10
-  },
-  {
-   "company": "Ro",
-   "ats": "lever",
-   "slug": "ro",
-   "jobs": 54,
-   "remoteJobs": 9
-  },
-  {
-   "company": "Karat",
-   "ats": "greenhouse",
-   "slug": "karat",
-   "jobs": 9,
-   "remoteJobs": 9
-  },
-  {
-   "company": "Matillion",
-   "ats": "lever",
-   "slug": "matillion",
-   "jobs": 17,
-   "remoteJobs": 9
-  },
-  {
-   "company": "Salesloft",
-   "ats": "greenhouse",
-   "slug": "salesloft",
-   "jobs": 17,
-   "remoteJobs": 8
-  },
-  {
-   "company": "Firecrawl",
-   "ats": "ashby",
-   "slug": "firecrawl",
-   "jobs": 13,
-   "remoteJobs": 8
-  },
-  {
-   "company": "Doximity",
-   "ats": "greenhouse",
-   "slug": "doximity",
-   "jobs": 13,
-   "remoteJobs": 8
-  },
-  {
-   "company": "Flexport",
-   "ats": "greenhouse",
-   "slug": "flexport",
-   "jobs": 227,
-   "remoteJobs": 8
-  },
-  {
-   "company": "Easyship",
-   "ats": "greenhouse",
-   "slug": "easyship",
-   "jobs": 21,
-   "remoteJobs": 8
-  },
-  {
-   "company": "Atlan",
-   "ats": "ashby",
-   "slug": "atlan",
-   "jobs": 9,
-   "remoteJobs": 8
-  },
-  {
-   "company": "Braze",
-   "ats": "greenhouse",
-   "slug": "braze",
-   "jobs": 398,
-   "remoteJobs": 7
-  },
-  {
-   "company": "Gong",
-   "ats": "greenhouse",
-   "slug": "gongio",
-   "jobs": 69,
-   "remoteJobs": 6
-  },
-  {
-   "company": "15Five",
-   "ats": "lever",
-   "slug": "15five",
-   "jobs": 6,
-   "remoteJobs": 6
-  },
-  {
-   "company": "Via",
-   "ats": "greenhouse",
-   "slug": "via",
-   "jobs": 180,
-   "remoteJobs": 6
-  },
-  {
-   "company": "Roblox",
-   "ats": "greenhouse",
-   "slug": "roblox",
-   "jobs": 259,
-   "remoteJobs": 5
-  },
-  {
-   "company": "Algolia",
-   "ats": "greenhouse",
-   "slug": "algolia",
-   "jobs": 24,
-   "remoteJobs": 5
-  },
-  {
-   "company": "E2B",
-   "ats": "ashby",
-   "slug": "e2b",
-   "jobs": 19,
-   "remoteJobs": 5
-  },
-  {
-   "company": "LlamaIndex",
-   "ats": "ashby",
-   "slug": "llamaindex",
-   "jobs": 5,
-   "remoteJobs": 5
-  },
-  {
-   "company": "Midjourney",
-   "ats": "ashby",
-   "slug": "midjourney",
-   "jobs": 12,
-   "remoteJobs": 5
-  },
-  {
-   "company": "Gemini",
-   "ats": "greenhouse",
-   "slug": "gemini",
-   "jobs": 5,
-   "remoteJobs": 4
-  },
-  {
-   "company": "WHOOP",
-   "ats": "ashby",
-   "slug": "whoop",
-   "jobs": 101,
-   "remoteJobs": 4
-  },
-  {
-   "company": "HackerRank",
-   "ats": "greenhouse",
-   "slug": "hackerrank",
-   "jobs": 30,
-   "remoteJobs": 4
-  },
-  {
-   "company": "Thinkific",
-   "ats": "ashby",
-   "slug": "thinkific",
-   "jobs": 4,
-   "remoteJobs": 4
-  },
-  {
-   "company": "Twingate",
-   "ats": "lever",
-   "slug": "twingate",
-   "jobs": 3,
-   "remoteJobs": 3
-  },
-  {
-   "company": "BitGo",
-   "ats": "greenhouse",
-   "slug": "bitgo",
-   "jobs": 52,
-   "remoteJobs": 3
-  },
-  {
-   "company": "Tavily",
-   "ats": "greenhouse",
-   "slug": "tavily",
-   "jobs": 13,
-   "remoteJobs": 3
-  },
-  {
-   "company": "Prefect",
-   "ats": "ashby",
-   "slug": "prefect",
-   "jobs": 4,
-   "remoteJobs": 3
-  },
-  {
-   "company": "TestGorilla",
-   "ats": "ashby",
-   "slug": "testgorilla",
-   "jobs": 3,
-   "remoteJobs": 3
-  },
-  {
-   "company": "Chime",
-   "ats": "greenhouse",
-   "slug": "chime",
-   "jobs": 74,
-   "remoteJobs": 2
-  },
-  {
-   "company": "Block",
-   "ats": "greenhouse",
-   "slug": "block",
-   "jobs": 187,
-   "remoteJobs": 2
-  },
-  {
-   "company": "Cloudinary",
-   "ats": "lever",
-   "slug": "cloudinary",
-   "jobs": 12,
-   "remoteJobs": 2
-  },
-  {
-   "company": "Descope",
-   "ats": "greenhouse",
-   "slug": "descope",
-   "jobs": 8,
-   "remoteJobs": 2
-  },
-  {
-   "company": "Pendo",
-   "ats": "greenhouse",
-   "slug": "pendo",
-   "jobs": 19,
-   "remoteJobs": 2
-  },
-  {
-   "company": "Huntress",
-   "ats": "greenhouse",
-   "slug": "huntress",
-   "jobs": 49,
-   "remoteJobs": 2
-  },
-  {
-   "company": "OpenSea",
-   "ats": "ashby",
-   "slug": "opensea",
-   "jobs": 2,
-   "remoteJobs": 2
-  },
-  {
-   "company": "StackBlitz (Bolt.new)",
-   "ats": "greenhouse",
-   "slug": "stackblitz",
-   "jobs": 2,
-   "remoteJobs": 2
-  },
-  {
-   "company": "Weaviate",
-   "ats": "ashby",
-   "slug": "weaviate",
-   "jobs": 2,
-   "remoteJobs": 2
-  },
-  {
-   "company": "Turing",
-   "ats": "greenhouse",
-   "slug": "turing",
-   "jobs": 30,
-   "remoteJobs": 2
-  },
-  {
-   "company": "Klaviyo",
-   "ats": "greenhouse",
-   "slug": "klaviyo",
-   "jobs": 126,
-   "remoteJobs": 2
-  },
-  {
-   "company": "Duolingo",
-   "ats": "greenhouse",
-   "slug": "duolingo",
-   "jobs": 62,
-   "remoteJobs": 1
-  },
-  {
-   "company": "Lucid",
-   "ats": "greenhouse",
-   "slug": "lucidsoftware",
-   "jobs": 19,
-   "remoteJobs": 1
-  },
-  {
-   "company": "Squarespace",
-   "ats": "greenhouse",
-   "slug": "squarespace",
-   "jobs": 22,
-   "remoteJobs": 1
-  },
-  {
-   "company": "Calendly",
-   "ats": "greenhouse",
-   "slug": "calendly",
-   "jobs": 2,
-   "remoteJobs": 1
-  },
-  {
-   "company": "Mux",
-   "ats": "ashby",
-   "slug": "mux",
-   "jobs": 1,
-   "remoteJobs": 1
-  },
-  {
-   "company": "Cockroach Labs",
-   "ats": "greenhouse",
-   "slug": "cockroachlabs",
-   "jobs": 7,
-   "remoteJobs": 1
-  },
-  {
-   "company": "Neon",
-   "ats": "ashby",
-   "slug": "neon",
-   "jobs": 1,
-   "remoteJobs": 1
-  },
-  {
-   "company": "LogRocket",
-   "ats": "lever",
-   "slug": "logrocket",
-   "jobs": 8,
-   "remoteJobs": 1
-  },
-  {
-   "company": "Expel",
-   "ats": "greenhouse",
-   "slug": "expel",
-   "jobs": 3,
-   "remoteJobs": 1
-  },
-  {
-   "company": "Dune",
-   "ats": "ashby",
-   "slug": "dune",
-   "jobs": 1,
-   "remoteJobs": 1
-  },
-  {
-   "company": "AssemblyAI",
-   "ats": "greenhouse",
-   "slug": "assemblyai",
-   "jobs": 17,
-   "remoteJobs": 1
-  },
-  {
-   "company": "Otter.ai",
-   "ats": "greenhouse",
-   "slug": "otterai",
-   "jobs": 14,
-   "remoteJobs": 1
-  },
-  {
-   "company": "Stability AI",
-   "ats": "greenhouse",
-   "slug": "stabilityai",
-   "jobs": 5,
-   "remoteJobs": 1
-  },
-  {
-   "company": "Calm",
-   "ats": "greenhouse",
-   "slug": "calm",
-   "jobs": 1,
-   "remoteJobs": 1
-  },
-  {
-   "company": "Rover",
-   "ats": "lever",
-   "slug": "rover",
-   "jobs": 11,
-   "remoteJobs": 1
-  },
-  {
-   "company": "Upwork",
-   "ats": "greenhouse",
-   "slug": "upwork",
-   "jobs": 3,
-   "remoteJobs": 1
-  },
-  {
-   "company": "Andela",
-   "ats": "ashby",
-   "slug": "andela",
-   "jobs": 1,
-   "remoteJobs": 1
-  },
-  {
-   "company": "Palantir",
-   "ats": "lever",
-   "slug": "palantir",
-   "jobs": 309,
-   "remoteJobs": 1
-  },
-  {
-   "company": "project44",
-   "ats": "greenhouse",
-   "slug": "project44",
-   "jobs": 12,
-   "remoteJobs": 1
-  },
-  {
-   "company": "ActiveCampaign",
-   "ats": "lever",
-   "slug": "activecampaign",
-   "jobs": 8,
-   "remoteJobs": 1
-  },
-  {
-   "company": "Hightouch",
-   "ats": "ashby",
-   "slug": "hightouch",
-   "jobs": 1,
-   "remoteJobs": 1
-  },
-  {
-   "company": "Lyft",
-   "ats": "greenhouse",
-   "slug": "lyft",
-   "jobs": 147,
-   "remoteJobs": 0
-  },
-  {
-   "company": "Robinhood",
-   "ats": "greenhouse",
-   "slug": "robinhood",
-   "jobs": 188,
-   "remoteJobs": 0
-  },
-  {
-   "company": "SoFi",
-   "ats": "greenhouse",
-   "slug": "sofi",
-   "jobs": 60,
-   "remoteJobs": 0
-  },
-  {
-   "company": "Epic Games",
-   "ats": "greenhouse",
-   "slug": "epicgames",
-   "jobs": 106,
-   "remoteJobs": 0
-  },
-  {
-   "company": "Riot Games",
-   "ats": "greenhouse",
-   "slug": "riotgames",
-   "jobs": 196,
-   "remoteJobs": 0
-  },
-  {
-   "company": "Coursera",
-   "ats": "greenhouse",
-   "slug": "coursera",
-   "jobs": 44,
-   "remoteJobs": 0
-  },
-  {
-   "company": "Culture Amp",
-   "ats": "greenhouse",
-   "slug": "cultureamp",
-   "jobs": 18,
-   "remoteJobs": 0
-  },
-  {
-   "company": "Dashlane",
-   "ats": "greenhouse",
-   "slug": "dashlane",
-   "jobs": 20,
-   "remoteJobs": 0
-  },
-  {
-   "company": "New Relic",
-   "ats": "greenhouse",
-   "slug": "newrelic",
-   "jobs": 42,
-   "remoteJobs": 0
-  },
-  {
-   "company": "N26",
-   "ats": "greenhouse",
-   "slug": "n26",
-   "jobs": 27,
-   "remoteJobs": 0
-  },
-  {
-   "company": "Adyen",
-   "ats": "greenhouse",
-   "slug": "adyen",
-   "jobs": 239,
-   "remoteJobs": 0
-  },
-  {
-   "company": "Fireblocks",
-   "ats": "greenhouse",
-   "slug": "fireblocks",
-   "jobs": 36,
-   "remoteJobs": 0
-  },
-  {
-   "company": "Exa",
-   "ats": "ashby",
-   "slug": "exa",
-   "jobs": 73,
-   "remoteJobs": 0
-  },
-  {
-   "company": "Gumloop",
-   "ats": "ashby",
-   "slug": "gumloop",
-   "jobs": 10,
-   "remoteJobs": 0
-  },
-  {
-   "company": "Granola",
-   "ats": "ashby",
-   "slug": "granola",
-   "jobs": 24,
-   "remoteJobs": 0
-  },
-  {
-   "company": "Careem",
-   "ats": "greenhouse",
-   "slug": "careem",
-   "jobs": 8,
-   "remoteJobs": 0
-  },
-  {
-   "company": "Twitch",
-   "ats": "greenhouse",
-   "slug": "twitch",
-   "jobs": 50,
-   "remoteJobs": 0
-  },
-  {
-   "company": "Deliveroo",
-   "ats": "greenhouse",
-   "slug": "deliveroo",
-   "jobs": 186,
-   "remoteJobs": 0
-  },
-  {
-   "company": "Tripadvisor",
-   "ats": "greenhouse",
-   "slug": "tripadvisor",
-   "jobs": 20,
-   "remoteJobs": 0
-  },
-  {
-   "company": "Match Group",
-   "ats": "lever",
-   "slug": "matchgroup",
-   "jobs": 73,
-   "remoteJobs": 0
-  },
-  {
-   "company": "Attentive",
-   "ats": "greenhouse",
-   "slug": "attentive",
-   "jobs": 34,
-   "remoteJobs": 0
-  }
- ]
+  "note": "v0.13 ATS 275家（新增45家，2026-12-13 逐个实测 Greenhouse/Lever/Ashby 公开 API 200 且职位>0，并以 Greenhouse board name / Ashby·Lever 职位页标题复核公司身份，剔除同名误报如 Wise 场销、Remote 通用装配、Crisp 荷兰商超、Glide 非营利、Lovable 意大利站、Orchard Robotics、Co-Star 占星应用等；jobs/remoteJobs 为核验瞬间快照）。ATS 公开职位 API 公司注册表：2026-12-12 实测 129 家候选 × Greenhouse/Lever/Ashby 三端点，只保留 HTTP 200、职位>0 且经身份复核确为目标公司的 79 家（Greenhouse 40/Ashby 38/Lever 1），实测快照职位 9584、远程 3558。jobs/remoteJobs 为验证瞬间快照会漂移，采集时实时计算；按 remoteJobs 降序排列，采集上限截断时优先保留远程岗多的公司。同名 slug 误报（Remote/Axiom/Ghost/Crisp/Neon 等非目标公司）已剔除，勿按裸 slug 猜公司。Greenhouse 远程数可能低估（只写城市名），无远程标记公司采集保留少量。",
+  "companies": [
+    {
+      "company": "OpenAI",
+      "ats": "ashby",
+      "slug": "openai",
+      "jobs": 905,
+      "remoteJobs": 664
+    },
+    {
+      "company": "GitLab",
+      "ats": "greenhouse",
+      "slug": "gitlab",
+      "jobs": 229,
+      "remoteJobs": 219
+    },
+    {
+      "company": "Coinbase",
+      "ats": "greenhouse",
+      "slug": "coinbase",
+      "jobs": 243,
+      "remoteJobs": 209
+    },
+    {
+      "company": "Snowflake",
+      "ats": "ashby",
+      "slug": "snowflake",
+      "jobs": 411,
+      "remoteJobs": 185
+    },
+    {
+      "company": "Ramp",
+      "ats": "ashby",
+      "slug": "ramp",
+      "jobs": 185,
+      "remoteJobs": 169
+    },
+    {
+      "company": "Mozilla",
+      "ats": "greenhouse",
+      "slug": "mozilla",
+      "jobs": 135,
+      "remoteJobs": 135
+    },
+    {
+      "company": "Grafana Labs",
+      "ats": "greenhouse",
+      "slug": "grafanalabs",
+      "jobs": 119,
+      "remoteJobs": 119
+    },
+    {
+      "company": "Stripe",
+      "ats": "greenhouse",
+      "slug": "stripe",
+      "jobs": 734,
+      "remoteJobs": 115
+    },
+    {
+      "company": "Reddit",
+      "ats": "greenhouse",
+      "slug": "reddit",
+      "jobs": 183,
+      "remoteJobs": 113
+    },
+    {
+      "company": "Twilio",
+      "ats": "greenhouse",
+      "slug": "twilio",
+      "jobs": 109,
+      "remoteJobs": 108
+    },
+    {
+      "company": "Notion",
+      "ats": "ashby",
+      "slug": "notion",
+      "jobs": 172,
+      "remoteJobs": 105
+    },
+    {
+      "company": "Canonical",
+      "ats": "greenhouse",
+      "slug": "canonical",
+      "jobs": 320,
+      "remoteJobs": 96
+    },
+    {
+      "company": "Dropbox",
+      "ats": "greenhouse",
+      "slug": "dropbox",
+      "jobs": 91,
+      "remoteJobs": 91
+    },
+    {
+      "company": "Tailscale",
+      "ats": "greenhouse",
+      "slug": "tailscale",
+      "jobs": 90,
+      "remoteJobs": 81
+    },
+    {
+      "company": "Supabase",
+      "ats": "ashby",
+      "slug": "supabase",
+      "jobs": 80,
+      "remoteJobs": 79
+    },
+    {
+      "company": "ElevenLabs",
+      "ats": "ashby",
+      "slug": "elevenlabs",
+      "jobs": 84,
+      "remoteJobs": 74
+    },
+    {
+      "company": "Datadog",
+      "ats": "greenhouse",
+      "slug": "datadog",
+      "jobs": 405,
+      "remoteJobs": 72
+    },
+    {
+      "company": "Perplexity",
+      "ats": "ashby",
+      "slug": "perplexity",
+      "jobs": 146,
+      "remoteJobs": 72
+    },
+    {
+      "company": "1Password",
+      "ats": "ashby",
+      "slug": "1password",
+      "jobs": 64,
+      "remoteJobs": 64
+    },
+    {
+      "company": "Pinterest",
+      "ats": "greenhouse",
+      "slug": "pinterest",
+      "jobs": 131,
+      "remoteJobs": 63
+    },
+    {
+      "company": "Anthropic",
+      "ats": "greenhouse",
+      "slug": "anthropic",
+      "jobs": 718,
+      "remoteJobs": 62
+    },
+    {
+      "company": "Mercury",
+      "ats": "greenhouse",
+      "slug": "mercury",
+      "jobs": 65,
+      "remoteJobs": 57
+    },
+    {
+      "company": "ClickUp",
+      "ats": "ashby",
+      "slug": "clickup",
+      "jobs": 50,
+      "remoteJobs": 50
+    },
+    {
+      "company": "Vanta",
+      "ats": "ashby",
+      "slug": "vanta",
+      "jobs": 49,
+      "remoteJobs": 43
+    },
+    {
+      "company": "Render",
+      "ats": "ashby",
+      "slug": "render",
+      "jobs": 40,
+      "remoteJobs": 40
+    },
+    {
+      "company": "Sentry",
+      "ats": "ashby",
+      "slug": "sentry",
+      "jobs": 39,
+      "remoteJobs": 38
+    },
+    {
+      "company": "LangChain",
+      "ats": "ashby",
+      "slug": "langchain",
+      "jobs": 105,
+      "remoteJobs": 37
+    },
+    {
+      "company": "Replit",
+      "ats": "ashby",
+      "slug": "replit",
+      "jobs": 36,
+      "remoteJobs": 36
+    },
+    {
+      "company": "Linear",
+      "ats": "ashby",
+      "slug": "linear",
+      "jobs": 30,
+      "remoteJobs": 30
+    },
+    {
+      "company": "Webflow",
+      "ats": "ashby",
+      "slug": "webflow",
+      "jobs": 25,
+      "remoteJobs": 25
+    },
+    {
+      "company": "Substack",
+      "ats": "ashby",
+      "slug": "substack",
+      "jobs": 21,
+      "remoteJobs": 21
+    },
+    {
+      "company": "Bitwarden",
+      "ats": "greenhouse",
+      "slug": "bitwarden",
+      "jobs": 34,
+      "remoteJobs": 19
+    },
+    {
+      "company": "Okta",
+      "ats": "greenhouse",
+      "slug": "okta",
+      "jobs": 344,
+      "remoteJobs": 18
+    },
+    {
+      "company": "Airbnb",
+      "ats": "greenhouse",
+      "slug": "airbnb",
+      "jobs": 179,
+      "remoteJobs": 18
+    },
+    {
+      "company": "Gusto",
+      "ats": "greenhouse",
+      "slug": "gusto",
+      "jobs": 85,
+      "remoteJobs": 17
+    },
+    {
+      "company": "Wikimedia Foundation",
+      "ats": "greenhouse",
+      "slug": "wikimedia",
+      "jobs": 16,
+      "remoteJobs": 16
+    },
+    {
+      "company": "Oyster",
+      "ats": "ashby",
+      "slug": "oyster",
+      "jobs": 16,
+      "remoteJobs": 16
+    },
+    {
+      "company": "Customer.io",
+      "ats": "greenhouse",
+      "slug": "customerio",
+      "jobs": 16,
+      "remoteJobs": 16
+    },
+    {
+      "company": "Paddle",
+      "ats": "ashby",
+      "slug": "paddle",
+      "jobs": 12,
+      "remoteJobs": 12
+    },
+    {
+      "company": "PostHog",
+      "ats": "ashby",
+      "slug": "posthog",
+      "jobs": 11,
+      "remoteJobs": 11
+    },
+    {
+      "company": "Patreon",
+      "ats": "ashby",
+      "slug": "patreon",
+      "jobs": 16,
+      "remoteJobs": 10
+    },
+    {
+      "company": "Descript",
+      "ats": "greenhouse",
+      "slug": "descript",
+      "jobs": 12,
+      "remoteJobs": 10
+    },
+    {
+      "company": "CircleCI",
+      "ats": "greenhouse",
+      "slug": "circleci",
+      "jobs": 16,
+      "remoteJobs": 9
+    },
+    {
+      "company": "Resend",
+      "ats": "ashby",
+      "slug": "resend",
+      "jobs": 9,
+      "remoteJobs": 9
+    },
+    {
+      "company": "WorkOS",
+      "ats": "ashby",
+      "slug": "workos",
+      "jobs": 27,
+      "remoteJobs": 8
+    },
+    {
+      "company": "Help Scout",
+      "ats": "ashby",
+      "slug": "helpscout",
+      "jobs": 8,
+      "remoteJobs": 8
+    },
+    {
+      "company": "Kit (ConvertKit)",
+      "ats": "ashby",
+      "slug": "kit",
+      "jobs": 8,
+      "remoteJobs": 8
+    },
+    {
+      "company": "Pinecone",
+      "ats": "ashby",
+      "slug": "pinecone",
+      "jobs": 9,
+      "remoteJobs": 7
+    },
+    {
+      "company": "Zapier",
+      "ats": "ashby",
+      "slug": "zapier",
+      "jobs": 6,
+      "remoteJobs": 6
+    },
+    {
+      "company": "Discord",
+      "ats": "greenhouse",
+      "slug": "discord",
+      "jobs": 28,
+      "remoteJobs": 5
+    },
+    {
+      "company": "Airtable",
+      "ats": "greenhouse",
+      "slug": "airtable",
+      "jobs": 11,
+      "remoteJobs": 5
+    },
+    {
+      "company": "Netlify",
+      "ats": "greenhouse",
+      "slug": "netlify",
+      "jobs": 5,
+      "remoteJobs": 5
+    },
+    {
+      "company": "Trigger.dev",
+      "ats": "ashby",
+      "slug": "triggerdev",
+      "jobs": 5,
+      "remoteJobs": 5
+    },
+    {
+      "company": "Drata",
+      "ats": "ashby",
+      "slug": "drata",
+      "jobs": 5,
+      "remoteJobs": 5
+    },
+    {
+      "company": "Intercom",
+      "ats": "greenhouse",
+      "slug": "intercom",
+      "jobs": 142,
+      "remoteJobs": 4
+    },
+    {
+      "company": "Vercel",
+      "ats": "greenhouse",
+      "slug": "vercel",
+      "jobs": 77,
+      "remoteJobs": 4
+    },
+    {
+      "company": "Asana",
+      "ats": "greenhouse",
+      "slug": "asana",
+      "jobs": 116,
+      "remoteJobs": 3
+    },
+    {
+      "company": "Fastly",
+      "ats": "greenhouse",
+      "slug": "fastly",
+      "jobs": 52,
+      "remoteJobs": 3
+    },
+    {
+      "company": "PlanetScale",
+      "ats": "greenhouse",
+      "slug": "planetscale",
+      "jobs": 5,
+      "remoteJobs": 3
+    },
+    {
+      "company": "Plain",
+      "ats": "ashby",
+      "slug": "plain",
+      "jobs": 4,
+      "remoteJobs": 3
+    },
+    {
+      "company": "Runway",
+      "ats": "ashby",
+      "slug": "runway",
+      "jobs": 3,
+      "remoteJobs": 3
+    },
+    {
+      "company": "Doppler",
+      "ats": "ashby",
+      "slug": "doppler",
+      "jobs": 3,
+      "remoteJobs": 3
+    },
+    {
+      "company": "Cloudflare",
+      "ats": "greenhouse",
+      "slug": "cloudflare",
+      "jobs": 551,
+      "remoteJobs": 2
+    },
+    {
+      "company": "Together AI",
+      "ats": "greenhouse",
+      "slug": "togetherai",
+      "jobs": 83,
+      "remoteJobs": 2
+    },
+    {
+      "company": "Buffer",
+      "ats": "ashby",
+      "slug": "buffer",
+      "jobs": 2,
+      "remoteJobs": 2
+    },
+    {
+      "company": "Fly.io",
+      "ats": "lever",
+      "slug": "fly",
+      "jobs": 2,
+      "remoteJobs": 2
+    },
+    {
+      "company": "Clerk",
+      "ats": "ashby",
+      "slug": "clerk",
+      "jobs": 2,
+      "remoteJobs": 2
+    },
+    {
+      "company": "Inngest",
+      "ats": "ashby",
+      "slug": "inngest",
+      "jobs": 2,
+      "remoteJobs": 2
+    },
+    {
+      "company": "GitBook",
+      "ats": "ashby",
+      "slug": "gitbook",
+      "jobs": 2,
+      "remoteJobs": 2
+    },
+    {
+      "company": "Carta",
+      "ats": "greenhouse",
+      "slug": "carta",
+      "jobs": 64,
+      "remoteJobs": 1
+    },
+    {
+      "company": "Modal",
+      "ats": "ashby",
+      "slug": "modal",
+      "jobs": 63,
+      "remoteJobs": 1
+    },
+    {
+      "company": "Proton",
+      "ats": "greenhouse",
+      "slug": "proton",
+      "jobs": 46,
+      "remoteJobs": 1
+    },
+    {
+      "company": "MongoDB",
+      "ats": "greenhouse",
+      "slug": "mongodb",
+      "jobs": 450,
+      "remoteJobs": 0
+    },
+    {
+      "company": "Elastic",
+      "ats": "greenhouse",
+      "slug": "elastic",
+      "jobs": 347,
+      "remoteJobs": 0
+    },
+    {
+      "company": "Brex",
+      "ats": "greenhouse",
+      "slug": "brex",
+      "jobs": 285,
+      "remoteJobs": 0
+    },
+    {
+      "company": "Scale AI",
+      "ats": "greenhouse",
+      "slug": "scaleai",
+      "jobs": 162,
+      "remoteJobs": 0
+    },
+    {
+      "company": "Figma",
+      "ats": "greenhouse",
+      "slug": "figma",
+      "jobs": 147,
+      "remoteJobs": 0
+    },
+    {
+      "company": "Faire",
+      "ats": "greenhouse",
+      "slug": "faire",
+      "jobs": 71,
+      "remoteJobs": 0
+    },
+    {
+      "company": "Miro",
+      "ats": "ashby",
+      "slug": "miro",
+      "jobs": 11,
+      "remoteJobs": 0
+    },
+    {
+      "company": "Affirm",
+      "slug": "affirm",
+      "ats": "greenhouse"
+    },
+    {
+      "company": "Airwallex",
+      "slug": "airwallex",
+      "ats": "ashby"
+    },
+    {
+      "company": "ClickHouse",
+      "slug": "clickhouse",
+      "ats": "ashby"
+    },
+    {
+      "company": "Kong",
+      "slug": "kong",
+      "ats": "ashby"
+    },
+    {
+      "company": "Cohere",
+      "slug": "cohere",
+      "ats": "ashby"
+    },
+    {
+      "company": "Temporal",
+      "slug": "temporal",
+      "ats": "ashby"
+    },
+    {
+      "company": "Monzo",
+      "slug": "monzo",
+      "ats": "greenhouse"
+    },
+    {
+      "company": "Amplitude",
+      "slug": "amplitude",
+      "ats": "ashby"
+    },
+    {
+      "company": "Deepgram",
+      "slug": "deepgram",
+      "ats": "ashby"
+    },
+    {
+      "company": "Fivetran",
+      "slug": "fivetran",
+      "ats": "greenhouse"
+    },
+    {
+      "company": "LiveKit",
+      "slug": "livekit",
+      "ats": "ashby"
+    },
+    {
+      "company": "Backblaze",
+      "slug": "backblaze",
+      "ats": "greenhouse"
+    },
+    {
+      "company": "Snyk",
+      "slug": "snyk",
+      "ats": "ashby"
+    },
+    {
+      "company": "Coder",
+      "slug": "coder",
+      "ats": "ashby"
+    },
+    {
+      "company": "Ledger",
+      "slug": "ledger",
+      "ats": "ashby"
+    },
+    {
+      "company": "Alchemy",
+      "slug": "alchemy",
+      "ats": "ashby"
+    },
+    {
+      "company": "Mural",
+      "slug": "mural",
+      "ats": "ashby"
+    },
+    {
+      "company": "Airbyte",
+      "slug": "airbyte",
+      "ats": "ashby"
+    },
+    {
+      "company": "Pika",
+      "slug": "pika",
+      "ats": "ashby"
+    },
+    {
+      "company": "Railway",
+      "slug": "railway",
+      "ats": "ashby"
+    },
+    {
+      "company": "Quora",
+      "slug": "quora",
+      "ats": "ashby"
+    },
+    {
+      "company": "MotherDuck",
+      "slug": "motherduck",
+      "ats": "ashby"
+    },
+    {
+      "company": "Khan Academy",
+      "slug": "khanacademy",
+      "ats": "greenhouse"
+    },
+    {
+      "company": "Typeform",
+      "slug": "typeform",
+      "ats": "greenhouse"
+    },
+    {
+      "company": "Lattice",
+      "slug": "lattice",
+      "ats": "greenhouse"
+    },
+    {
+      "company": "Mixpanel",
+      "slug": "mixpanel",
+      "ats": "greenhouse"
+    },
+    {
+      "company": "Warp",
+      "slug": "warp",
+      "ats": "greenhouse"
+    },
+    {
+      "company": "Harvey",
+      "ats": "ashby",
+      "slug": "harvey",
+      "jobs": 337,
+      "remoteJobs": 291
+    },
+    {
+      "company": "Lyra Health",
+      "ats": "lever",
+      "slug": "lyrahealth",
+      "jobs": 398,
+      "remoteJobs": 143
+    },
+    {
+      "company": "Zscaler",
+      "ats": "greenhouse",
+      "slug": "zscaler",
+      "jobs": 348,
+      "remoteJobs": 120
+    },
+    {
+      "company": "Baseten",
+      "ats": "ashby",
+      "slug": "baseten",
+      "jobs": 112,
+      "remoteJobs": 110
+    },
+    {
+      "company": "Instacart",
+      "ats": "greenhouse",
+      "slug": "instacart",
+      "jobs": 109,
+      "remoteJobs": 107
+    },
+    {
+      "company": "Cerebras",
+      "ats": "ashby",
+      "slug": "cerebras",
+      "jobs": 113,
+      "remoteJobs": 93
+    },
+    {
+      "company": "Databricks",
+      "ats": "greenhouse",
+      "slug": "databricks",
+      "jobs": 802,
+      "remoteJobs": 91
+    },
+    {
+      "company": "n8n",
+      "ats": "ashby",
+      "slug": "n8n",
+      "jobs": 84,
+      "remoteJobs": 84
+    },
+    {
+      "company": "Nubank",
+      "ats": "ashby",
+      "slug": "nubank",
+      "jobs": 98,
+      "remoteJobs": 78
+    },
+    {
+      "company": "Headway",
+      "ats": "ashby",
+      "slug": "headway",
+      "jobs": 76,
+      "remoteJobs": 69
+    },
+    {
+      "company": "Hopper",
+      "ats": "ashby",
+      "slug": "hopper",
+      "jobs": 44,
+      "remoteJobs": 44
+    },
+    {
+      "company": "Keeper Security",
+      "ats": "greenhouse",
+      "slug": "keepersecurity",
+      "jobs": 58,
+      "remoteJobs": 41
+    },
+    {
+      "company": "Thumbtack",
+      "ats": "ashby",
+      "slug": "thumbtack",
+      "jobs": 42,
+      "remoteJobs": 41
+    },
+    {
+      "company": "Oscar Health",
+      "ats": "greenhouse",
+      "slug": "oscar",
+      "jobs": 164,
+      "remoteJobs": 37
+    },
+    {
+      "company": "Wrike",
+      "ats": "greenhouse",
+      "slug": "wrike",
+      "jobs": 57,
+      "remoteJobs": 33
+    },
+    {
+      "company": "Oura",
+      "ats": "greenhouse",
+      "slug": "oura",
+      "jobs": 105,
+      "remoteJobs": 32
+    },
+    {
+      "company": "Alma (法国 BNPL)",
+      "ats": "ashby",
+      "slug": "alma",
+      "jobs": 37,
+      "remoteJobs": 28
+    },
+    {
+      "company": "Anduril",
+      "ats": "greenhouse",
+      "slug": "andurilindustries",
+      "jobs": 2635,
+      "remoteJobs": 27
+    },
+    {
+      "company": "KAYAK",
+      "ats": "ashby",
+      "slug": "kayak",
+      "jobs": 39,
+      "remoteJobs": 26
+    },
+    {
+      "company": "Redis",
+      "ats": "ashby",
+      "slug": "redis",
+      "jobs": 28,
+      "remoteJobs": 25
+    },
+    {
+      "company": "Smartsheet",
+      "ats": "greenhouse",
+      "slug": "smartsheet",
+      "jobs": 75,
+      "remoteJobs": 24
+    },
+    {
+      "company": "Toptal",
+      "ats": "lever",
+      "slug": "toptal",
+      "jobs": 22,
+      "remoteJobs": 22
+    },
+    {
+      "company": "Iterable",
+      "ats": "ashby",
+      "slug": "iterable",
+      "jobs": 22,
+      "remoteJobs": 22
+    },
+    {
+      "company": "Neo4j",
+      "ats": "greenhouse",
+      "slug": "neo4j",
+      "jobs": 58,
+      "remoteJobs": 21
+    },
+    {
+      "company": "Sierra",
+      "ats": "ashby",
+      "slug": "sierra",
+      "jobs": 201,
+      "remoteJobs": 21
+    },
+    {
+      "company": "Astronomer",
+      "ats": "ashby",
+      "slug": "astronomer",
+      "jobs": 21,
+      "remoteJobs": 21
+    },
+    {
+      "company": "Phantom",
+      "ats": "ashby",
+      "slug": "phantom",
+      "jobs": 19,
+      "remoteJobs": 19
+    },
+    {
+      "company": "Cognition (Devin)",
+      "ats": "ashby",
+      "slug": "cognition",
+      "jobs": 147,
+      "remoteJobs": 18
+    },
+    {
+      "company": "Honeycomb",
+      "ats": "greenhouse",
+      "slug": "honeycomb",
+      "jobs": 17,
+      "remoteJobs": 17
+    },
+    {
+      "company": "LaunchDarkly",
+      "ats": "greenhouse",
+      "slug": "launchdarkly",
+      "jobs": 31,
+      "remoteJobs": 16
+    },
+    {
+      "company": "KnowBe4",
+      "ats": "greenhouse",
+      "slug": "knowbe4",
+      "jobs": 57,
+      "remoteJobs": 14
+    },
+    {
+      "company": "Decagon",
+      "ats": "ashby",
+      "slug": "decagon",
+      "jobs": 88,
+      "remoteJobs": 14
+    },
+    {
+      "company": "FullStory",
+      "ats": "ashby",
+      "slug": "fullstory",
+      "jobs": 14,
+      "remoteJobs": 13
+    },
+    {
+      "company": "Zocdoc",
+      "ats": "greenhouse",
+      "slug": "zocdoc",
+      "jobs": 66,
+      "remoteJobs": 13
+    },
+    {
+      "company": "Outreach",
+      "ats": "lever",
+      "slug": "outreach",
+      "jobs": 15,
+      "remoteJobs": 11
+    },
+    {
+      "company": "Justworks",
+      "ats": "greenhouse",
+      "slug": "justworks",
+      "jobs": 93,
+      "remoteJobs": 11
+    },
+    {
+      "company": "Cribl",
+      "ats": "ashby",
+      "slug": "cribl",
+      "jobs": 74,
+      "remoteJobs": 11
+    },
+    {
+      "company": "Nextdoor",
+      "ats": "greenhouse",
+      "slug": "nextdoor",
+      "jobs": 26,
+      "remoteJobs": 11
+    },
+    {
+      "company": "Collibra",
+      "ats": "greenhouse",
+      "slug": "collibra",
+      "jobs": 21,
+      "remoteJobs": 11
+    },
+    {
+      "company": "Anchorage Digital",
+      "ats": "lever",
+      "slug": "anchorage",
+      "jobs": 10,
+      "remoteJobs": 10
+    },
+    {
+      "company": "Consensys / MetaMask",
+      "ats": "greenhouse",
+      "slug": "consensys",
+      "jobs": 10,
+      "remoteJobs": 10
+    },
+    {
+      "company": "Character.AI",
+      "ats": "ashby",
+      "slug": "character",
+      "jobs": 13,
+      "remoteJobs": 10
+    },
+    {
+      "company": "FourKites",
+      "ats": "greenhouse",
+      "slug": "fourkites",
+      "jobs": 12,
+      "remoteJobs": 10
+    },
+    {
+      "company": "Monte Carlo",
+      "ats": "ashby",
+      "slug": "montecarlodata",
+      "jobs": 10,
+      "remoteJobs": 10
+    },
+    {
+      "company": "Ro",
+      "ats": "lever",
+      "slug": "ro",
+      "jobs": 54,
+      "remoteJobs": 9
+    },
+    {
+      "company": "Karat",
+      "ats": "greenhouse",
+      "slug": "karat",
+      "jobs": 9,
+      "remoteJobs": 9
+    },
+    {
+      "company": "Matillion",
+      "ats": "lever",
+      "slug": "matillion",
+      "jobs": 17,
+      "remoteJobs": 9
+    },
+    {
+      "company": "Salesloft",
+      "ats": "greenhouse",
+      "slug": "salesloft",
+      "jobs": 17,
+      "remoteJobs": 8
+    },
+    {
+      "company": "Firecrawl",
+      "ats": "ashby",
+      "slug": "firecrawl",
+      "jobs": 13,
+      "remoteJobs": 8
+    },
+    {
+      "company": "Doximity",
+      "ats": "greenhouse",
+      "slug": "doximity",
+      "jobs": 13,
+      "remoteJobs": 8
+    },
+    {
+      "company": "Flexport",
+      "ats": "greenhouse",
+      "slug": "flexport",
+      "jobs": 227,
+      "remoteJobs": 8
+    },
+    {
+      "company": "Easyship",
+      "ats": "greenhouse",
+      "slug": "easyship",
+      "jobs": 21,
+      "remoteJobs": 8
+    },
+    {
+      "company": "Atlan",
+      "ats": "ashby",
+      "slug": "atlan",
+      "jobs": 9,
+      "remoteJobs": 8
+    },
+    {
+      "company": "Braze",
+      "ats": "greenhouse",
+      "slug": "braze",
+      "jobs": 398,
+      "remoteJobs": 7
+    },
+    {
+      "company": "Gong",
+      "ats": "greenhouse",
+      "slug": "gongio",
+      "jobs": 69,
+      "remoteJobs": 6
+    },
+    {
+      "company": "15Five",
+      "ats": "lever",
+      "slug": "15five",
+      "jobs": 6,
+      "remoteJobs": 6
+    },
+    {
+      "company": "Via",
+      "ats": "greenhouse",
+      "slug": "via",
+      "jobs": 180,
+      "remoteJobs": 6
+    },
+    {
+      "company": "Roblox",
+      "ats": "greenhouse",
+      "slug": "roblox",
+      "jobs": 259,
+      "remoteJobs": 5
+    },
+    {
+      "company": "Algolia",
+      "ats": "greenhouse",
+      "slug": "algolia",
+      "jobs": 24,
+      "remoteJobs": 5
+    },
+    {
+      "company": "E2B",
+      "ats": "ashby",
+      "slug": "e2b",
+      "jobs": 19,
+      "remoteJobs": 5
+    },
+    {
+      "company": "LlamaIndex",
+      "ats": "ashby",
+      "slug": "llamaindex",
+      "jobs": 5,
+      "remoteJobs": 5
+    },
+    {
+      "company": "Midjourney",
+      "ats": "ashby",
+      "slug": "midjourney",
+      "jobs": 12,
+      "remoteJobs": 5
+    },
+    {
+      "company": "Gemini",
+      "ats": "greenhouse",
+      "slug": "gemini",
+      "jobs": 5,
+      "remoteJobs": 4
+    },
+    {
+      "company": "WHOOP",
+      "ats": "ashby",
+      "slug": "whoop",
+      "jobs": 101,
+      "remoteJobs": 4
+    },
+    {
+      "company": "HackerRank",
+      "ats": "greenhouse",
+      "slug": "hackerrank",
+      "jobs": 30,
+      "remoteJobs": 4
+    },
+    {
+      "company": "Thinkific",
+      "ats": "ashby",
+      "slug": "thinkific",
+      "jobs": 4,
+      "remoteJobs": 4
+    },
+    {
+      "company": "Twingate",
+      "ats": "lever",
+      "slug": "twingate",
+      "jobs": 3,
+      "remoteJobs": 3
+    },
+    {
+      "company": "BitGo",
+      "ats": "greenhouse",
+      "slug": "bitgo",
+      "jobs": 52,
+      "remoteJobs": 3
+    },
+    {
+      "company": "Tavily",
+      "ats": "greenhouse",
+      "slug": "tavily",
+      "jobs": 13,
+      "remoteJobs": 3
+    },
+    {
+      "company": "Prefect",
+      "ats": "ashby",
+      "slug": "prefect",
+      "jobs": 4,
+      "remoteJobs": 3
+    },
+    {
+      "company": "TestGorilla",
+      "ats": "ashby",
+      "slug": "testgorilla",
+      "jobs": 3,
+      "remoteJobs": 3
+    },
+    {
+      "company": "Chime",
+      "ats": "greenhouse",
+      "slug": "chime",
+      "jobs": 74,
+      "remoteJobs": 2
+    },
+    {
+      "company": "Block",
+      "ats": "greenhouse",
+      "slug": "block",
+      "jobs": 187,
+      "remoteJobs": 2
+    },
+    {
+      "company": "Cloudinary",
+      "ats": "lever",
+      "slug": "cloudinary",
+      "jobs": 12,
+      "remoteJobs": 2
+    },
+    {
+      "company": "Descope",
+      "ats": "greenhouse",
+      "slug": "descope",
+      "jobs": 8,
+      "remoteJobs": 2
+    },
+    {
+      "company": "Pendo",
+      "ats": "greenhouse",
+      "slug": "pendo",
+      "jobs": 19,
+      "remoteJobs": 2
+    },
+    {
+      "company": "Huntress",
+      "ats": "greenhouse",
+      "slug": "huntress",
+      "jobs": 49,
+      "remoteJobs": 2
+    },
+    {
+      "company": "OpenSea",
+      "ats": "ashby",
+      "slug": "opensea",
+      "jobs": 2,
+      "remoteJobs": 2
+    },
+    {
+      "company": "StackBlitz (Bolt.new)",
+      "ats": "greenhouse",
+      "slug": "stackblitz",
+      "jobs": 2,
+      "remoteJobs": 2
+    },
+    {
+      "company": "Weaviate",
+      "ats": "ashby",
+      "slug": "weaviate",
+      "jobs": 2,
+      "remoteJobs": 2
+    },
+    {
+      "company": "Turing",
+      "ats": "greenhouse",
+      "slug": "turing",
+      "jobs": 30,
+      "remoteJobs": 2
+    },
+    {
+      "company": "Klaviyo",
+      "ats": "greenhouse",
+      "slug": "klaviyo",
+      "jobs": 126,
+      "remoteJobs": 2
+    },
+    {
+      "company": "Duolingo",
+      "ats": "greenhouse",
+      "slug": "duolingo",
+      "jobs": 62,
+      "remoteJobs": 1
+    },
+    {
+      "company": "Lucid",
+      "ats": "greenhouse",
+      "slug": "lucidsoftware",
+      "jobs": 19,
+      "remoteJobs": 1
+    },
+    {
+      "company": "Squarespace",
+      "ats": "greenhouse",
+      "slug": "squarespace",
+      "jobs": 22,
+      "remoteJobs": 1
+    },
+    {
+      "company": "Calendly",
+      "ats": "greenhouse",
+      "slug": "calendly",
+      "jobs": 2,
+      "remoteJobs": 1
+    },
+    {
+      "company": "Mux",
+      "ats": "ashby",
+      "slug": "mux",
+      "jobs": 1,
+      "remoteJobs": 1
+    },
+    {
+      "company": "Cockroach Labs",
+      "ats": "greenhouse",
+      "slug": "cockroachlabs",
+      "jobs": 7,
+      "remoteJobs": 1
+    },
+    {
+      "company": "Neon",
+      "ats": "ashby",
+      "slug": "neon",
+      "jobs": 1,
+      "remoteJobs": 1
+    },
+    {
+      "company": "LogRocket",
+      "ats": "lever",
+      "slug": "logrocket",
+      "jobs": 8,
+      "remoteJobs": 1
+    },
+    {
+      "company": "Expel",
+      "ats": "greenhouse",
+      "slug": "expel",
+      "jobs": 3,
+      "remoteJobs": 1
+    },
+    {
+      "company": "Dune",
+      "ats": "ashby",
+      "slug": "dune",
+      "jobs": 1,
+      "remoteJobs": 1
+    },
+    {
+      "company": "AssemblyAI",
+      "ats": "greenhouse",
+      "slug": "assemblyai",
+      "jobs": 17,
+      "remoteJobs": 1
+    },
+    {
+      "company": "Otter.ai",
+      "ats": "greenhouse",
+      "slug": "otterai",
+      "jobs": 14,
+      "remoteJobs": 1
+    },
+    {
+      "company": "Stability AI",
+      "ats": "greenhouse",
+      "slug": "stabilityai",
+      "jobs": 5,
+      "remoteJobs": 1
+    },
+    {
+      "company": "Calm",
+      "ats": "greenhouse",
+      "slug": "calm",
+      "jobs": 1,
+      "remoteJobs": 1
+    },
+    {
+      "company": "Rover",
+      "ats": "lever",
+      "slug": "rover",
+      "jobs": 11,
+      "remoteJobs": 1
+    },
+    {
+      "company": "Upwork",
+      "ats": "greenhouse",
+      "slug": "upwork",
+      "jobs": 3,
+      "remoteJobs": 1
+    },
+    {
+      "company": "Andela",
+      "ats": "ashby",
+      "slug": "andela",
+      "jobs": 1,
+      "remoteJobs": 1
+    },
+    {
+      "company": "Palantir",
+      "ats": "lever",
+      "slug": "palantir",
+      "jobs": 309,
+      "remoteJobs": 1
+    },
+    {
+      "company": "project44",
+      "ats": "greenhouse",
+      "slug": "project44",
+      "jobs": 12,
+      "remoteJobs": 1
+    },
+    {
+      "company": "ActiveCampaign",
+      "ats": "lever",
+      "slug": "activecampaign",
+      "jobs": 8,
+      "remoteJobs": 1
+    },
+    {
+      "company": "Hightouch",
+      "ats": "ashby",
+      "slug": "hightouch",
+      "jobs": 1,
+      "remoteJobs": 1
+    },
+    {
+      "company": "Lyft",
+      "ats": "greenhouse",
+      "slug": "lyft",
+      "jobs": 147,
+      "remoteJobs": 0
+    },
+    {
+      "company": "Robinhood",
+      "ats": "greenhouse",
+      "slug": "robinhood",
+      "jobs": 188,
+      "remoteJobs": 0
+    },
+    {
+      "company": "SoFi",
+      "ats": "greenhouse",
+      "slug": "sofi",
+      "jobs": 60,
+      "remoteJobs": 0
+    },
+    {
+      "company": "Epic Games",
+      "ats": "greenhouse",
+      "slug": "epicgames",
+      "jobs": 106,
+      "remoteJobs": 0
+    },
+    {
+      "company": "Riot Games",
+      "ats": "greenhouse",
+      "slug": "riotgames",
+      "jobs": 196,
+      "remoteJobs": 0
+    },
+    {
+      "company": "Coursera",
+      "ats": "greenhouse",
+      "slug": "coursera",
+      "jobs": 44,
+      "remoteJobs": 0
+    },
+    {
+      "company": "Culture Amp",
+      "ats": "greenhouse",
+      "slug": "cultureamp",
+      "jobs": 18,
+      "remoteJobs": 0
+    },
+    {
+      "company": "Dashlane",
+      "ats": "greenhouse",
+      "slug": "dashlane",
+      "jobs": 20,
+      "remoteJobs": 0
+    },
+    {
+      "company": "New Relic",
+      "ats": "greenhouse",
+      "slug": "newrelic",
+      "jobs": 42,
+      "remoteJobs": 0
+    },
+    {
+      "company": "N26",
+      "ats": "greenhouse",
+      "slug": "n26",
+      "jobs": 27,
+      "remoteJobs": 0
+    },
+    {
+      "company": "Adyen",
+      "ats": "greenhouse",
+      "slug": "adyen",
+      "jobs": 239,
+      "remoteJobs": 0
+    },
+    {
+      "company": "Fireblocks",
+      "ats": "greenhouse",
+      "slug": "fireblocks",
+      "jobs": 36,
+      "remoteJobs": 0
+    },
+    {
+      "company": "Exa",
+      "ats": "ashby",
+      "slug": "exa",
+      "jobs": 73,
+      "remoteJobs": 0
+    },
+    {
+      "company": "Gumloop",
+      "ats": "ashby",
+      "slug": "gumloop",
+      "jobs": 10,
+      "remoteJobs": 0
+    },
+    {
+      "company": "Granola",
+      "ats": "ashby",
+      "slug": "granola",
+      "jobs": 24,
+      "remoteJobs": 0
+    },
+    {
+      "company": "Careem",
+      "ats": "greenhouse",
+      "slug": "careem",
+      "jobs": 8,
+      "remoteJobs": 0
+    },
+    {
+      "company": "Twitch",
+      "ats": "greenhouse",
+      "slug": "twitch",
+      "jobs": 50,
+      "remoteJobs": 0
+    },
+    {
+      "company": "Deliveroo",
+      "ats": "greenhouse",
+      "slug": "deliveroo",
+      "jobs": 186,
+      "remoteJobs": 0
+    },
+    {
+      "company": "Tripadvisor",
+      "ats": "greenhouse",
+      "slug": "tripadvisor",
+      "jobs": 20,
+      "remoteJobs": 0
+    },
+    {
+      "company": "Match Group",
+      "ats": "lever",
+      "slug": "matchgroup",
+      "jobs": 73,
+      "remoteJobs": 0
+    },
+    {
+      "company": "Attentive",
+      "ats": "greenhouse",
+      "slug": "attentive",
+      "jobs": 34,
+      "remoteJobs": 0
+    },
+    {
+      "company": "Chainguard",
+      "ats": "greenhouse",
+      "slug": "chainguard",
+      "jobs": 100,
+      "remoteJobs": 100
+    },
+    {
+      "company": "Fireworks AI",
+      "ats": "ashby",
+      "slug": "fireworks",
+      "jobs": 103,
+      "remoteJobs": 94
+    },
+    {
+      "company": "Sezzle",
+      "ats": "greenhouse",
+      "slug": "sezzle",
+      "jobs": 159,
+      "remoteJobs": 85
+    },
+    {
+      "company": "Ashby",
+      "ats": "ashby",
+      "slug": "ashby",
+      "jobs": 65,
+      "remoteJobs": 65
+    },
+    {
+      "company": "Writer",
+      "ats": "ashby",
+      "slug": "writer",
+      "jobs": 49,
+      "remoteJobs": 49
+    },
+    {
+      "company": "Vultr",
+      "ats": "ashby",
+      "slug": "vultr",
+      "jobs": 66,
+      "remoteJobs": 47
+    },
+    {
+      "company": "Toast",
+      "ats": "greenhouse",
+      "slug": "toast",
+      "jobs": 268,
+      "remoteJobs": 44
+    },
+    {
+      "company": "Qonto",
+      "ats": "ashby",
+      "slug": "qonto",
+      "jobs": 60,
+      "remoteJobs": 39
+    },
+    {
+      "company": "DoorDash",
+      "ats": "greenhouse",
+      "slug": "doordashusa",
+      "jobs": 400,
+      "remoteJobs": 36
+    },
+    {
+      "company": "BeyondTrust",
+      "ats": "greenhouse",
+      "slug": "beyondtrust",
+      "jobs": 37,
+      "remoteJobs": 32
+    },
+    {
+      "company": "Maven Clinic",
+      "ats": "greenhouse",
+      "slug": "mavenclinic",
+      "jobs": 33,
+      "remoteJobs": 29
+    },
+    {
+      "company": "Lemlist",
+      "ats": "ashby",
+      "slug": "lemlist",
+      "jobs": 23,
+      "remoteJobs": 22
+    },
+    {
+      "company": "Socket",
+      "ats": "ashby",
+      "slug": "socket",
+      "jobs": 22,
+      "remoteJobs": 22
+    },
+    {
+      "company": "Apollo.io",
+      "ats": "ashby",
+      "slug": "apollo",
+      "jobs": 28,
+      "remoteJobs": 21
+    },
+    {
+      "company": "ZoomInfo",
+      "ats": "greenhouse",
+      "slug": "zoominfo",
+      "jobs": 85,
+      "remoteJobs": 20
+    },
+    {
+      "company": "Pleo",
+      "ats": "ashby",
+      "slug": "pleo",
+      "jobs": 23,
+      "remoteJobs": 19
+    },
+    {
+      "company": "Semgrep",
+      "ats": "ashby",
+      "slug": "semgrep",
+      "jobs": 17,
+      "remoteJobs": 17
+    },
+    {
+      "company": "HubSpot",
+      "ats": "greenhouse",
+      "slug": "hubspotjobs",
+      "jobs": 51,
+      "remoteJobs": 17
+    },
+    {
+      "company": "Braintrust",
+      "ats": "ashby",
+      "slug": "braintrust",
+      "jobs": 40,
+      "remoteJobs": 14
+    },
+    {
+      "company": "Infisical",
+      "ats": "ashby",
+      "slug": "infisical",
+      "jobs": 10,
+      "remoteJobs": 10
+    },
+    {
+      "company": "Greenhouse",
+      "ats": "greenhouse",
+      "slug": "greenhouse",
+      "jobs": 18,
+      "remoteJobs": 9
+    },
+    {
+      "company": "Glide",
+      "ats": "ashby",
+      "slug": "glide",
+      "jobs": 10,
+      "remoteJobs": 9
+    },
+    {
+      "company": "Lovable",
+      "ats": "ashby",
+      "slug": "lovable",
+      "jobs": 79,
+      "remoteJobs": 9
+    },
+    {
+      "company": "Endor Labs",
+      "ats": "greenhouse",
+      "slug": "endorlabs",
+      "jobs": 35,
+      "remoteJobs": 9
+    },
+    {
+      "company": "Airship",
+      "ats": "greenhouse",
+      "slug": "airship",
+      "jobs": 4,
+      "remoteJobs": 4
+    },
+    {
+      "company": "Poolside",
+      "ats": "ashby",
+      "slug": "poolside",
+      "jobs": 4,
+      "remoteJobs": 4
+    },
+    {
+      "company": "DataCamp",
+      "ats": "greenhouse",
+      "slug": "datacamp",
+      "jobs": 46,
+      "remoteJobs": 4
+    },
+    {
+      "company": "Hume AI",
+      "ats": "greenhouse",
+      "slug": "humeai",
+      "jobs": 5,
+      "remoteJobs": 3
+    },
+    {
+      "company": "Gelato",
+      "ats": "ashby",
+      "slug": "gelato",
+      "jobs": 3,
+      "remoteJobs": 3
+    },
+    {
+      "company": "EBANX",
+      "ats": "greenhouse",
+      "slug": "ebanx",
+      "jobs": 45,
+      "remoteJobs": 3
+    },
+    {
+      "company": "Wolt",
+      "ats": "greenhouse",
+      "slug": "wolt",
+      "jobs": 199,
+      "remoteJobs": 2
+    },
+    {
+      "company": "Cartesia",
+      "ats": "ashby",
+      "slug": "cartesia",
+      "jobs": 23,
+      "remoteJobs": 1
+    },
+    {
+      "company": "FastSpring",
+      "ats": "greenhouse",
+      "slug": "fastspring",
+      "jobs": 4,
+      "remoteJobs": 1
+    },
+    {
+      "company": "Appcues",
+      "ats": "ashby",
+      "slug": "appcues",
+      "jobs": 1,
+      "remoteJobs": 1
+    },
+    {
+      "company": "Sysdig",
+      "ats": "lever",
+      "slug": "sysdig",
+      "jobs": 37,
+      "remoteJobs": 0
+    },
+    {
+      "company": "Scaleway",
+      "ats": "lever",
+      "slug": "scaleway",
+      "jobs": 36,
+      "remoteJobs": 0
+    },
+    {
+      "company": "Contentsquare",
+      "ats": "lever",
+      "slug": "contentsquare",
+      "jobs": 22,
+      "remoteJobs": 0
+    },
+    {
+      "company": "Sesame",
+      "ats": "ashby",
+      "slug": "sesame",
+      "jobs": 17,
+      "remoteJobs": 0
+    },
+    {
+      "company": "Orca Security",
+      "ats": "greenhouse",
+      "slug": "orcasecurity",
+      "jobs": 15,
+      "remoteJobs": 0
+    },
+    {
+      "company": "Magic",
+      "ats": "ashby",
+      "slug": "magic",
+      "jobs": 9,
+      "remoteJobs": 0
+    },
+    {
+      "company": "Cognism",
+      "ats": "greenhouse",
+      "slug": "cognism",
+      "jobs": 6,
+      "remoteJobs": 0
+    },
+    {
+      "company": "Imbue",
+      "ats": "greenhouse",
+      "slug": "imbue",
+      "jobs": 2,
+      "remoteJobs": 0
+    },
+    {
+      "company": "Bubble",
+      "ats": "ashby",
+      "slug": "bubble",
+      "jobs": 1,
+      "remoteJobs": 0
+    },
+    {
+      "company": "NinjaOne",
+      "ats": "greenhouse",
+      "slug": "ninjaone",
+      "jobs": 160,
+      "remoteJobs": 0
+    },
+    {
+      "company": "Similarweb",
+      "ats": "greenhouse",
+      "slug": "similarweb",
+      "jobs": 47,
+      "remoteJobs": 0
+    }
+  ]
 }
