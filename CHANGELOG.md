@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.14.0（2026-12-13）
+- 薅羊毛专区（`?view=deals`，合规公开源，只存标题/价格/链接/日期/来源+自写摘要，回链原文）：
+  - 线报酷开放 API 主源（官方公开只读、免登录、限流 60 次/分/端点）：feed 14 频道（葫芦侠三楼/赚客吧/新赚吧/免费赚钱中心/好单线报/微博线报/微博超话/豆瓣买组·拼组·发组/酷安/小嘀咕/爱Q生活网/小刀娱乐网）+ type=zdm 值得买独立流 + rank 一小时榜 + shenghuo 生活优惠。葫芦侠/赚客吧无官方 feed、属登录态社区，只经线报酷公开分类流聚合，不直连抓取。
+  - 什么值得买官方 RSS、DealNews 官方 RSS（结构化 price/expires/retailer/category）、Slickdeals 免费关键词 feed、SharewareOnSale/Giveaway of the Day 限免 feed；Epic 免费游戏走自托管 RSSHub 路由（清单 168→169，deal 标记入专区，未在官方实例逐条实测）。
+  - 前端专区：频道/分类/价格上限/关键词筛选（`?view=deals&dchan=葫芦侠三楼` 可分享），价格、商城、相对时间与时效标注（源头截止优先，否则按频道 TTL 估算并标「估算过期」），过期默认隐藏可勾选查看，快照层过期自动归档下架。
+  - 并入 10 分钟热点轮次：hot 脚本并行轻量刷新线报酷（全站流+一小时榜+值得买流+葫芦侠，实测约 5 秒），`hot.json` 新增 `deals` 轻量条目（未过期 Top 60），失败降级种子快照未过期羊毛，不阻断热点生成。
+- AI 搞钱专区（`?view=ai`，四栏 `?aisec=product|replicable|opensource|news`）：
+  - AI新产品：Product Hunt AI Atom feed；可复刻应用：Hugging Face models/spaces trending（Hub API 免 token，标注许可/热度）；开源变现项目：GitHub Search 8 组 AI 变现查询；每日情报：The Rundown AI / Ben's Bites / TLDR AI / 量子位 RSS（只存标题/链接/日期+短摘要）。
+  - 聚合现有 AI 项目卡（AI工具变现分类/信号 AI变现方向自动归栏）；工具目录（FutureTools/AIbase）、接单平台（Fiverr/猪八戒）、PromptBase、扣子/Poe 无官方接口，只做人工入口玩法卡，不爬取。
+- 条目复用信号层 + `deal*`/`aiSection` 字段，不新增 kind；薅羊毛平台不在项目平台体系内，不会被加工成项目卡。来源注册新增 xianbao-deals/deal-feeds/ai-github/huggingface-ai/ai-news，统计新增 deals/ai 计数。
+- 本地真实采集（新源单测实收）：线报酷 365 条（葫芦侠 20/赚客吧 18/值得买 50/生活优惠 47 等 17 频道）、好价限免 feed 123 条（DealNews 48/Slickdeals 25/值得买 20/限免 30）、GitHub AI 210、Hugging Face 100、AI 情报 120（PH AI 50+周刊 70）；羊毛轻量刷新 82 条约 5 秒。
+- 版本 0.14.0；前端测试 88 个、Python 单测 113 个（含新模块筛选点击逻辑与 hot 羊毛测试）。未推送、未改 workflows；数据靠 Actions build-data 重新生成，hot.json 羊毛随 10 分钟工作流刷新。
+
 ## 0.13.0（2026-12-13）
 - 热点信息模块+每10分钟推送（用户要求）：
   - 前端首页热点条（Top5+更新时间）+「热点」视图 `?view=hot`：Top 热点榜（排名/热度分/平台/作者/相对时间/搞钱关键词/证据徽标）+实时流，导航带更新时间，5分钟静默刷新；hot.json 加载失败时本地 catalog 打分兜底并明确标注非实时。

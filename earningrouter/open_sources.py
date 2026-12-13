@@ -150,7 +150,7 @@ def collect_hn(source: dict, fetcher=request, budget_seconds: float = 90.0) -> d
 
 
 # ---------------------------------------------------------------- Product Hunt
-def parse_producthunt_atom(text: str) -> list:
+def parse_producthunt_atom(text: str, source_id: str = "producthunt-signals") -> list:
     items = []
     try:
         root = ET.fromstring(str(text or ""))
@@ -177,7 +177,7 @@ def parse_producthunt_atom(text: str) -> list:
         summary = re.sub(r"(\s*(Discussion|Link)\s*\|?)+\s*$", "", summary)
         summary = re.sub(r"\s+", " ", summary).strip()
         items.append(signal_item(
-            "producthunt-signals", fields.get("id") or url, title,
+            source_id, fields.get("id") or url, title,
             plain_text(fields.get("author"), 80) or "Product Hunt",
             summary or "Product Hunt 每日新品，打开原页看产品与讨论。",
             "Product Hunt", "副业", url,
@@ -214,7 +214,7 @@ def _github_queries(now: datetime) -> list:
     ]
 
 
-def parse_github_repos(data, topic: str) -> list:
+def parse_github_repos(data, topic: str, source_id: str = "github-signals") -> list:
     items = []
     for repo in (data or {}).get("items") or []:
         if not isinstance(repo, dict):
@@ -245,7 +245,7 @@ def parse_github_repos(data, topic: str) -> list:
         if description:
             body = f"{body}。{description}" if body else description
         items.append(signal_item(
-            "github-signals", str(repo.get("id") or full_name),
+            source_id, str(repo.get("id") or full_name),
             f"{full_name}：{description[:80]}" if description else full_name,
             plain_text((repo.get("owner") or {}).get("login"), 80) or "GitHub",
             body or "GitHub 新项目，打开仓库看 README 与变现方式。",
@@ -573,12 +573,24 @@ def collect_rsshub(source: dict, fetcher=request, base_url=None, routes=None,
                 text = f"{entry['title']} {entry['summary']}"
                 if route.get("moneyOnly", True) and not is_money_post(text):
                     continue
-                items.append(signal_item(
+                deal_item_ = signal_item(
                     "rsshub-signals", entry["link"], entry["title"],
                     entry["author"] or route.get("name") or route["platform"],
                     entry["summary"] or "RSSHub 路由聚合条目，打开原文查看。",
                     route["platform"], route.get("topic") or "副业",
-                    entry["link"], timestamp(entry["published"])))
+                    entry["link"], timestamp(entry["published"]))
+                if route.get("deal"):
+                    from .deals_ai import _expiry
+                    deal_item_.update({
+                        "dealChannel": route.get("dealChannel") or route["platform"],
+                        "dealCategory": route.get("dealCategory") or "限免",
+                        "dealPrice": 0, "dealCurrency": "USD",
+                        "dealPriceText": "免费",
+                        "dealMall": route["platform"],
+                        "expiresAt": _expiry(deal_item_.get("publishedAt"), 168),
+                        "dealExpiryEstimated": True,
+                    })
+                items.append(deal_item_)
         except Exception as error:
             failures.append(f"{route.get('name') or route['path']}：{error}")
     if not items:
@@ -593,10 +605,12 @@ def collect_rsshub(source: dict, fetcher=request, base_url=None, routes=None,
             "totalAvailable": None, "failures": failures}
 
 
+from .deals_ai import DEALS_AI_COLLECTORS, DEALS_AI_SOURCES  # noqa: E402
 from .more_sources import MORE_COLLECTORS, MORE_SOURCES  # noqa: E402
 
 OPEN_COLLECTORS = {
     **MORE_COLLECTORS,
+    **DEALS_AI_COLLECTORS,
     "hn-signals": collect_hn,
     "producthunt-signals": collect_producthunt,
     "github-signals": collect_github,
@@ -606,6 +620,7 @@ OPEN_COLLECTORS = {
 
 OPEN_SOURCES = [
     *MORE_SOURCES,
+    *DEALS_AI_SOURCES,
     {"id": "hn-signals", "name": "Hacker News 信号",
      "url": "https://hn.algolia.com/api", "docs": "https://hn.algolia.com/api",
      "intervalMs": 6 * 3600000, "kind": "signals",

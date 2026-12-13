@@ -75,6 +75,8 @@ def trim_catalog_for_static(snapshot: dict, description_limit=DESCRIPTION_LIMIT,
         "stats": {
             "jobs": sum(1 for it in items if it["kind"] == "job"),
             "signals": sum(1 for it in items if it["kind"] == "signal"),
+            "deals": sum(1 for it in items if it.get("dealChannel")),
+            "ai": sum(1 for it in items if it.get("aiSection")),
             "projects": sum(1 for it in items if it["kind"] == "project"),
             "projectByPlatform": stats.get("projectByPlatform", {}),
             "projectByCategory": stats.get("projectByCategory", {}),

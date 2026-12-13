@@ -29,6 +29,8 @@ SOURCE_BUDGETS = {
     "reddit-signals": 90.0,
     "indiehackers-signals": 90.0,
     "ezindie-signals": 90.0,
+    "xianbao-deals": 150.0, "deal-feeds": 120.0,
+    "ai-github": 120.0, "huggingface-ai": 90.0, "ai-news": 120.0,
 }
 DEFAULT_BUDGET = 90.0       # 职位源（分页）
 PLATFORM_BUDGET = 40.0      # 平台入口 robots+页面

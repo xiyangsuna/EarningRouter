@@ -349,10 +349,62 @@ def _run_collectors(specs: list, budget_seconds: float) -> tuple:
     return items, sources
 
 
+# ------------------------------------------------------------------ 羊毛轻量刷新
+DEALS_N = 60
+
+
+def light_deal(item: dict) -> dict:
+    """hot.json 羊毛轻量条目：标题/价格/频道/分类/时效/原文链接。"""
+    return {
+        "id": str(item.get("id") or ""),
+        "title": str(item.get("title") or ""),
+        "url": _item_url(item),
+        "platform": str(item.get("platform") or ""),
+        "channel": str(item.get("dealChannel") or ""),
+        "category": str(item.get("dealCategory") or ""),
+        "priceText": str(item.get("dealPriceText") or ""),
+        "price": item.get("dealPrice"),
+        "currency": str(item.get("dealCurrency") or ""),
+        "mall": str(item.get("dealMall") or ""),
+        "author": str(item.get("company") or item.get("subtitle") or ""),
+        "publishedAt": item.get("publishedAt") or None,
+        "expiresAt": item.get("expiresAt") or None,
+        "expiryEstimated": bool(item.get("dealExpiryEstimated")),
+    }
+
+
+def _is_deal(item: dict) -> bool:
+    return bool(item.get("dealChannel"))
+
+
+def _fresh_deals(items: list, now_ms: float) -> list:
+    """未过期羊毛按发布时间倒序（过期自动下架，不进 hot.json）。"""
+    fresh = []
+    for item in items or []:
+        if not isinstance(item, dict) or not _is_deal(item):
+            continue
+        expires_ms = parse_iso_ms(item.get("expiresAt"))
+        if expires_ms is not None and expires_ms <= now_ms:
+            continue
+        if not item.get("title") or not _item_url(item):
+            continue
+        fresh.append(item)
+    fresh.sort(key=lambda it: parse_iso_ms(it.get("publishedAt")) or 0,
+               reverse=True)
+    return [light_deal(it) for it in fresh[:DEALS_N]]
+
+
+def _default_deal_collector(budget_seconds: float):
+    from .deals_ai import collect_xianbao_light
+    return lambda: collect_xianbao_light(
+        budget_seconds=max(5.0, min(35.0, budget_seconds)))
+
+
 # ------------------------------------------------------------------ 生成入口
 def build_hot(out_path=None, seed_path=None,
               budget_seconds: float = DEFAULT_BUDGET_SECONDS,
-              collectors=None, now_ms: float | None = None) -> dict:
+              collectors=None, now_ms: float | None = None,
+              deal_collector=None) -> dict:
     """生成 hot.json：种子打分 + 快源增量合并，校验后原子写出。
 
     collectors 可注入 [(名称, 函数, 超时秒)] 供测试；None 用真实快源，
@@ -371,7 +423,43 @@ def build_hot(out_path=None, seed_path=None,
         f"快源总预算 {budget_seconds:.0f}s")
 
     specs = _default_collectors(budget_seconds) if collectors is None else collectors
+    # v0.14 羊毛并入 10 分钟轮次：与快源并行轻量刷新线报酷，
+    # 失败/超时降级为种子快照中的未过期羊毛，不阻断热点生成。
+    deal_fn = (_default_deal_collector(budget_seconds)
+               if deal_collector is None else deal_collector)
+    deal_box = {}
+
+    def _deal_worker():
+        deal_started = time.monotonic()
+        try:
+            deal_box["items"] = deal_fn() or []
+            deal_box["status"] = "ok"
+        except Exception as error:  # 羊毛刷新失败降级种子
+            deal_box["items"] = []
+            deal_box["status"] = "error"
+            deal_box["error"] = error
+        deal_box["ms"] = int((time.monotonic() - deal_started) * 1000)
+
+    deal_thread = None
+    if deal_fn:
+        deal_thread = threading.Thread(target=_deal_worker, daemon=True,
+                                       name="hot-deals")
+        deal_thread.start()
     fresh_items, sources = _run_collectors(specs, budget_seconds)
+    if deal_thread is not None:
+        deal_thread.join(max(0.0, min(40.0, budget_seconds)
+                              - (time.monotonic() - started)))
+    deal_items = deal_box.get("items") or []
+    deals = _fresh_deals(deal_items, now)
+    deal_status = deal_box.get("status") or ("timeout" if deal_fn else "skipped")
+    if not deals:  # 轻量刷新无结果：种子快照未过期羊毛兜底
+        deals = _fresh_deals(seed_items, now)
+        if deals and deal_status != "ok":
+            deal_status = "seed"
+    sources.append({"name": "线报酷羊毛（10分钟）", "status": deal_status,
+                    "count": len(deals), "ms": deal_box.get("ms", 0)})
+    if deal_status == "error":
+        log(f"热点羊毛刷新失败：{deal_box.get('error')}（降级种子羊毛 {len(deals)} 条）")
     sources.insert(0, {"name": "种子快照",
                        "status": "ok" if seed_items else "error",
                        "count": len(seed_items), "ms": seed_ms})
@@ -385,6 +473,7 @@ def build_hot(out_path=None, seed_path=None,
         "note": NOTE,
         "top": top,
         "stream": stream,
+        "deals": deals,
         "sources": sources,
     }
     serialized = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
@@ -397,7 +486,8 @@ def build_hot(out_path=None, seed_path=None,
     tmp_out.replace(out)
     elapsed = time.monotonic() - started
     log(f"hot.json 已生成：{out}（热点榜 {len(top)} · 实时流 {len(stream)} · "
-        f"种子 {len(seed_items)} + 快源增量 {len(fresh_items)} · 总耗时 {elapsed:.1f}s）")
+        f"羊毛 {len(deals)} · 种子 {len(seed_items)} + 快源增量 {len(fresh_items)} · "
+        f"总耗时 {elapsed:.1f}s）")
     return {"payload": payload, "out": out, "written": True,
             "elapsedSeconds": elapsed, "seedCount": len(seed_items),
             "freshCount": len(fresh_items)}
@@ -406,7 +496,8 @@ def build_hot(out_path=None, seed_path=None,
 def print_hot_report(result: dict) -> None:
     payload = result["payload"]
     print(f"热点已生成：{result['out']}（热点榜 {len(payload['top'])} · "
-          f"实时流 {len(payload['stream'])} · 种子 {result['seedCount']} 条 + "
+          f"实时流 {len(payload['stream'])} · 羊毛 {len(payload.get('deals') or [])} · "
+          f"种子 {result['seedCount']} 条 + "
           f"快源增量 {result['freshCount']} 条 · 耗时 {result['elapsedSeconds']:.1f}s）")
     for source in payload["sources"]:
         print(f"来源：{source['name']} · {source['status']} · "

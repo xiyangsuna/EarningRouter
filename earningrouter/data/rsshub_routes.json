@@ -1344,6 +1344,18 @@
       "topic": "AI变现",
       "needsConfig": false,
       "note": "v0.13 官方 routes.json 核验：分类选项 4=AI & 大模型；无强制配置"
+    },
+    {
+      "name": "Epic免费游戏",
+      "platform": "Epic Games",
+      "path": "/epicgames/freegames",
+      "topic": "副业",
+      "needsConfig": false,
+      "moneyOnly": false,
+      "deal": true,
+      "dealChannel": "Epic免费游戏",
+      "dealCategory": "限免游戏",
+      "note": "v0.14 薅羊毛：RSSHub 官方路由，含原价与领取截止；自托管 RSSHub 下自动采集并打 deal 标记入薅羊毛专区，未在官方实例逐条实测"
     }
   ]
 }

@@ -14,6 +14,8 @@
 // 用已加载的 catalog 条目按同一套热度分在本地打分兜底，界面明确
 // 标注「本地兜底」，不冒充实时热点。
 import type { Opportunity } from './data.ts'
+import { normalizeHotDeals } from './deals.ts'
+import type { DealItem } from './deals.ts'
 import { projectEvidence } from './evidence.ts'
 
 export type HotItem = {
@@ -38,6 +40,8 @@ export type HotPayload = {
   top: HotItem[]
   stream: HotItem[]
   sources: HotSource[]
+  /** v0.14 羊毛轻量条目（10 分钟轮次刷新），旧 hot.json 无此字段为空。 */
+  deals: DealItem[]
   /** true = hot.json 读取失败后用本地 catalog 打分的兜底榜，非实时数据。 */
   fallback: boolean
 }
@@ -135,6 +139,7 @@ export function normalizeHotPayload(raw: unknown): HotPayload | null {
       }))
       .filter(source => source.name)
       .slice(0, 40),
+    deals: normalizeHotDeals(raw.deals).slice(0, 80),
     fallback: false,
   }
 }
@@ -258,6 +263,7 @@ export function fallbackHot(
     top: byScore.slice(0, topLimit),
     stream: byTime.slice(0, streamLimit),
     sources: [],
+    deals: [],
     fallback: true,
   }
 }

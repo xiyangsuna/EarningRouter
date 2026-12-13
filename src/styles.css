@@ -1069,3 +1069,57 @@ html[data-theme="dark"] .hot-entry-top .hot-rank { color: #e08a3c; }
 html[data-theme="dark"] .hot-page .editorial-intro { color: #aebdb2; }
 html[data-theme="dark"] .hot-page .eyebrow { color: #f0b978; }
 html[data-theme="dark"] .hot-updated { color: #e0c298; }
+
+/* v0.14 薅羊毛专区 + AI 搞钱专区 */
+.deals-page, .ai-page { max-width: 980px; }
+.deal-filter-row { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+.deal-filter { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #6d8570; }
+.deal-filter select { padding: 9px 10px; border: 1px solid #dfe7df; border-radius: 8px; background: #fff; color: #37473c; font-size: 13px; max-width: 220px; }
+.deal-search { flex: 1; min-width: 200px; }
+.deal-list { list-style: none; margin: 0; padding: 0; }
+.deal-entry { display: flex; align-items: flex-start; gap: 14px; border-top: 1px solid #e9ede6; padding: 15px 2px; }
+.deal-expired { opacity: .55; }
+.deal-main { flex: 1; min-width: 0; }
+.deal-title { display: block; font-size: 15.5px; font-weight: 650; line-height: 1.5; color: #37473c; overflow-wrap: anywhere; text-decoration: none; }
+button.deal-title { text-align: left; padding: 0; }
+.deal-title:hover { color: #b05e1e; text-decoration: underline; }
+.deal-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 6px; font-size: 12px; color: #85938a; }
+.deal-channel { font-weight: 700; color: #5f8268; }
+.deal-expiry { font-size: 11px; padding: 2px 7px; border-radius: 999px; border: 1px solid #d7e6da; background: #f2f8f3; color: #2b7653; }
+.deal-expiry-expiring { background: #fff3e0; border-color: #f0dcbc; color: #a85a1c; }
+.deal-expiry-expired { background: #f3f3f3; border-color: #ddd; color: #999; }
+.deal-expiry-unknown { background: #f6f9f5; color: #85938a; }
+.deal-links { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-top: 6px; font-size: 12.5px; }
+.deal-links a { display: inline-flex; align-items: center; gap: 4px; color: #2b7653; }
+.deal-links a:hover { text-decoration: underline; }
+.deal-links .text-button { font-size: 12.5px; padding: 0; }
+.deal-price { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex-shrink: 0; padding-top: 2px; }
+.deal-price b { font-size: 19px; font-weight: 800; color: #c96a2c; white-space: nowrap; }
+.deal-price small { font-size: 10px; color: #b49a77; }
+.ai-excerpt { margin-top: 6px; font-size: 13px; line-height: 1.7; color: #6d7d70; overflow-wrap: anywhere; }
+.ai-playbook-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+.ai-playbook-card { border: 1px solid #e2e9e3; border-radius: 12px; padding: 16px; background: #fbfdfb; }
+.ai-playbook-card h3 { margin: 8px 0; font-size: 15px; }
+.ai-playbook-card h3 a { display: inline-flex; align-items: center; gap: 5px; color: #37473c; text-decoration: none; }
+.ai-playbook-card h3 a:hover { color: #2b7653; text-decoration: underline; }
+.ai-playbook-card p { font-size: 13px; line-height: 1.75; color: #5d6f61; }
+.ai-playbook-caution { color: #a08a5f; font-size: 12px; }
+html[data-theme="dark"] .deal-filter select { background: #182019; border-color: #2a352d; color: #d8e4dc; }
+html[data-theme="dark"] .deal-entry { border-color: #2a352d; }
+html[data-theme="dark"] .deal-title { color: #e6ede9; }
+html[data-theme="dark"] .deal-title:hover { color: #f0b978; }
+html[data-theme="dark"] .deal-expiry { background: #18251c; border-color: #2a4532; color: #8fd0a8; }
+html[data-theme="dark"] .deal-expiry-expiring { background: #33240f; border-color: #5c421c; color: #f0b978; }
+html[data-theme="dark"] .deal-expiry-expired { background: #222; border-color: #333; color: #888; }
+html[data-theme="dark"] .ai-excerpt { color: #a9bda9; }
+html[data-theme="dark"] .ai-playbook-card { background: #141a15; border-color: #2a352d; }
+html[data-theme="dark"] .ai-playbook-card h3 a { color: #e6ede9; }
+html[data-theme="dark"] .ai-playbook-card p { color: #aebdb2; }
+@media (max-width: 1020px) { .ai-playbook-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .ai-playbook-grid { grid-template-columns: 1fr; }
+  .deal-entry { gap: 10px; padding: 13px 0; }
+  .deal-title { font-size: 14.5px; }
+  .deal-price b { font-size: 16px; }
+  .deal-filter select { max-width: 160px; }
+}

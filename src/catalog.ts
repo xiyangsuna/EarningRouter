@@ -71,6 +71,8 @@ export function normalizeCatalog(raw: unknown, mode: CatalogMode): Catalog {
       projectByOutcome: isRecord(stats.projectByOutcome) ? stats.projectByOutcome as Record<string, number> : undefined,
       projectByChannel: isRecord(stats.projectByChannel) ? stats.projectByChannel as Record<string, number> : undefined,
       signals: numberOr(stats.signals, items.filter(item => item.kind === 'signal').length),
+      deals: numberOr(stats.deals, items.filter(item => item.dealChannel).length),
+      ai: numberOr(stats.ai, items.filter(item => item.aiSection).length),
       platforms: numberOr(stats.platforms, items.filter(item => item.kind === 'platform').length),
       connectedFeeds: numberOr(stats.connectedFeeds, 0),
       feedTotal: numberOr(stats.feedTotal, 0),

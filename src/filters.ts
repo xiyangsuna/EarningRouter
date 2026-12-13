@@ -7,7 +7,7 @@
 // instead of breaking the page. Shared links contain filters only — never
 // profile, favorites or notes.
 
-export type FilterView = 'explore' | 'hot' | 'discovery' | 'platforms' | 'saved' | 'guide' | 'sources' | 'action' | 'weekly'
+export type FilterView = 'explore' | 'hot' | 'deals' | 'ai' | 'discovery' | 'platforms' | 'saved' | 'guide' | 'sources' | 'action' | 'weekly'
 export type FilterKind = 'platform' | 'job' | 'reference' | 'signal' | 'project'
 
 export type FilterState = {
@@ -34,6 +34,9 @@ export type FilterState = {
   channel: string // v0.10 增长渠道或 all
   outcome: string // v0.10 failure|zero-revenue|retrospective|failure-zone|all（failure-zone=失败/零收入/复盘专区聚合）
   author: string // v0.10 作者时间线视图的作者名，'' 表示不看
+  dchan: string // v0.14 薅羊毛频道，'all' 或频道名
+  dcat: string // v0.14 薅羊毛分类，'all' 或分类名
+  aisec: string // v0.14 AI 搞钱栏目 product|replicable|opensource|news|all
 }
 
 export const defaultFilters: FilterState = {
@@ -41,11 +44,12 @@ export const defaultFilters: FilterState = {
   budget: 'all', region: 'all', difficulty: 'all', source: 'all',
   query: '', sort: 'featured', hideStale: false, status: 'all', topic: 'all', employment: 'all', level: 'all', pcat: 'all', pform: 'all', money: false,
   evidence: 'all', band: 'all', channel: 'all', outcome: 'all', author: '',
+  dchan: 'all', dcat: 'all', aisec: 'all',
 }
 
 // Keep in sync with src/data.ts (a unit test cross-checks the category ids).
 export const FILTER_CATEGORIES = ['freelance', 'digital', 'commerce', 'content', 'local', 'retail', 'rental', 'tasks']
-const VIEWS: FilterView[] = ['explore', 'hot', 'discovery', 'platforms', 'saved', 'guide', 'sources', 'action', 'weekly']
+const VIEWS: FilterView[] = ['explore', 'hot', 'deals', 'ai', 'discovery', 'platforms', 'saved', 'guide', 'sources', 'action', 'weekly']
 const KINDS: FilterKind[] = ['project', 'platform', 'job', 'reference', 'signal']
 const PROJECT_CATEGORIES = ['AI工具变现', '跨境电商', '内容带货', '技能接单', '数字产品', '本地服务', '实体小生意', '平台任务', '远程工作']
 const PROJECT_PLATFORMS = ['X', 'Telegram', 'YouTube', '小红书', '抖音', 'B站', '知乎', 'Hacker News', 'Product Hunt', 'GitHub', 'Reddit', '微博', '即刻', '博客', 'Indie Hackers', 'Starter Story', 'ezindie周刊', 'Discord', '微信公众号']
@@ -53,6 +57,8 @@ const EVIDENCES = ['verified', 'author-claimed', 'unverified']
 const BANDS = ['zero', 'lt1k', '1k-10k', 'gt10k', 'unknown']
 const CHANNELS = ['SEO', 'X', 'Reddit', 'YouTube', '短视频', '联盟营销', '社区', '付费广告', '应用商店', 'Product Hunt', 'Hacker News', '电商平台', '邮件通讯', '线下/同城']
 const OUTCOMES = ['failure', 'zero-revenue', 'retrospective', 'failure-zone']
+const AI_SECTIONS = ['product', 'replicable', 'opensource', 'news']
+export const MAX_DEAL_FILTER_LENGTH = 60
 
 /** 失败/零收入/复盘专区聚合口径：侧栏徽标、专区入口列表、结果类型下拉计数共用，避免口径不一致。 */
 export const FAILURE_ZONE_OUTCOME = 'failure-zone'
@@ -112,6 +118,9 @@ export function decodeFilters(search: string): FilterState {
     channel: pick(params.get('channel'), CHANNELS, 'all'),
     outcome: pick(params.get('outcome'), OUTCOMES, 'all'),
     author: (params.get('author') ?? '').slice(0, MAX_AUTHOR_LENGTH),
+    dchan: (params.get('dchan') ?? 'all').slice(0, MAX_DEAL_FILTER_LENGTH) || 'all',
+    dcat: (params.get('dcat') ?? 'all').slice(0, MAX_DEAL_FILTER_LENGTH) || 'all',
+    aisec: pick(params.get('aisec'), AI_SECTIONS, 'all'),
   }
 }
 
@@ -146,6 +155,9 @@ export function encodeFilters(state: FilterState): string {
   put('outcome', state.outcome, 'all')
   const author = (state.author || '').trim().slice(0, MAX_AUTHOR_LENGTH)
   if (author) params.set('author', author)
+  put('dchan', (state.dchan || 'all').slice(0, MAX_DEAL_FILTER_LENGTH), 'all')
+  put('dcat', (state.dcat || 'all').slice(0, MAX_DEAL_FILTER_LENGTH), 'all')
+  put('aisec', state.aisec || 'all', 'all')
   const text = params.toString()
   return text ? `?${text}` : ''
 }
@@ -181,6 +193,9 @@ export function sanitizeFilters(value: unknown): FilterState {
     channel: pick(text('channel'), CHANNELS, 'all'),
     outcome: pick(text('outcome'), OUTCOMES, 'all'),
     author: (text('author') ?? '').slice(0, MAX_AUTHOR_LENGTH),
+    dchan: (text('dchan') ?? 'all').slice(0, MAX_DEAL_FILTER_LENGTH) || 'all',
+    dcat: (text('dcat') ?? 'all').slice(0, MAX_DEAL_FILTER_LENGTH) || 'all',
+    aisec: pick(text('aisec'), AI_SECTIONS, 'all'),
   }
 }
 

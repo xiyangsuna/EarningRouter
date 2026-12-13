@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { ArrowRight, ArrowUpRight, Bookmark, BookOpen, Boxes, Check, ChevronDown, ChevronLeft, ChevronRight, Code2, Compass, ExternalLink, Flame, Globe2, GraduationCap, HandCoins, HeartHandshake, Info, Laptop, Link2, MapPin, Menu, Package, Palette, Route, Moon, EyeOff, Radio, Scale, Search, ShieldCheck, ShoppingBag, SlidersHorizontal, Sparkles, Store, Sun, Target, Wallet, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Bookmark, BookOpen, Bot, Boxes, Check, ChevronDown, ChevronLeft, ChevronRight, Code2, Compass, ExternalLink, Flame, Gift, Globe2, GraduationCap, HandCoins, HeartHandshake, Info, Laptop, Link2, MapPin, Menu, Package, Palette, Route, Moon, EyeOff, Radio, Scale, Search, ShieldCheck, ShoppingBag, SlidersHorizontal, Sparkles, Store, Sun, Target, Wallet, X } from 'lucide-react'
 import { budgetNames, categories, compiledDate, kindNames, modeNames, opportunities as references, projectCategories, projectPlatforms, regionNames, signalOriginNames, signalTopics } from './data'
 import type { Budget, Catalog, CategoryId, Opportunity, Region, SourceState } from './data'
 import { parseImport, serializeExport } from './favorites'
@@ -32,6 +32,7 @@ import { createSubmission, fetchOembed, parseSubmissions, serializeSubmissionPac
 import type { Submission } from './submissions'
 import { AuthorView, EvidenceBadge, OriginalPostEmbed, SubmissionPanel, WeeklyView } from './components/V10Views'
 import { HotStrip, HotView } from './components/HotView'
+import { AiView, DealsView } from './components/DealsAiViews'
 import type { HotLoadStatus } from './components/HotView'
 import { HOT_UPDATE_NOTE, hotClockTime, loadHot } from './hot'
 import type { HotPayload } from './hot'
@@ -65,6 +66,8 @@ function pageNumbers(current: number, count: number) {
 const navigation: { id: View; label: string; icon: LucideIcon }[] = [
   { id: 'explore', label: '发现项目', icon: Compass },
   { id: 'hot', label: '热点', icon: Flame },
+  { id: 'deals', label: '薅羊毛', icon: Gift },
+  { id: 'ai', label: 'AI搞钱', icon: Bot },
   { id: 'discovery', label: '商机发现', icon: Sparkles },
   { id: 'weekly', label: '盈路周刊', icon: BookOpen },
   { id: 'platforms', label: '全平台', icon: Globe2 },
@@ -97,7 +100,7 @@ function GlobeArtwork() {
 
 function App() {
   const [filters, setFilters] = useState<FilterState>(() => decodeFilters(window.location.search))
-  const { view, kind, category, mode, budget, region, difficulty, source: sourceFilter, query, sort, hideStale, status: statusFilter, topic, employment, level, pcat, pform, money, evidence, band, channel, outcome, author: authorFilter } = filters
+  const { view, kind, category, mode, budget, region, difficulty, source: sourceFilter, query, sort, hideStale, status: statusFilter, topic, employment, level, pcat, pform, money, evidence, band, channel, outcome, author: authorFilter, dchan, dcat, aisec } = filters
   const [page, setPage] = useState(1)
   const [mobileMenu, setMobileMenu] = useState(false)
   const [toast, setToast] = useState('')
@@ -451,9 +454,9 @@ function App() {
       (category === 'all' || item.category === category) &&
       (mode === 'all' || item.mode === mode) &&
       // 职位没有启动成本/门槛字段：这两个筛选只作用于平台/参考/信号，治理假筛选
-      (budget === 'all' || item.kind === 'job' || item.budget === budget) &&
-      (region === 'all' || item.regions.includes(region as Region)) &&
-      (difficulty === 'all' || item.kind === 'job' || item.difficulty === difficulty) &&
+      (budget === 'all' || item.kind !== 'reference' || item.budget === budget) &&
+      (region === 'all' || item.kind === 'project' || item.kind === 'platform' || item.regions.includes(region as Region)) &&
+      (difficulty === 'all' || item.kind !== 'reference' || item.difficulty === difficulty) &&
       (topic === 'all' || item.signalTopic === topic) &&
       (employment === 'all' || item.employmentType === employment) &&
       (level === 'all' || item.level === level) &&
@@ -513,9 +516,9 @@ function App() {
       <nav className="main-nav" aria-label="主导航">{navigation.map(({ id, label, icon: Icon }) => <button key={id} className={view === id ? 'active' : ''} title={id === 'hot' ? `热点：${HOT_UPDATE_NOTE}${hotData && !hotData.fallback ? `，更新于 ${formatDate(hotData.generatedAt)}` : ''}` : undefined} onClick={() => navigate(id)}><Icon size={19} /><span>{label}</span>{id === 'hot' && (hotData && !hotData.fallback
         ? <span className="nav-hot-time" aria-label={`热点更新于 ${formatDate(hotData.generatedAt)}`}>{hotClockTime(hotData.generatedAt)}</span>
         : <span className="nav-counter" aria-label={HOT_UPDATE_NOTE}>10′</span>)}{id === 'saved' && favorites.length > 0 && <span className="nav-counter">{favorites.length}</span>}{id === 'explore' && <span className="nav-active-dot" />}</button>)}</nav>
-      <nav className="main-nav money-nav" aria-label="搞钱帖子与专区"><button className={money && view === 'explore' ? 'active' : ''} onClick={() => { patchFilters({ view: 'explore', kind: 'project', money: true, sort: 'latest' }); setMobileMenu(false) }}><Sparkles size={19} /><span>搞钱帖子</span><span className="nav-counter">{opportunities.filter(item => item.kind === 'project' && (item.moneyKeywords?.length ?? 0) > 0).length}</span></button><button className={outcome === FAILURE_ZONE_OUTCOME && view === 'explore' ? 'active' : ''} onClick={() => { patchFilters({ view: 'explore', kind: 'project', outcome: FAILURE_ZONE_OUTCOME, sort: 'latest' }); setMobileMenu(false) }}><ShieldCheck size={19} /><span>失败/零收入/复盘专区</span><span className="nav-counter">{opportunities.filter(item => item.kind === 'project' && matchesOutcomeFilter(projectEvidence(item).outcome, FAILURE_ZONE_OUTCOME)).length}</span></button></nav>
+      <nav className="main-nav money-nav" aria-label="搞钱帖子与专区"><button className={money && view === 'explore' ? 'active' : ''} onClick={() => { patchFilters({ ...defaultFilters, view: 'explore', kind: 'project', money: true, sort: 'latest' }); setMobileMenu(false) }}><Sparkles size={19} /><span>搞钱帖子</span><span className="nav-counter">{opportunities.filter(item => item.kind === 'project' && (item.moneyKeywords?.length ?? 0) > 0).length}</span></button><button className={outcome === FAILURE_ZONE_OUTCOME && view === 'explore' ? 'active' : ''} onClick={() => { patchFilters({ ...defaultFilters, view: 'explore', kind: 'project', outcome: FAILURE_ZONE_OUTCOME, sort: 'latest' }); setMobileMenu(false) }}><ShieldCheck size={19} /><span>失败/零收入/复盘专区</span><span className="nav-counter">{opportunities.filter(item => item.kind === 'project' && matchesOutcomeFilter(projectEvidence(item).outcome, FAILURE_ZONE_OUTCOME)).length}</span></button></nav>
       <div className="nav-section-label category-label">探索领域<span>{categories.length}</span></div>
-      <nav className="category-nav" aria-label="项目分类">{categories.map(cat => { const Icon = categoryIcons[cat.id]; return <button key={cat.id} className={category === cat.id && (view === 'explore' || view === 'saved') ? 'selected' : ''} onClick={() => { patchFilters({ view: 'explore', category: cat.id }); setMobileMenu(false); window.setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0) }}><Icon size={17} /><span>{cat.name}</span><span className="category-count">{currentItems.filter(item => item.category === cat.id).length}</span></button> })}</nav>
+      <nav className="category-nav" aria-label="探索领域">{categories.map(cat => { const Icon = categoryIcons[cat.id]; return <button key={cat.id} className={category === cat.id && (view === 'explore' || view === 'saved') ? 'selected' : ''} onClick={() => { patchFilters({ view: 'explore', category: cat.id }); setMobileMenu(false); window.setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0) }}><Icon size={17} /><span>{cat.name}</span><span className="category-count">{currentItems.filter(item => item.category === cat.id).length}</span></button> })}</nav>
       <div className="sidebar-bottom"><div className="sidebar-callout"><span className="callout-icon"><SproutIcon /></span><b>小步开始，认真生长</b><p>不需要一步到位。<br />从适合自己的第一步开始。</p><button onClick={() => navigate('guide')}>阅读开始指南<ArrowUpRight size={15} /></button></div><div className="sidebar-foot"><Globe2 size={14} /><span>全球视野 · 真实机会</span></div></div>
     </aside>
 
@@ -533,7 +536,7 @@ function App() {
             : <div className="profile-banner"><Target size={16} /><span>填个人画像（技能/地区/预算/时间），每条机会会给出匹配分和人话解释；不填不显示假分数。</span><button onClick={() => navigate('action')}>去填写画像</button></div>)}
           <section className="directory" ref={resultsRef}>
             <div className="section-heading"><div><h2>{view === 'saved' ? '已收藏的项目' : '发现你的下一条路'}<span className="heading-dot" /></h2><p>{view === 'saved' ? '按跟进状态分组推进，点开详情可打卡起步步骤、写备注。' : '先找到感兴趣的方向，再看看它是否适合你。'}</p></div><span className="curation-label"><ShieldCheck size={14} />来源可追溯 · 非收益承诺</span></div>
-            {view === 'explore' && <div className="kind-tabs" role="group" aria-label="数据类型">{(['project', 'job', 'signal', 'platform', 'reference'] as const).map(value => <button key={value} className={kind === value ? 'active' : ''} aria-pressed={kind === value} onClick={() => patchFilters({ kind: value, source: 'all' })}>{kindNames[value]}<span>{opportunities.filter(item => item.kind === value).length}</span></button>)}</div>}
+            {view === 'explore' && <div className="kind-tabs" role="group" aria-label="数据类型">{(['project', 'job', 'signal', 'platform', 'reference'] as const).map(value => <button key={value} className={kind === value ? 'active' : ''} aria-pressed={kind === value} onClick={() => patchFilters({ ...defaultFilters, view, kind: value, query, sort })}>{kindNames[value]}<span>{opportunities.filter(item => item.kind === value).length}</span></button>)}</div>}
             {view === 'saved' && <div className="kind-tabs status-tabs" role="group" aria-label="跟进状态筛选">
               <button className={statusFilter === 'all' ? 'active' : ''} aria-pressed={statusFilter === 'all'} onClick={() => patchFilters({ status: 'all' })}>全部<span>{savedItems.length}</span></button>
               {statusCounts.map(({ status, count }) => <button key={status} className={statusFilter === status ? 'active' : ''} aria-pressed={statusFilter === status} onClick={() => patchFilters({ status })}>{FOLLOW_STATUS_NAMES[status]}<span>{count}</span></button>)}
@@ -544,9 +547,9 @@ function App() {
               {recentSearches.length > 0 && <><span>最近搜索</span>{recentSearches.map(term => <button key={term} className="search-chip" onClick={() => patchFilters({ query: term })}>{term}</button>)}<button className="text-button" onClick={() => setRecentSearches([])}>清除</button></>}
               {hotSkillChips.length > 0 && <><span>热门技能</span>{hotSkillChips.map(({ skill, count }) => <button key={skill} className="search-chip skill" onClick={() => { patchFilters({ query: skill }); setRecentSearches(current => pushRecentSearch(current, skill)) }}>{skill}<small>{count}</small></button>)}</>}
             </div>}
-            <div className="filter-row"><FilterSelect icon={MapPin} label="适用地区" value={region} onChange={value => patchFilters({ region: value })} options={[['all', '全部地区'], ...Object.entries(regionNames)]} />{kind === 'job'
+            <div className="filter-row">{kind !== 'project' && kind !== 'platform' && <FilterSelect icon={MapPin} label="适用地区" value={region} onChange={value => patchFilters({ region: value })} options={[['all', '全部地区'], ...Object.entries(regionNames)]} />}{kind === 'job'
               ? <><FilterSelect icon={Wallet} label="工作类型" value={employment} onChange={value => patchFilters({ employment: value })} options={[['all', '全部类型'], ...['全职', '兼职', '合同制', '自由职业', '实习', '远程', '未披露'].map(value => [value, value])]} /><FilterSelect icon={GraduationCap} label="职级" value={level} onChange={value => patchFilters({ level: value })} options={[['all', '全部职级'], ...['入门', '中级', '高级', '专家/负责人', '未披露'].map(value => [value, value])]} /></>
-              : <><FilterSelect icon={Wallet} label="启动成本" value={budget} onChange={value => patchFilters({ budget: value })} options={[['all', '全部预算'], ...Object.entries(budgetNames)]} /><FilterSelect icon={GraduationCap} label="上手门槛" value={difficulty} onChange={value => patchFilters({ difficulty: value })} options={['all', '入门', '进阶', '专业', '未知'].map(value => [value, value === 'all' ? '全部门槛' : value])} /></>}{kind === 'signal'
+              : kind === 'reference' ? <><FilterSelect icon={Wallet} label="启动成本" value={budget} onChange={value => patchFilters({ budget: value })} options={[['all', '全部预算'], ...Object.entries(budgetNames)]} /><FilterSelect icon={GraduationCap} label="上手门槛" value={difficulty} onChange={value => patchFilters({ difficulty: value })} options={['all', '入门', '进阶', '专业', '未知'].map(value => [value, value === 'all' ? '全部门槛' : value])} /></> : null}{kind === 'signal'
               ? <FilterSelect icon={Radio} label="信号方向" value={topic} onChange={value => patchFilters({ topic: value })} options={[['all', '全部方向'], ...signalTopics.map(value => [value, value])]} />
               : <FilterSelect icon={Boxes} label="项目领域" value={category} onChange={value => patchFilters({ category: value })} options={[['all', '全部领域'], ...categories.map(cat => [cat.id, cat.name])]} />}</div>
             {view === 'explore' && kind === 'project' && <div className="filter-row project-filter-row" aria-label="项目库筛选">
@@ -584,7 +587,7 @@ function App() {
               </form>
             </section>}
             <div className="filter-tools">
-              <FilterSelect icon={Globe2} label="数据来源" value={sourceFilter} onChange={value => patchFilters({ source: value })} options={[["all", "全部来源"], ...Array.from(new Map(currentItems.filter(item => item.sourceId).map(item => [item.sourceId!, item.platform])).entries())]} />
+              {new Set(currentItems.map(item => item.sourceId).filter(Boolean)).size > 1 && <FilterSelect icon={Globe2} label="数据来源" value={sourceFilter} onChange={value => patchFilters({ source: value })} options={[["all", "全部来源"], ...Array.from(new Map(currentItems.filter(item => item.sourceId).map(item => [item.sourceId!, item.platform])).entries())]} />}
               <label className="hide-stale-toggle"><input type="checkbox" checked={hideStale} onChange={event => patchFilters({ hideStale: event.target.checked })} />隐藏过期 / 旧快照</label>
               <button className="text-button" onClick={() => void copyShareLink()}><Link2 size={14} />复制筛选链接</button>
             </div>
@@ -632,6 +635,22 @@ function App() {
           catalogGeneratedAt={catalog?.generatedAt}
           onOpen={openDetail}
           onRefresh={() => refreshHotRef.current()}
+        />}
+        {view === 'deals' && <DealsView
+          items={opportunities}
+          hotDeals={hotData?.deals ?? []}
+          hotGeneratedAt={hotData && !hotData.fallback ? hotData.generatedAt : null}
+          channel={dchan}
+          category={dcat}
+          onFilter={patch => patchFilters(patch)}
+          onOpen={openDetail}
+          onRefreshHot={() => refreshHotRef.current()}
+        />}
+        {view === 'ai' && <AiView
+          items={opportunities}
+          section={aisec}
+          onSection={section => patchFilters({ aisec: section })}
+          onOpen={openDetail}
         />}
         {view === 'weekly' && <WeeklyView
           items={opportunities}

@@ -190,6 +190,8 @@ class Store:
             "stats": {
                 "jobs": sum(1 for it in deduped["items"] if it["kind"] == "job"),
                 "signals": sum(1 for it in deduped["items"] if it["kind"] == "signal"),
+                "deals": sum(1 for it in deduped["items"] if it.get("dealChannel")),
+                "ai": sum(1 for it in deduped["items"] if it.get("aiSection")),
                 "projects": project_stats["total"],
                 "projectByPlatform": project_stats["byPlatform"],
                 "projectByCategory": project_stats["byCategory"],

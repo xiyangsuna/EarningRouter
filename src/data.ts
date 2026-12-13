@@ -121,6 +121,16 @@ export type Opportunity = {
   growthChannels?: string[]
   outcomeType?: 'failure' | 'zero-revenue' | 'retrospective' | null
   authorKey?: string
+  // v0.14 薅羊毛专区（kind === 'signal' + dealChannel）
+  dealChannel?: string
+  dealCategory?: string
+  dealPrice?: number | null
+  dealCurrency?: string
+  dealPriceText?: string
+  dealMall?: string
+  dealExpiryEstimated?: boolean
+  // v0.14 AI 搞钱专区四栏
+  aiSection?: 'product' | 'replicable' | 'opensource' | 'news'
 }
 
 export type SourceState = {
@@ -132,7 +142,7 @@ export type SourceState = {
 export type Catalog = {
   items: Opportunity[]; archived: Opportunity[]; sources: SourceState[]; generatedAt: string
   runs: { sourceId: string; finishedAt: string; status: string; count: number; message: string | null }[]
-  stats: { jobs: number; signals?: number; projects?: number; projectByPlatform?: Record<string, number>; projectByCategory?: Record<string, number>; projectByEvidence?: Record<string, number>; projectByBand?: Record<string, number>; projectByOutcome?: Record<string, number>; projectByChannel?: Record<string, number>; platforms: number; connectedFeeds: number; feedTotal?: number; checkedPlatforms: number; dedupedRemoved?: number; archivedTotal?: number }
+  stats: { jobs: number; signals?: number; deals?: number; ai?: number; projects?: number; projectByPlatform?: Record<string, number>; projectByCategory?: Record<string, number>; projectByEvidence?: Record<string, number>; projectByBand?: Record<string, number>; projectByOutcome?: Record<string, number>; projectByChannel?: Record<string, number>; platforms: number; connectedFeeds: number; feedTotal?: number; checkedPlatforms: number; dedupedRemoved?: number; archivedTotal?: number }
   detailsFile?: string
   discovery?: unknown
   // 'local' = served by the Node data service; 'static' = public GitHub

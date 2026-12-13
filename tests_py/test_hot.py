@@ -182,10 +182,10 @@ class BuildHotTest(unittest.TestCase):
         tmp = self._seed_dir()
         out = tmp / "hot.json"
         result = build_hot(out, seed_path=tmp / "data.json",
-                           collectors=[], now_ms=NOW)
+                           collectors=[], now_ms=NOW, deal_collector=False)
         payload = json.loads(out.read_text("utf-8"))
         self.assertEqual(set(payload), {"generatedAt", "intervalMinutes", "note",
-                                        "top", "stream", "sources"})
+                                        "top", "stream", "deals", "sources"})
         self.assertEqual(payload["intervalMinutes"], 10)
         self.assertIn("cron", payload["note"])
         self.assertIn("延迟", payload["note"])
@@ -208,7 +208,7 @@ class BuildHotTest(unittest.TestCase):
         started = time.monotonic()
         result = build_hot(tmp / "hot.json", seed_path=tmp / "data.json",
                            budget_seconds=0.3,
-                           collectors=[("慢源", slow, 0.3)], now_ms=NOW)
+                           collectors=[("慢源", slow, 0.3)], now_ms=NOW, deal_collector=False)
         elapsed = time.monotonic() - started
         self.assertLess(elapsed, 2)  # 预算硬切，不等慢源
         payload = result["payload"]
@@ -230,7 +230,7 @@ class BuildHotTest(unittest.TestCase):
                            collectors=[("坏源", boom, 5),
                                        ("快源", lambda: fresh, 5),
                                        ("未配置源", None, 0)],
-                           now_ms=NOW)
+                           now_ms=NOW, deal_collector=False)
         statuses = {s["name"]: s["status"] for s in result["payload"]["sources"]}
         self.assertEqual(statuses["坏源"], "error")
         self.assertEqual(statuses["快源"], "ok")
@@ -249,7 +249,7 @@ class BuildHotTest(unittest.TestCase):
 
         with self.assertRaises(HotError):
             build_hot(out, seed_path=tmp / "data.json", budget_seconds=1,
-                      collectors=[("坏源", boom, 1)], now_ms=NOW)
+                      collectors=[("坏源", boom, 1)], now_ms=NOW, deal_collector=False)
         self.assertEqual(out.read_text("utf-8"), '{"old": true}\n')
 
 
