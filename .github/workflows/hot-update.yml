@@ -1,0 +1,53 @@
+# 盈路 · 热点榜 10 分钟更新（只刷热点并发布网站，不跑全量采集）
+# 放置路径：.github/workflows/hot-update.yml
+name: 更新盈路热点榜（10分钟）
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"   # 每10分钟（UTC）；GitHub 定时可能延迟数分钟
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  hot:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 安装依赖
+        run: pip install -r requirements-optional.txt || true
+      - name: 恢复上次全量数据缓存
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            public/data
+            public/hot
+            data_cache
+          key: earningrouter-data-${{ github.run_id }}
+          restore-keys: |
+            earningrouter-data-
+      - name: 抓取热点并重建网站
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python scripts/fetch_hot.py --out public/hot/hot.json
+          python scripts/build_site_data.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - id: deployment
+        uses: actions/deploy-pages@v4
