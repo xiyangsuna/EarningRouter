@@ -23,6 +23,9 @@ SOURCE_BUDGETS = {
     "github-signals": 90.0,
     "youtube-signals": 120.0,
     "telegram-signals": 90.0,
+    "reddit-signals": 90.0,
+    "indiehackers-signals": 90.0,
+    "ezindie-signals": 90.0,
 }
 DEFAULT_BUDGET = 90.0       # 职位源（分页）
 PLATFORM_BUDGET = 40.0      # 平台入口 robots+页面

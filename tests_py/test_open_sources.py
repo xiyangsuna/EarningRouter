@@ -183,8 +183,10 @@ class RsshubRegistryTest(unittest.TestCase):
     def test_verified_routes_only(self):
         routes = load_rsshub_routes()
         paths = [r["path"] for r in routes]
-        # Reddit 官方路由未核实到，不接入
-        self.assertFalse(any(p.startswith("/reddit/") for p in paths))
+        # v0.11 Reddit RSSHub 路由仅作 needsConfig 清单标注，不自动跑
+        for route in routes:
+            if route["path"].startswith("/reddit/"):
+                self.assertTrue(route.get("needsConfig"), route["path"])
         # 需登录态凭据的路由必须标注 needsConfig，不自动跑
         for route in routes:
             if route["path"].startswith(("/twitter/", "/xiaohongshu/",

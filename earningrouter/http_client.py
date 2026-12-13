@@ -75,8 +75,9 @@ def _is_private_ip(ip: str) -> bool:
 
 
 class Response:
-    def __init__(self, status: int, headers, text: str, url: str):
+    def __init__(self, status: int, headers, text: str, url: str, raw: bytes = b""):
         self.status = status
+        self.raw = raw  # 原始字节（gzip sitemap 等二进制响应用）
         self.headers = headers  # email.message.Message，可 .get()
         self.text = text
         self.url = url
@@ -127,8 +128,10 @@ def _resolve(host: str, deadline: float):
 
 
 def request(url: str, headers: dict | None = None, allowed_hosts=None,
-            max_bytes: int = 8_000_000, timeout: float = 15.0) -> Response:
-    """GET 公开来源。timeout 为含 DNS/跳转/读体的总时限（非单次 socket 超时，
+            max_bytes: int = 8_000_000, timeout: float = 15.0,
+            method: str = "GET", body: bytes | None = None) -> Response:
+    """请求公开来源（默认 GET；POST 仅用于官方 API 取 token 等）。
+    timeout 为含 DNS/跳转/读体的总时限（非单次 socket 超时，
     防慢速滴流响应无限拖延）；跳转最多 3 跳，逐跳做白名单与私网校验。"""
     deadline = time.monotonic() + max(0.1, float(timeout))
     if allowed_hosts is None:
@@ -141,7 +144,8 @@ def request(url: str, headers: dict | None = None, allowed_hosts=None,
         infos = _resolve(host, deadline)
         if any(_is_private_ip(info[4][0]) for info in infos):
             raise SourceError("拒绝访问非公开网络地址。", "blocked")
-        req = urllib.request.Request(current, method="GET", headers={
+        req = urllib.request.Request(current, method=method,
+                                     data=body if _hop == 0 else None, headers={
             "User-Agent": USER_AGENT,
             "Accept": "application/json,text/html,text/plain;q=0.8",
             **(headers or {}),
@@ -175,7 +179,7 @@ def request(url: str, headers: dict | None = None, allowed_hosts=None,
                     if total > max_bytes:
                         raise SourceError("响应超过采集大小限制。")
                 body = b"".join(chunks)
-                return Response(status, resp_headers, body.decode("utf-8", "replace"), current)
+                return Response(status, resp_headers, body.decode("utf-8", "replace"), current, body)
         except urllib.error.HTTPError as error:
             status, resp_headers = error.code, error.headers
             if status in (301, 302, 303, 307, 308):

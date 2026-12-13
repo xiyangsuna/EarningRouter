@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.11.0（2026-12-13）
+- 全面平台接入（用户批准三层方案；合规边界不变：公开 RSS/API/sitemap/公开页，不登录态抓取、不编造链接）：
+  - 第一层免费公开源（`earningrouter/more_sources.py`）：Reddit 公开 .rss 8 个搞钱版块（r/SideProject、r/Entrepreneur、r/passive_income、r/juststart 等，搞钱过滤；本机数据中心 IP 被 Reddit 返回 404 限流，如实降级保留旧快照，Actions 环境或官方 API 可恢复）；Indie Hackers 公开 sitemap 最新 /post/ 社区帖 40 条（官方 feed 被防护 403 时的合规替代，标题由 slug 还原标注）；Starter Story 公开 sitemap（302 跳 CloudFront gzip 已处理）最新案例 40 条；ezindie 周刊公开页最近 3 期 42 条（中文解读标题+X原帖链接保留于摘要）。
+  - RSSHub 路由扩容 23→36 条：新增 B站全站排行榜/每周必看、V2EX 酷工作/分享创造标签、36氪快讯、掘金后端周榜、少数派 Matrix 等可自动采集具体路由，及 B站话题/少数派标签/即刻圈子模板与知乎用户动态/微博话题/Reddit 版块 needsConfig 模板（逐条标注，盈路不内置 Cookie/凭据）。
+  - 频道与职位扩容：YouTube 搞钱频道 11→28、Telegram 公开频道 5→13（逐个核验 channelId/username 并实测 RSS/预览返回条目）；ATS 公司注册表 79→106 家（新增 27 家逐个实测 API 职位与远程岗，防同名误报）。
+  - 第二层精选帖子 89→148 条（逐条核验，收益作者自述未核验）：X 49→89（ezindie 第 140–169 期提取候选，X oEmbed 逐条验证作者与原文后入选 40 条，含小额慢增长与失败样本）；B站 +4、知乎 +4、微博 +3、抖音 +2、即刻单帖 +2、Discord 公开社区入口 +2（帖子需加入服务器，如实标注）、微信公众号 +2；小红书 0 新增（公开搜索无可核验严格单帖，不凑数不收账号入口）。新平台 Indie Hackers/Starter Story/ezindie周刊/Discord/微信公众号进入项目平台体系与前端筛选。
+  - 第三层可选 key 源（代码+工作流模板 env 就绪，未配置跳过不报错）：Reddit 官方 API client_credentials（`REDDIT_CLIENT_ID/REDDIT_CLIENT_SECRET`，免费注册）、YouTube Data API search（`YOUTUBE_API_KEY`，免费额度）、X 官方 API recent search（`X_BEARER_TOKEN`，按量付费约 $0.005/条读）；凭据只读环境变量。
+  - 本地真实采集一轮（3 分 50 秒）：项目卡 383（X 89、HN 75、YouTube 55、Product Hunt 50、GitHub 32、知乎 14、B站 13 等 19 个平台）、搞钱帖子 273、精选 148、职位 4342（ATS 921）、信号 957（YouTube 407、Telegram 185、HN 120、GitHub 73、PH 50、ezindie 42、IH 40、Starter Story 40；Reddit RSS 本轮被限 0 条如实标注）。
+- 版本 0.11.0；前端测试 76 个、Python 单测 74 个。
+
 ## 0.10.0（2026-12-13）
 - 借鉴头部站轮（用户确认；调研 Indie Hackers/ezindie/TrustMRR/Starter Story/WIP/Product Hunt 后落地，不抓 X、不买账号池）：
   - 收入证据三档徽标：verified（支付/后台/官方同步证据，如 TrustMRR 同步）/author-claimed（作者自述）/unverified（未核验：无金额、示例测算、转述过期），从收益宣称推导且精选数据可显式标注；卡片+详情显示徽标，筛选可只看已验证/自述（`?evidence=verified`）。仅仅提到 Stripe 做收款工具、截图不算验证。

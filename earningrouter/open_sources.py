@@ -569,7 +569,10 @@ def collect_rsshub(source: dict, fetcher=request, base_url=None, routes=None,
             "totalAvailable": None, "failures": failures}
 
 
+from .more_sources import MORE_COLLECTORS, MORE_SOURCES  # noqa: E402
+
 OPEN_COLLECTORS = {
+    **MORE_COLLECTORS,
     "hn-signals": collect_hn,
     "producthunt-signals": collect_producthunt,
     "github-signals": collect_github,
@@ -578,6 +581,7 @@ OPEN_COLLECTORS = {
 }
 
 OPEN_SOURCES = [
+    *MORE_SOURCES,
     {"id": "hn-signals", "name": "Hacker News 信号",
      "url": "https://hn.algolia.com/api", "docs": "https://hn.algolia.com/api",
      "intervalMs": 6 * 3600000, "kind": "signals",

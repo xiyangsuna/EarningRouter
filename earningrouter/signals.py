@@ -34,6 +34,23 @@ YOUTUBE_CHANNELS = [
     {"name": "The AI Advantage", "handle": "@aiadvantage", "channelId": "UCHhYXsLBEVVnbvsq57n1MTQ", "topic": "AI变现"},
     {"name": "The Futur", "handle": "@thefutur", "channelId": "UC-b3c7kxa5vU-bnmaROgvog", "topic": "自由职业"},
     {"name": "FlexJobs", "handle": "@FlexJobs", "channelId": "UCDT4e-nrTF71jEwuMOLXkbA", "topic": "远程工作"},
+    {"name": "Ali Abdaal", "handle": "@aliabdaal", "channelId": "UCoOae5nYA7VqaXzerajD0lg", "topic": "内容创作"},
+    {"name": "Graham Stephan", "handle": "@GrahamStephan", "channelId": "UCV6KDgJskWaEckne5aPA0aQ", "topic": "副业"},
+    {"name": "Pat Flynn", "handle": "@patflynn", "channelId": "UCGk1LitxAZVnqQn0_nt5qxw", "topic": "副业"},
+    {"name": "Income School", "handle": "@IncomeSchool", "channelId": "UCytOqtKYpACcWMD14UjhSeQ", "topic": "副业"},
+    {"name": "Greg Isenberg", "handle": "@GregIsenberg", "channelId": "UCPjNBjflYl0-HQtUvOx0Ibw", "topic": "副业"},
+    {"name": "Indie Hackers", "handle": "@IndieHackers", "channelId": "UCJiSw1RWy_IZlZMX09UwjCw", "topic": "副业"},
+    {"name": "Pieter Levels", "handle": "@levelsio", "channelId": "UCSw5U1MuzDED2Nvlx9m65-Q", "topic": "副业"},
+    {"name": "vidIQ", "handle": "@vidIQ", "channelId": "UCZLFu8bHbwtnIgWLg5UtINw", "topic": "内容创作"},
+    {"name": "Justin Brown - Primal Video", "handle": "@primalvideo", "channelId": "UCO4Nw0vUpxgb0zsziJ1SaMg", "topic": "内容创作"},
+    {"name": "Skill Leap AI", "handle": "@SkillLeapAI", "channelId": "UCwSozl89jl2zUDzQ4jGJD3g", "topic": "AI变现"},
+    {"name": "TheAIGRID", "handle": "@TheAIGRID", "channelId": "UCbY9xX3_jW5c2fjlZVBI4cg", "topic": "AI变现"},
+    {"name": "Helium 10", "handle": "@Helium10", "channelId": "UCpBvckYg2UXArcfzRcjpPjw", "topic": "跨境电商"},
+    {"name": "Shopify", "handle": "@shopify", "channelId": "UCIv38OrggTu3vNkCAo96-CQ", "topic": "跨境电商"},
+    {"name": "硬核的半佛仙人", "handle": "@banfoxianren", "channelId": "UCyO-Rh1EX_6VNn3RKPeJ6kQ", "topic": "副业"},
+    {"name": "WaytoAGI", "handle": "@waytoagi", "channelId": "UCwwCAjPwe0OVP1p8EorIx4Q", "topic": "AI变现"},
+    {"name": "UpFlip", "handle": "@UpFlip", "channelId": "UChFahjDeMBV67DSXiF5pwBA", "topic": "本地生意"},
+    {"name": "Etsy Success", "handle": "@EtsySuccess", "channelId": "UCO9e0tqE1Zh-iHtofu08pxA", "topic": "跨境电商"},
 ]
 
 TELEGRAM_CHANNELS = [
@@ -42,6 +59,14 @@ TELEGRAM_CHANNELS = [
     {"name": "TalentsForAI Jobs", "username": "talentsforai", "topic": "AI变现"},
     {"name": "LaborX - Web3 Jobs", "username": "laborx", "topic": "自由职业"},
     {"name": "Fiverr", "username": "fiverr", "topic": "自由职业"},
+    {"name": "Remote Jobs", "username": "remotejobs", "topic": "远程工作"},
+    {"name": "RemoteJobs.co.in", "username": "remotejobsofficial", "topic": "远程工作"},
+    {"name": "CryptoJobsList | Web3 Jobs", "username": "cryptojobslist", "topic": "自由职业"},
+    {"name": "Remote Rocketship", "username": "remoterocketship", "topic": "远程工作"},
+    {"name": "YC Jobs", "username": "ycjobs", "topic": "远程工作"},
+    {"name": "Remote IT (Inflow)", "username": "remoteit", "topic": "远程工作"},
+    {"name": "Pieter Levels", "username": "levelsio", "topic": "副业"},
+    {"name": "Remote Jobs EU", "username": "remotejobs_eu", "topic": "自由职业"},
 ]
 
 _TOPIC_CATEGORY = {"副业": "tasks", "远程工作": "freelance", "跨境电商": "commerce",

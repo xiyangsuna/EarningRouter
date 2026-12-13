@@ -38,7 +38,8 @@ PROJECT_CATEGORIES = {
     "远程工作": "freelance",
 }
 PROJECT_PLATFORMS = ["X", "Telegram", "YouTube", "小红书", "抖音", "B站", "知乎",
-                     "Hacker News", "Product Hunt", "GitHub", "Reddit", "微博", "即刻", "博客"]
+                     "Hacker News", "Product Hunt", "GitHub", "Reddit", "微博", "即刻", "博客",
+                     "Indie Hackers", "Starter Story", "ezindie周刊", "Discord", "微信公众号"]
 
 _CATEGORY_RULES = [
     ("跨境电商", r"dropship|shopify|amazon|etsy|ebay|跨境|外贸|独立站|tiktok shop|temu|速卖通|print on demand|t-shirt store|online store|ecom|卖给老外|卖这些给老外"),
@@ -116,7 +117,10 @@ def assess_signal_quality(item: dict) -> tuple[bool, str]:
     if not title or not (item.get("source") or {}).get("url"):
         return False, "缺标题或链接"
     if platform == "Telegram":
-        if author in ("Remote Jobs by Remote OK", "TalentsForAI Jobs"):
+        if author in ("Remote Jobs by Remote OK", "TalentsForAI Jobs",
+                      "Remote Jobs", "RemoteJobs.co.in", "CryptoJobsList | Web3 Jobs",
+                      "Remote Rocketship", "YC Jobs", "Remote IT (Inflow)",
+                      "Remote Jobs EU"):
             return False, "纯招聘频道归职位"
         for reason, pattern in _REJECT_RULES:
             if pattern.search(title):
@@ -131,7 +135,8 @@ def assess_signal_quality(item: dict) -> tuple[bool, str]:
             return True, "具体机会/方法"
         return False, "无具体项目证据"
     if platform in ("Hacker News", "Product Hunt", "GitHub", "Reddit",
-                    "微博", "即刻", "B站", "知乎"):
+                    "微博", "即刻", "B站", "知乎", "Indie Hackers",
+                    "Starter Story", "ezindie周刊"):
         for reason, pattern in _REJECT_RULES:
             if pattern.search(title):
                 return False, reason
