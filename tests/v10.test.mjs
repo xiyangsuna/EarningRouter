@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { decodeFilters, encodeFilters, defaultFilters } from '../src/filters.ts'
+import { FAILURE_ZONE_OUTCOMES, decodeFilters, encodeFilters, defaultFilters, matchesOutcomeFilter, matchesPreset, sanitizeFilters } from '../src/filters.ts'
 import { authorTimeline, deriveEvidence, deriveOutcome, extractGrowthChannels, parseMonthlyRevenueUSD, projectEvidence, revenueBandOf, weeklyTop10 } from '../src/evidence.ts'
 import { createSubmission, fetchOembed, oembedEndpoint, parseSubmissions, serializeSubmissionPackage, submissionPackageMarkdown } from '../src/submissions.ts'
 
@@ -52,6 +52,27 @@ test('v0.10 筛选 URL 往返：证据/区间/渠道/结果/作者/周刊', () =
   assert.equal(decoded.author, '@levelsio')
   assert.equal(decodeFilters('?evidence=hacked&band=rich&pform=博客').evidence, 'all')
   assert.equal(decodeFilters('?pform=博客').pform, '博客')
+})
+
+test('v0.10 失败专区聚合：failure-zone 覆盖三类，徽标与列表同口径', () => {
+  assert.deepEqual([...FAILURE_ZONE_OUTCOMES], ['failure', 'zero-revenue', 'retrospective'])
+  // 专区列表 = 三类之和（旧 bug：徽标数 failure+zero=3，入口只筛 zero-revenue 显示 2）
+  const outcomes = ['failure', 'zero-revenue', 'zero-revenue', 'retrospective', null, undefined]
+  const badge = outcomes.filter(o => matchesOutcomeFilter(o, 'failure-zone')).length
+  assert.equal(badge, 4)
+  assert.equal(outcomes.filter(o => matchesOutcomeFilter(o, 'zero-revenue')).length, 2)
+  assert.equal(matchesOutcomeFilter(null, 'failure-zone'), false)
+  assert.equal(matchesOutcomeFilter('failure', 'all'), true)
+  // URL 可分享 + 预设清洗往返
+  assert.equal(decodeFilters('?outcome=failure-zone').outcome, 'failure-zone')
+  assert.match(encodeFilters({ ...defaultFilters, outcome: 'failure-zone' }), /outcome=failure-zone/)
+  assert.equal(sanitizeFilters({ outcome: 'failure-zone' }).outcome, 'failure-zone')
+  assert.equal(decodeFilters('?outcome=hacked').outcome, 'all')
+  // 预设匹配同样走聚合口径
+  const base = { kind: 'project', category: 'all', mode: 'all', budget: 'all', regions: [], difficulty: 'all', title: 'x', skills: [] }
+  const filters = { ...defaultFilters, outcome: 'failure-zone' }
+  for (const outcomeType of FAILURE_ZONE_OUTCOMES) assert.equal(matchesPreset({ ...base, outcomeType }, filters), true, outcomeType)
+  assert.equal(matchesPreset({ ...base, outcomeType: null }, filters), false)
 })
 
 const card = (id, author, platform, publishedAt, extra = {}) => ({

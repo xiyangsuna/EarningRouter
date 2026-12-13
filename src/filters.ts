@@ -32,7 +32,7 @@ export type FilterState = {
   evidence: string // v0.10 收入证据档 verified|author-claimed|unverified|all
   band: string // v0.10 收入区间 zero|lt1k|1k-10k|gt10k|unknown|all
   channel: string // v0.10 增长渠道或 all
-  outcome: string // v0.10 failure|zero-revenue|retrospective|all（失败专区）
+  outcome: string // v0.10 failure|zero-revenue|retrospective|failure-zone|all（failure-zone=失败/零收入/复盘专区聚合）
   author: string // v0.10 作者时间线视图的作者名，'' 表示不看
 }
 
@@ -52,7 +52,17 @@ const PROJECT_PLATFORMS = ['X', 'Telegram', 'YouTube', '小红书', '抖音', 'B
 const EVIDENCES = ['verified', 'author-claimed', 'unverified']
 const BANDS = ['zero', 'lt1k', '1k-10k', 'gt10k', 'unknown']
 const CHANNELS = ['SEO', 'X', 'Reddit', 'YouTube', '短视频', '联盟营销', '社区', '付费广告', '应用商店', 'Product Hunt', 'Hacker News', '电商平台', '邮件通讯', '线下/同城']
-const OUTCOMES = ['failure', 'zero-revenue', 'retrospective']
+const OUTCOMES = ['failure', 'zero-revenue', 'retrospective', 'failure-zone']
+
+/** 失败/零收入/复盘专区聚合口径：侧栏徽标、专区入口列表、结果类型下拉计数共用，避免口径不一致。 */
+export const FAILURE_ZONE_OUTCOME = 'failure-zone'
+export const FAILURE_ZONE_OUTCOMES = ['failure', 'zero-revenue', 'retrospective'] as const
+
+export function matchesOutcomeFilter(outcome: string | null | undefined, filter: string): boolean {
+  if (!filter || filter === 'all') return true
+  if (filter === FAILURE_ZONE_OUTCOME) return (FAILURE_ZONE_OUTCOMES as readonly string[]).includes(outcome || '')
+  return outcome === filter
+}
 export const MAX_AUTHOR_LENGTH = 80
 const TOPICS = ['副业', '远程工作', '跨境电商', 'AI变现', '自由职业', '内容创作', '本地生意']
 const EMPLOYMENTS = ['全职', '兼职', '合同制', '自由职业', '实习', '远程', '未披露']
@@ -220,7 +230,7 @@ export function matchesPreset(item: PresetMatchItem, filters: FilterState): bool
   if (filters.evidence !== 'all' && item.revenueEvidence !== filters.evidence) return false
   if (filters.band !== 'all' && item.revenueBand !== filters.band) return false
   if (filters.channel !== 'all' && !(item.growthChannels || []).includes(filters.channel)) return false
-  if (filters.outcome !== 'all' && item.outcomeType !== filters.outcome) return false
+  if (!matchesOutcomeFilter(item.outcomeType, filters.outcome)) return false
   const query = filters.query.trim().toLocaleLowerCase()
   if (query) {
     const haystack = [item.title, item.subtitle || '', item.platform || '', ...item.skills].join(' ').toLocaleLowerCase()

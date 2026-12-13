@@ -9,7 +9,7 @@ import { MATCH_DISCLAIMER, emptyProfile, isProfileFilled, parseProfile, scoreOpp
 import type { MatchResult, Profile } from './match'
 import { FOLLOW_STATUSES, FOLLOW_STATUS_NAMES, deadlineState, entryFor, parseTracking, stepProgress } from './tracking'
 import type { FollowStatus, TrackingEntry, TrackingMap } from './tracking'
-import { decodeFilters, defaultFilters, encodeFilters, parsePresets, presetNewCount } from './filters'
+import { FAILURE_ZONE_OUTCOME, decodeFilters, defaultFilters, encodeFilters, matchesOutcomeFilter, parsePresets, presetNewCount } from './filters'
 import type { FilterPreset, FilterState, FilterView } from './filters'
 import { FRESHNESS_LABELS, freshnessOf, isStaleOrExpired } from './freshness'
 import { RISK_LEVEL_NAMES, formatDate, monthlySalaryText, salaryText, sourceStatusNames } from './format'
@@ -420,7 +420,7 @@ function App() {
       (evidence === 'all' || (item.kind === 'project' && projectEvidence(item).tier === evidence)) &&
       (band === 'all' || (item.kind === 'project' && projectEvidence(item).band === band)) &&
       (channel === 'all' || (item.kind === 'project' && projectEvidence(item).channels.includes(channel))) &&
-      (outcome === 'all' || (item.kind === 'project' && projectEvidence(item).outcome === outcome)) &&
+      (outcome === 'all' || (item.kind === 'project' && matchesOutcomeFilter(projectEvidence(item).outcome, outcome))) &&
       (!authorFilter || (item.kind === 'project' && (item.author || '').toLocaleLowerCase() === authorFilter.toLocaleLowerCase())) &&
       (!search || [item.title, item.subtitle, item.description, item.platform, categories.find(cat => cat.id === item.category)?.name, ...item.skills].join(' ').toLocaleLowerCase().includes(search)),
     )
@@ -468,7 +468,7 @@ function App() {
       <div className="sidebar-tagline">为每一种可能，找到一条路</div>
       <div className="nav-section-label">我的探索</div>
       <nav className="main-nav" aria-label="主导航">{navigation.map(({ id, label, icon: Icon }) => <button key={id} className={view === id ? 'active' : ''} onClick={() => navigate(id)}><Icon size={19} /><span>{label}</span>{id === 'saved' && favorites.length > 0 && <span className="nav-counter">{favorites.length}</span>}{id === 'explore' && <span className="nav-active-dot" />}</button>)}</nav>
-      <nav className="main-nav money-nav" aria-label="搞钱帖子与专区"><button className={money && view === 'explore' ? 'active' : ''} onClick={() => { patchFilters({ view: 'explore', kind: 'project', money: true, sort: 'latest' }); setMobileMenu(false) }}><Sparkles size={19} /><span>搞钱帖子</span><span className="nav-counter">{opportunities.filter(item => item.kind === 'project' && (item.moneyKeywords?.length ?? 0) > 0).length}</span></button><button className={outcome !== 'all' && view === 'explore' ? 'active' : ''} onClick={() => { patchFilters({ view: 'explore', kind: 'project', outcome: 'zero-revenue', sort: 'latest' }); setMobileMenu(false) }}><ShieldCheck size={19} /><span>失败/零收入专区</span><span className="nav-counter">{opportunities.filter(item => item.kind === 'project' && ['failure', 'zero-revenue'].includes(projectEvidence(item).outcome || '')).length}</span></button></nav>
+      <nav className="main-nav money-nav" aria-label="搞钱帖子与专区"><button className={money && view === 'explore' ? 'active' : ''} onClick={() => { patchFilters({ view: 'explore', kind: 'project', money: true, sort: 'latest' }); setMobileMenu(false) }}><Sparkles size={19} /><span>搞钱帖子</span><span className="nav-counter">{opportunities.filter(item => item.kind === 'project' && (item.moneyKeywords?.length ?? 0) > 0).length}</span></button><button className={outcome === FAILURE_ZONE_OUTCOME && view === 'explore' ? 'active' : ''} onClick={() => { patchFilters({ view: 'explore', kind: 'project', outcome: FAILURE_ZONE_OUTCOME, sort: 'latest' }); setMobileMenu(false) }}><ShieldCheck size={19} /><span>失败/零收入/复盘专区</span><span className="nav-counter">{opportunities.filter(item => item.kind === 'project' && matchesOutcomeFilter(projectEvidence(item).outcome, FAILURE_ZONE_OUTCOME)).length}</span></button></nav>
       <div className="nav-section-label category-label">探索领域<span>{categories.length}</span></div>
       <nav className="category-nav" aria-label="项目分类">{categories.map(cat => { const Icon = categoryIcons[cat.id]; return <button key={cat.id} className={category === cat.id && (view === 'explore' || view === 'saved') ? 'selected' : ''} onClick={() => { patchFilters({ view: 'explore', category: cat.id }); setMobileMenu(false); window.setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0) }}><Icon size={17} /><span>{cat.name}</span><span className="category-count">{currentItems.filter(item => item.category === cat.id).length}</span></button> })}</nav>
       <div className="sidebar-bottom"><div className="sidebar-callout"><span className="callout-icon"><SproutIcon /></span><b>小步开始，认真生长</b><p>不需要一步到位。<br />从适合自己的第一步开始。</p><button onClick={() => navigate('guide')}>阅读开始指南<ArrowUpRight size={15} /></button></div><div className="sidebar-foot"><Globe2 size={14} /><span>全球视野 · 真实机会</span></div></div>
@@ -512,7 +512,7 @@ function App() {
               <FilterSelect icon={ShieldCheck} label="收入证据" value={evidence} onChange={value => patchFilters({ evidence: value })} options={[['all', '全部证据档'], ...Object.entries(EVIDENCE_NAMES).map(([value, name]) => [value, `${name}（${currentItems.filter(item => projectEvidence(item).tier === value).length}）`])]} />
               <FilterSelect icon={Wallet} label="收入区间" value={band} onChange={value => patchFilters({ band: value })} options={[['all', '全部区间'], ...Object.entries(BAND_NAMES).map(([value, name]) => [value, `${name}（${currentItems.filter(item => projectEvidence(item).band === value).length}）`])]} />
               <FilterSelect icon={Sparkles} label="增长渠道" value={channel} onChange={value => patchFilters({ channel: value })} options={[['all', '全部渠道'], ...GROWTH_CHANNELS.map(value => [value, `${value}（${currentItems.filter(item => projectEvidence(item).channels.includes(value)).length}）`])]} />
-              <FilterSelect icon={BookOpen} label="结果类型" value={outcome} onChange={value => patchFilters({ outcome: value })} options={[['all', '全部结果'], ...Object.entries(OUTCOME_NAMES).map(([value, name]) => [value, `${name}（${currentItems.filter(item => projectEvidence(item).outcome === value).length}）`])]} />
+              <FilterSelect icon={BookOpen} label="结果类型" value={outcome} onChange={value => patchFilters({ outcome: value })} options={[['all', '全部结果'], [FAILURE_ZONE_OUTCOME, `失败/零收入/复盘专区（${currentItems.filter(item => matchesOutcomeFilter(projectEvidence(item).outcome, FAILURE_ZONE_OUTCOME)).length}）`], ...Object.entries(OUTCOME_NAMES).map(([value, name]) => [value, `${name}（${currentItems.filter(item => projectEvidence(item).outcome === value).length}）`])]} />
             </div>}
             {view === 'explore' && kind === 'project' && authorFilter && <AuthorView
               items={opportunities} author={authorFilter}
