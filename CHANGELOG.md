@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.12.0（2026-12-13）
+- 极限扩容+量级优先（用户强调接入全部数据、量是第一目标）：
+  - 职位量级：ATS 公司 106→230 家（124 家逐个实测公开 API、防同名误报），每公司上限 12→300、远程优先+全部岗位分层（remoteTier）、8 线程并行全量；职位 API 分页拉满（Himalayas/Jobicy/Arbeitnow 分页、Remotive/RemoteOK/WorkingNomads 上限放开）；新增核验职位 RSS 源（VueJobs/CryptoJobs/Dribbble/Jobspresso 等 9 个）。
+  - 信号量级：HN 多查询每查 100、GitHub 12 组查询每组 100、IH sitemap 3 分片、Starter Story/ezindie 上限放开；YouTube 频道 28→73、Telegram 13→35（逐个核验），并行全量；博客/周刊 RSS 注册表 44 个公开 feed 接入；RSSHub 路由 36→128 条（51 条可自动采集，needsConfig 如实标注）。
+  - 精选帖子 148→188：X 89→120（oEmbed 逐条核验），B站/知乎/微博/抖音/即刻各补真实单帖，deep 详情同步；小红书 0 新增如实。
+  - 历史累积：归档上限 300→30000，采集条目去重后累积不删除，每小时新增叠加。
+  - 数据分片：索引 data.json 只含项目卡+平台入口，职位/信号/归档按 2500 条分片（docs/shards/），详情分 8 片，前端并行懒加载合并，Pages 可承载量级数据。
+  - 轮换采集：RSSHub/博客 feed 分批轮换（rotation 状态可见），大源并行+预算适配。
+- 版本 0.12.0；前端测试 76 个、Python 单测 77 个。
+
 ## 0.11.0（2026-12-13）
 - 全面平台接入（用户批准三层方案；合规边界不变：公开 RSS/API/sitemap/公开页，不登录态抓取、不编造链接）：
   - 第一层免费公开源（`earningrouter/more_sources.py`）：Reddit 公开 .rss 8 个搞钱版块（r/SideProject、r/Entrepreneur、r/passive_income、r/juststart 等，搞钱过滤；本机数据中心 IP 被 Reddit 返回 404 限流，如实降级保留旧快照，Actions 环境或官方 API 可恢复）；Indie Hackers 公开 sitemap 最新 /post/ 社区帖 40 条（官方 feed 被防护 403 时的合规替代，标题由 slug 还原标注）；Starter Story 公开 sitemap（302 跳 CloudFront gzip 已处理）最新案例 40 条；ezindie 周刊公开页最近 3 期 42 条（中文解读标题+X原帖链接保留于摘要）。

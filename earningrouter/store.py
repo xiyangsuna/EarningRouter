@@ -10,7 +10,7 @@ from .enrich import dedupe_jobs, enrich_item, source_health
 from .projects import build_project_library
 from .textutil import iso_now, parse_iso_ms
 
-ARCHIVED_LIMIT = 300
+ARCHIVED_LIMIT = 30000  # v0.12 历史累积不删除
 
 
 class Store:
@@ -96,6 +96,7 @@ class Store:
                      "nextRun": next_run, "count": count,
                      "complete": bool(result.get("complete") or result.get("notModified")),
                      "totalAvailable": result.get("totalAvailable"),
+                     "rotation": result.get("rotation"),
                      "cache": result.get("cache") or source.get("cache") or {}}
             row = self.db.execute("SELECT state FROM sources WHERE id=?", (source["id"],)).fetchone()
             merged = {**json.loads(row["state"]), **state}

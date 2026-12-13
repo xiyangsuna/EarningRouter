@@ -86,7 +86,7 @@ class CollectorBudgetTest(unittest.TestCase):
 
         started = time.monotonic()
         result = collect_ats({"id": "ats-jobs"}, fetcher=slow_fetcher,
-                             companies=companies, budget_seconds=0.5)
+                             companies=companies, budget_seconds=0.3)
         self.assertLess(time.monotonic() - started, 3)
         self.assertGreater(len(result["items"]), 0)
         self.assertTrue(any("超时" in f for f in result["failures"]))

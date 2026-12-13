@@ -23,9 +23,11 @@ from .textutil import iso_now, js_len, js_slice, parse_iso_ms
 from .weekly import build_weekly_html, select_weekly_top
 
 ROOT = Path(__file__).resolve().parent.parent
-DESCRIPTION_LIMIT = 1500
-ARCHIVED_LIMIT = 300
+DESCRIPTION_LIMIT = 800
+ARCHIVED_LIMIT = 30000  # v0.12 历史累积
 EXCERPT_LIMIT = 160
+SHARD_SIZE = 2500
+DETAIL_SHARDS = 8
 _DETAIL_FIELDS = ["description", "steps", "settlement", "riskNote", "detail"]
 _SNAPSHOT_ONLY_FIELDS = ["availability", "sourceStatus", "firstSeen", "fetchedAt",
                          "changedAt", "descriptionTruncated"]
@@ -100,22 +102,60 @@ def split_static_catalog(data: dict):
         details[item["id"]] = detail
         return copy
 
-    index = {**data,
-             "items": [lighten(it) for it in data.get("items") or []],
-             "archived": [lighten(it) for it in data.get("archived") or []],
-             "detailsFile": "details.json"}
+    light_items = [lighten(it) for it in data.get("items") or []]
+    light_archived = [lighten(it) for it in data.get("archived") or []]
+    # v0.12 分片：索引只留项目卡+平台入口（首屏），职位/信号/归档分片懒加载
+    head = [it for it in light_items if it["kind"] in ("project", "platform")]
+    shards = {}
+    manifest = []
+    for kind, pool in (("job", [it for it in light_items if it["kind"] == "job"]),
+                       ("signal", [it for it in light_items if it["kind"] == "signal"]),
+                       ("archived", light_archived)):
+        for start in range(0, len(pool), SHARD_SIZE):
+            chunk = pool[start:start + SHARD_SIZE]
+            name = f"shards/{kind}-{start // SHARD_SIZE}.json"
+            shards[name] = {"generatedAt": data["generatedAt"], "kind": kind,
+                            "items": chunk}
+            manifest.append({"file": name, "kind": kind, "count": len(chunk)})
+    # 详情按 id 哈希分 8 片
+    import hashlib as _hl
+    detail_shards = {f"details-{i}.json": {} for i in range(DETAIL_SHARDS)}
+    for item_id, detail in details.items():
+        bucket = int(_hl.sha256(item_id.encode()).hexdigest()[:8], 16) % DETAIL_SHARDS
+        detail_shards[f"details-{bucket}.json"][item_id] = detail
+    index = {**data, "items": head, "archived": [],
+             "shards": manifest,
+             "detailsFiles": sorted(detail_shards),
+             "detailsFile": "details-0.json"}
     return index, {"generatedAt": data["generatedAt"], "mode": "static-details",
-                   "details": details}
+                   "details": details, "shards": shards,
+                   "detailShards": detail_shards}
 
 
 def merge_static_details(index, details_payload):
-    if not index or not (details_payload or {}).get("details"):
+    if not index:
         return index
-    details = details_payload["details"]
+    details = (details_payload or {}).get("details") or {}
     restore = lambda item: {**item, **details.get(item["id"], {})}
     return {**index,
             "items": [restore(it) for it in index.get("items") or []],
             "archived": [restore(it) for it in index.get("archived") or []]}
+
+
+def merge_shards(index, shard_payloads):
+    """把分片条目并回索引（种子读取用）。"""
+    if not index:
+        return index
+    items = list(index.get("items") or [])
+    archived = list(index.get("archived") or [])
+    for payload in shard_payloads or []:
+        if not isinstance(payload, dict):
+            continue
+        if payload.get("kind") == "archived":
+            archived.extend(payload.get("items") or [])
+        else:
+            items.extend(payload.get("items") or [])
+    return {**index, "items": items, "archived": archived}
 
 
 def validate_static_catalog(data) -> dict:
@@ -213,7 +253,7 @@ def prepare_due_sources(store: Store, now_ms: float | None = None) -> int:
         if source.get("disabled") or source["kind"] == "platform":
             continue
         next_run = parse_iso_ms(source.get("nextRun"))
-        cooling = source["status"] in ("limited", "blocked") and next_run and next_run > now
+        cooling = source["status"] == "limited" and next_run and next_run > now
         if cooling:
             continue
         store.set_state(source["id"], {"nextRun": "1970-01-01T00:00:00.000Z"})
@@ -225,13 +265,27 @@ def _read_previous(seed_path: Path):
     if seed_path and seed_path.exists():
         try:
             index = json.loads(seed_path.read_text("utf-8"))
-            details_path = seed_path.parent / "details.json"
-            if details_path.exists():
-                try:
-                    return merge_static_details(
-                        index, json.loads(details_path.read_text("utf-8")))
-                except (ValueError, OSError):
-                    pass
+            shard_payloads = []
+            for shard in index.get("shards") or []:
+                shard_path = seed_path.parent / shard.get("file", "")
+                if shard_path.exists():
+                    try:
+                        shard_payloads.append(
+                            json.loads(shard_path.read_text("utf-8")))
+                    except (ValueError, OSError):
+                        pass
+            index = merge_shards(index, shard_payloads)
+            details = {}
+            for name in index.get("detailsFiles") or ["details.json"]:
+                details_path = seed_path.parent / name
+                if details_path.exists():
+                    try:
+                        details.update(json.loads(
+                            details_path.read_text("utf-8")).get("details") or {})
+                    except (ValueError, OSError):
+                        pass
+            if details:
+                return merge_static_details(index, {"details": details})
             return index
         except (ValueError, OSError):
             pass
@@ -313,7 +367,7 @@ def build_data(out_path=None, seed_path=None) -> dict:
         log("快照生成完成，校验并写出 docs 数据")
         data, details = split_static_catalog(full)
         validate_static_catalog(data)
-        details_serialized = json.dumps(details, ensure_ascii=False, separators=(",", ":"))
+        details_serialized = json.dumps({"generatedAt": data["generatedAt"], "mode": "static-details", "details": {}, "detailsFiles": data.get("detailsFiles")}, ensure_ascii=False, separators=(",", ":"))  # v0.12 详情已分片，details.json 仅兼容桩
         for needle in _FORBIDDEN:
             if needle in details_serialized:
                 raise ValueError(f"静态详情校验失败：含不应公开的内容：{needle}")
@@ -328,12 +382,31 @@ def build_data(out_path=None, seed_path=None) -> dict:
         tmp_details.write_text(details_serialized + "\n", "utf-8")
         tmp_out.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n",
                            "utf-8")
+        # v0.12 分片写出（先写分片再换索引，避免索引指向缺失分片）
+        import shutil as _shutil
+        shards_dir = out.parent / "shards"
+        if shards_dir.exists():
+            _shutil.rmtree(shards_dir)
+        shards_dir.mkdir(parents=True, exist_ok=True)
+        for name, payload in (details.get("shards") or {}).items():
+            serialized = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+            for needle in _FORBIDDEN:
+                if needle in serialized:
+                    raise ValueError(f"分片校验失败：{name} 含不应公开的内容")
+            (out.parent / name).write_text(serialized + "\n", "utf-8")
+        for name, bucket in (details.get("detailShards") or {}).items():
+            (out.parent / name).write_text(json.dumps(
+                {"generatedAt": data["generatedAt"], "mode": "static-details",
+                 "details": bucket}, ensure_ascii=False,
+                separators=(",", ":")) + "\n", "utf-8")
         tmp_details.replace(details_out)
         tmp_out.replace(out)
         return {"data": data, "details": details, "seeded": seeded,
                 "forced": forced, "out": out, "detailsOut": details_out}
     finally:
         store.close()
+        import shutil as _sh
+        _sh.rmtree(tmp_dir, ignore_errors=True)
 
 
 def print_build_report(result: dict) -> None:

@@ -267,8 +267,8 @@ def parse_wwr_rss(text: str) -> list:
     return rows
 
 
-FEED_CAPS = {"himalayas": 500, "jobicy": 500, "remoteok": 200, "remotive": 300,
-             "arbeitnow": 300, "weworkremotely": 100, "v2ex": 10, "workingnomads": 100}
+FEED_CAPS = {"himalayas": 5000, "jobicy": 3000, "remoteok": 2000, "remotive": 3000,
+             "arbeitnow": 5000, "weworkremotely": 500, "v2ex": 100, "workingnomads": 2000}
 
 
 def collect_jobs(source: dict, fetcher=request, budget_seconds: float = 90.0) -> dict:
@@ -278,7 +278,7 @@ def collect_jobs(source: dict, fetcher=request, budget_seconds: float = 90.0) ->
     items, seen_cursors, cursor = [], set(), None
     complete, total_available = False, None
     cap = FEED_CAPS.get(source["id"], 200)
-    max_pages = 25 if source["id"] == "himalayas" else 5 if source["id"] == "jobicy" else 1
+    max_pages = {"himalayas": 120, "jobicy": 30, "arbeitnow": 50}.get(source["id"], 1)
     for _page in range(max_pages):
         parts = urllib.parse.urlsplit(source["url"])
         query = dict(urllib.parse.parse_qsl(parts.query))
@@ -289,7 +289,10 @@ def collect_jobs(source: dict, fetcher=request, budget_seconds: float = 90.0) ->
         if source["id"] == "remotive":
             query["limit"] = str(cap)
         if cursor:
-            query["cursor"] = cursor
+            if source["id"] == "arbeitnow":
+                query["page"] = str(cursor)
+            else:
+                query["cursor"] = cursor
         url = urllib.parse.urlunsplit(parts._replace(query=urllib.parse.urlencode(query)))
         remaining = deadline - time.monotonic()
         if remaining <= 0:
@@ -319,14 +322,17 @@ def collect_jobs(source: dict, fetcher=request, budget_seconds: float = 90.0) ->
                                    else data.get("job-count") if isinstance(data.get("job-count"), (int, float))
                                    else None)
                 cursor = data.get("nextCursor") or None
+                if source["id"] == "arbeitnow":
+                    links = data.get("links") or {}
+                    cursor = str(_page + 2) if links.get("next") else None
             else:
                 cursor = None
-        for raw in rows[:cap]:
+        for raw in rows:
             item = normalize_job(source["id"], raw)
             if item:
                 items.append(item)
         if not cursor:
-            complete = (len(rows) < cap if source["id"] == "remotive"
+            complete = (len(items) < cap if source["id"] == "remotive"
                         else source["id"] not in ("remoteok", "arbeitnow", "weworkremotely",
                                                   "v2ex", "workingnomads"))
             break

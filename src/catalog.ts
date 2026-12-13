@@ -112,7 +112,25 @@ export async function loadCatalog(
         cache: candidate.mode === 'static' ? 'no-cache' : 'no-store',
       })
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
-      const catalog = normalizeCatalog(await response.json(), candidate.mode)
+      const raw = await response.json() as Record<string, unknown>
+      // v0.12 分片：索引只含项目卡+平台，职位/信号/归档分片并行拉取合并
+      const shardList = Array.isArray(raw.shards) ? raw.shards as { file: string; kind: string }[] : []
+      if (shardList.length) {
+        const payloads = await Promise.all(shardList.map(async shard => {
+          const res = await fetchFn(`./${shard.file}`, { signal, cache: 'no-cache' })
+          if (!res.ok) throw new Error(`分片 ${shard.file} HTTP ${res.status}`)
+          return { kind: shard.kind, body: await res.json() as { items?: unknown[] } }
+        }))
+        const items = [...(Array.isArray(raw.items) ? raw.items : [])]
+        const archived = [...(Array.isArray(raw.archived) ? raw.archived : [])]
+        for (const { kind, body } of payloads) {
+          if (kind === 'archived') archived.push(...(body.items ?? []))
+          else items.push(...(body.items ?? []))
+        }
+        raw.items = items
+        raw.archived = archived
+      }
+      const catalog = normalizeCatalog(raw, candidate.mode)
       return { catalog, mode: candidate.mode }
     } catch (error) {
       if (signal?.aborted) throw error
@@ -141,6 +159,25 @@ export async function loadDetails(
   fetchFn: FetchLike,
   { signal }: { signal?: AbortSignal } = {},
 ): Promise<DetailsPayload> {
+  // v0.12 详情分片 details-0..7.json 并行合并；旧版 details.json 兜底
+  const files = Array.from({ length: 8 }, (_, i) => `./details-${i}.json`)
+  const payloads = await Promise.all(files.map(async file => {
+    try {
+      const res = await fetchFn(file, { signal, cache: 'no-cache' })
+      if (!res.ok) return null
+      const body = await res.json()
+      return isRecord(body) && isRecord(body.details) ? body : null
+    } catch { return null }
+  }))
+  const found = payloads.filter(Boolean) as Record<string, unknown>[]
+  if (found.length) {
+    const details: Record<string, unknown> = {}
+    for (const body of found) Object.assign(details, body.details as object)
+    return {
+      generatedAt: typeof found[0].generatedAt === 'string' ? found[0].generatedAt : '',
+      details: details as DetailsPayload['details'],
+    }
+  }
   const response = await fetchFn('./details.json', { signal, cache: 'no-cache' })
   if (!response.ok) throw new Error(`详情数据读取失败（HTTP ${response.status}）`)
   const raw = await response.json()

@@ -17,12 +17,15 @@ from .textutil import iso_now, parse_iso_ms
 
 # 单来源硬预算（秒）：串行多请求来源给足，单请求来源收紧
 SOURCE_BUDGETS = {
-    "ats-jobs": 240.0,       # 79 家公司串行
-    "rsshub-signals": 180.0,  # 路由逐条（内部另有 180s 总预算）
+    "ats-jobs": 240.0,       # 200+ 家公司轮换 70 家/轮
+    "rsshub-signals": 240.0,  # 100+ 路由轮换 35 条/轮
     "hn-signals": 90.0,
     "github-signals": 90.0,
-    "youtube-signals": 120.0,
-    "telegram-signals": 90.0,
+    "youtube-signals": 150.0,  # 50+ 频道轮换 18 个/轮
+    "blog-feeds": 180.0,
+    "himalayas": 240.0, "arbeitnow": 180.0, "jobicy": 180.0,
+    "job-feeds": 150.0, "indiehackers-signals": 120.0,      # 博客 feed 轮换 20 个/轮
+    "telegram-signals": 120.0,  # 30+ 频道轮换 15 个/轮
     "reddit-signals": 90.0,
     "indiehackers-signals": 90.0,
     "ezindie-signals": 90.0,

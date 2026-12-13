@@ -1,0 +1,113 @@
+{
+ "note": "v0.12 核验公开职位 RSS/API",
+ "sources": [
+  {
+   "id": "freelancer-api",
+   "name": "Freelancer.com Projects API",
+   "url": "https://www.freelancer.com/api/projects/0.1/projects/active/?limit=20&compact=true",
+   "format": "json",
+   "count": 20,
+   "sampleTitles": [
+    "Persuasive Website Copywriter Needed"
+   ]
+  },
+  {
+   "id": "python-jobs-rss",
+   "name": "Python.org Jobs RSS",
+   "url": "https://www.python.org/jobs/feed/rss/",
+   "format": "rss/atom",
+   "count": 20,
+   "sampleTitles": [
+    "Junior / Mid-level Python Developer, Pandalogic"
+   ]
+  },
+  {
+   "id": "wordpress-jobs-rss",
+   "name": "WordPress Jobs RSS",
+   "url": "https://jobs.wordpress.net/feed/",
+   "format": "rss/atom",
+   "count": 7,
+   "sampleTitles": [
+    "Immediate Opening — Podcast Team: Senior WordPress Webmaster"
+   ]
+  },
+  {
+   "id": "jobspresso-rss",
+   "name": "Jobspresso RSS",
+   "url": "https://jobspresso.co/feed/?post_type=job_listing",
+   "format": "rss/atom",
+   "count": 20,
+   "sampleTitles": [
+    "Team Lead, Growth Lifecycle & Automation"
+   ]
+  },
+  {
+   "id": "lobsters-job-rss",
+   "name": "Lobsters job tag RSS",
+   "url": "https://lobste.rs/t/job.rss",
+   "format": "rss/atom",
+   "count": 25,
+   "sampleTitles": [
+    "Hiring a Systems Programmer for Boxem"
+   ]
+  },
+  {
+   "id": "dribbble-jobs-rss",
+   "name": "Dribbble Jobs RSS",
+   "url": "https://dribbble.com/jobs.rss",
+   "format": "rss/atom",
+   "count": 36,
+   "sampleTitles": [
+    "Axiamatic is hiring for a position of Head of Design in Menlo Park, CA"
+   ]
+  },
+  {
+   "id": "hnrss-jobs",
+   "name": "HN Jobs RSS (hnrss.org)",
+   "url": "https://hnrss.org/jobs",
+   "format": "rss/atom",
+   "count": 20,
+   "sampleTitles": [
+    "Multifactor (YC F25) is hiring an agent infrastructure engineer in San Francisco",
+    "QuestDB (YC S20) Is Hiring a Core Database Engineer",
+    "Zeit AI (YC S24) is hiring a product engineer (London)"
+   ]
+  },
+  {
+   "id": "hnrss-whoishiring",
+   "name": "HN Who is Hiring RSS (hnrss.org)",
+   "url": "https://hnrss.org/whoishiring/jobs",
+   "format": "rss/atom",
+   "count": 20,
+   "sampleTitles": [
+    "New comment by agenthub_hire in \"Ask HN: Who is hiring? (December 2026)\"",
+    "New comment by nirajkhumkar24 in \"Ask HN: Who is hiring? (December 2026)\"",
+    "New comment by chiragdeshpande in \"Ask HN: Who is hiring? (December 2026)\""
+   ]
+  },
+  {
+   "id": "crypto-jobs-rss",
+   "name": "Crypto.jobs RSS",
+   "url": "https://crypto.jobs/feed",
+   "format": "rss/atom",
+   "count": 100,
+   "sampleTitles": [
+    "AI Business Solutions Specialist Manager - M365 Copilot / Agents / Dynamics 365 / Power Platform",
+    "Senior Security Engineer",
+    "Research Intern"
+   ]
+  },
+  {
+   "id": "vuejobs-rss",
+   "name": "VueJobs RSS",
+   "url": "https://vuejobs.com/feed",
+   "format": "rss/atom",
+   "count": 936,
+   "sampleTitles": [
+    "Senior Full Stack Web Developer - Marketing Team",
+    "Team Lead - Master Data and Governance",
+    "Software Engineer"
+   ]
+  }
+ ]
+}

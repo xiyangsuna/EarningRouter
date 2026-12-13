@@ -17,6 +17,7 @@ from .connectors import COLORS
 from .enrich import assess_risk
 from .http_client import SourceError, call_fetcher, request, safe_url
 from .progress import log
+from .rotation import rotate_slice
 from .money import money_keywords
 from .textutil import js_slice, plain_text, timestamp
 
@@ -51,6 +52,52 @@ YOUTUBE_CHANNELS = [
     {"name": "WaytoAGI", "handle": "@waytoagi", "channelId": "UCwwCAjPwe0OVP1p8EorIx4Q", "topic": "AI变现"},
     {"name": "UpFlip", "handle": "@UpFlip", "channelId": "UChFahjDeMBV67DSXiF5pwBA", "topic": "本地生意"},
     {"name": "Etsy Success", "handle": "@EtsySuccess", "channelId": "UCO9e0tqE1Zh-iHtofu08pxA", "topic": "跨境电商"},
+    # v0.12 新增核验频道
+    {"name": "AI Andy", "handle": "@TheAIAndy", "channelId": "UCn2RJFAA1ndipnVJsYAwWOw", "topic": "AI变现"},
+    {"name": "AI Jason", "handle": "@AIJasonZ", "channelId": "UCrXSVX9a1mj8l0CMLwKgMVw", "topic": "AI变现"},
+    {"name": "All About AI", "handle": "@AllAboutAI", "channelId": "UCR9j1jqqB5Rse69wjUnbYwA", "topic": "AI变现"},
+    {"name": "Julian Goldie SEO", "handle": "@JulianGoldieSEO", "channelId": "UCGpsgNbzdF7BECCVbB1COHw", "topic": "AI变现"},
+    {"name": "Liam Ottley", "handle": "@LiamOttley", "channelId": "UCui4jxDaMb53Gdh-AZUTPAg", "topic": "AI变现"},
+    {"name": "MattVidPro", "handle": "@MattVidPro", "channelId": "UC5Wz4fFacYuON6IKbhSa7Zw", "topic": "AI变现"},
+    {"name": "Wes Roth", "handle": "@WesRoth", "channelId": "UCqcbQf6yw5KzRoDDcZ_wBSw", "topic": "AI变现"},
+    {"name": "Colin and Samir", "handle": "@ColinAndSamir", "channelId": "UCamLstJyCa-t5gfZegxsFMw", "topic": "内容创作"},
+    {"name": "Film Booth", "handle": "@FilmBooth", "channelId": "UCSQ6ebJE6MTrEAN_P-L-fuA", "topic": "内容创作"},
+    {"name": "Jay Clouse", "handle": "@JayClouse", "channelId": "UCX1aJ_Ehh_UDV8KOt9Dp2Ag", "topic": "内容创作"},
+    {"name": "Matt D'Avella", "handle": "@MattDAvella", "channelId": "UCJ24N4O0bP7LGLBDvye7oCA", "topic": "内容创作"},
+    {"name": "MediaStorm", "handle": "@mediastorm", "channelId": "UCa91Shr2Old7rhvdBSPnVBw", "topic": "内容创作"},
+    {"name": "Nathaniel Drew", "handle": "@NathanielDrew", "channelId": "UCrdWRLq10OHuy7HmSckV3Vg", "topic": "内容创作"},
+    {"name": "Thomas Frank", "handle": "@ThomasFrank", "channelId": "UCG-KntY7aVnIGXYEBQvmBAQ", "topic": "内容创作"},
+    {"name": "老师好我叫何同学", "handle": "@HeTongxue", "channelId": "UCP5Kd0smdWe9H_bDH-73c6Q", "topic": "内容创作"},
+    {"name": "a16z", "handle": "@a16z", "channelId": "UC9cn0TuPq4dnbTY-CBsm8XA", "topic": "副业"},
+    {"name": "Andrei Jikh", "handle": "@AndreiJikh", "channelId": "UCGy7SkBjcIAgTiwkXEtPnYg", "topic": "副业"},
+    {"name": "Chris Koerner on The Koerner Office Podcast", "handle": "@thekoerneroffice", "channelId": "UCn4dfcINwD3_z41IDFPsFcA", "topic": "副业"},
+    {"name": "Codie Sanchez", "handle": "@CodieSanchezCT", "channelId": "UC5fI3kxC-ewZ6ZXEYgznM7g", "topic": "副业"},
+    {"name": "Coding with Lewis", "handle": "@CodingWithLewis", "channelId": "UCWI-ohtRu8eEeDj93hmUsUQ", "topic": "副业"},
+    {"name": "Dan Lok", "handle": "@DanLok", "channelId": "UCs_6DXZROU29pLvgQdCx4Ww", "topic": "副业"},
+    {"name": "How Money Works", "handle": "@HowMoneyWorks", "channelId": "UCkCGANrihzExmu9QiqZpPlQ", "topic": "副业"},
+    {"name": "Iman Gadzhi", "handle": "@ImanGadzhi", "channelId": "UCQ4FNww3XoNgqIlkBqEAVCg", "topic": "副业"},
+    {"name": "Kevin David", "handle": "@KevinDavid", "channelId": "UCRsNSMvPqezku2lUGk336Zw", "topic": "副业"},
+    {"name": "Mark Tilbury", "handle": "@MarkTilbury", "channelId": "UCxgAuX3XZROujMmGphN_scA", "topic": "副业"},
+    {"name": "Meet Kevin", "handle": "@MeetKevin", "channelId": "UCUvvj5lwue7PspotMDjk5UA", "topic": "副业"},
+    {"name": "MicroConf", "handle": "@MicroConf", "channelId": "UCroeMSea_O-xfgDvgbJGVQA", "topic": "副业"},
+    {"name": "mijustin", "handle": "@mijustin", "channelId": "UCeGpfq5m6jLLsq1BBmCw2mA", "topic": "副业"},
+    {"name": "My First Million", "handle": "@MyFirstMillionPod", "channelId": "UCyaN6mg5u8Cjy2ZI4ikWaug", "topic": "副业"},
+    {"name": "Noah Kagan", "handle": "@NoahKagan", "channelId": "UCF2v8v8te3_u4xhIQ8tGy1g", "topic": "副业"},
+    {"name": "Ryan Scribner", "handle": "@RyanScribner", "channelId": "UC3mjMoJuFnjYRBLon_6njbQ", "topic": "副业"},
+    {"name": "Simon Høiberg", "handle": "@SimonHoiberg", "channelId": "UCMo28ATCDU0Kn9dpilAF79Q", "topic": "副业"},
+    {"name": "Y Combinator", "handle": "@ycombinator", "channelId": "UCcefcZRL2oaA_uBNeo5UOWg", "topic": "副业"},
+    {"name": "Fiverr", "handle": "@Fiverr", "channelId": "UCQieDTrc3ZeCPPNoJEFbqaQ", "topic": "自由职业"},
+    {"name": "Freelancer", "handle": "@freelancer", "channelId": "UCatFuCvJb_tQUifHYZplC-g", "topic": "自由职业"},
+    {"name": "Toptal", "handle": "@Toptal", "channelId": "UCNqm_euTHZz3o5OnKhUS-oA", "topic": "自由职业"},
+    {"name": "Upwork", "handle": "@Upwork", "channelId": "UCvxGFOnwUBDHHcxuPqhe4CQ", "topic": "自由职业"},
+    {"name": "Biaheza", "handle": "@Biaheza", "channelId": "UCs5wAPodliO0oVxiTD8ruvg", "topic": "跨境电商"},
+    {"name": "Davie Fogarty", "handle": "@DavieFogarty", "channelId": "UC-JHxwWL4-WoqyQIYsBvTbA", "topic": "跨境电商"},
+    {"name": "ebay", "handle": "@eBay", "channelId": "UCcA6bjXsoqQZst5jlM39A7g", "topic": "跨境电商"},
+    {"name": "Etsy", "handle": "@Etsy", "channelId": "UCrU8iuSBmgZUNUoU1-sYfbQ", "topic": "跨境电商"},
+    {"name": "Jordan Welch", "handle": "@JordanWelch", "channelId": "UC5deKm1RRbcoUIuLuSCFprg", "topic": "跨境电商"},
+    {"name": "THE ECOM KING", "handle": "@TheEcomKing", "channelId": "UCn8V4itSjrJBax-xLNJxeOQ", "topic": "跨境电商"},
+    {"name": "Travis Marziani", "handle": "@TravisMarziani", "channelId": "UCxkIzPnPzWLz4IeuxIROflg", "topic": "跨境电商"},
+    {"name": "Nomad Capitalist", "handle": "@NomadCapitalist", "channelId": "UC3k3floOm_HtKOv0l6JU-xQ", "topic": "远程工作"},
 ]
 
 TELEGRAM_CHANNELS = [
@@ -67,6 +114,29 @@ TELEGRAM_CHANNELS = [
     {"name": "Remote IT (Inflow)", "username": "remoteit", "topic": "远程工作"},
     {"name": "Pieter Levels", "username": "levelsio", "topic": "副业"},
     {"name": "Remote Jobs EU", "username": "remotejobs_eu", "topic": "自由职业"},
+    # v0.12 新增核验频道
+    {"name": "AI Tools by DaxDax", "username": "aitools", "topic": "AI变现"},
+    {"name": "Artificial Intelligence", "username": "artificialintelligence", "topic": "AI变现"},
+    {"name": "chatgpt_news", "username": "chatgpt_news", "topic": "AI变现"},
+    {"name": "AI | ML Jobs", "username": "ml_jobs", "topic": "AI变现"},
+    {"name": "Prompt Engineering", "username": "promptengineering", "topic": "AI变现"},
+    {"name": "Stable Diffusion | Text2img", "username": "stablediffusion", "topic": "AI变现"},
+    {"name": "Affiliate Marketing", "username": "affiliatemarketing", "topic": "副业"},
+    {"name": "SAAS Jobs", "username": "saas_jobs", "topic": "副业"},
+    {"name": "Solopreneur", "username": "solopreneur", "topic": "副业"},
+    {"name": "Kerala Startup jobs", "username": "startup_jobs", "topic": "副业"},
+    {"name": "BCN Startup Club", "username": "startups", "topic": "副业"},
+    {"name": "Crypto Job", "username": "crypto_jobs", "topic": "自由职业"},
+    {"name": "Crypto Jobs", "username": "cryptojobs", "topic": "自由职业"},
+    {"name": "Data Science Jobs@India", "username": "data_science_jobs", "topic": "自由职业"},
+    {"name": "Game Development Jobs", "username": "devjobs", "topic": "自由职业"},
+    {"name": "Вакансии для продактов и проджектов", "username": "product_jobs", "topic": "自由职业"},
+    {"name": "电鸭社区", "username": "eleduck", "topic": "远程工作"},
+    {"name": "Glassdoor", "username": "glassdoor", "topic": "远程工作"},
+    {"name": "Nomads.com", "username": "nomadlist", "topic": "远程工作"},
+    {"name": "Remote IT Jobs [war time]", "username": "remote_it_jobs", "topic": "远程工作"},
+    {"name": "Удаленная работа", "username": "remote_work_jobs", "topic": "远程工作"},
+    {"name": "RemoteJobsDaily", "username": "remotejobsdaily", "topic": "远程工作"},
 ]
 
 _TOPIC_CATEGORY = {"副业": "tasks", "远程工作": "freelance", "跨境电商": "commerce",
@@ -209,7 +279,7 @@ def parse_telegram_preview(html: str, channel: dict) -> list:
     return items
 
 
-PER_CHANNEL_CAP = 15
+PER_CHANNEL_CAP = 50  # YouTube RSS 本身约15，Telegram 预览更多
 
 
 def collect_signals(source: dict, fetcher=request, budget_seconds: float = 120.0) -> dict:
@@ -218,31 +288,38 @@ def collect_signals(source: dict, fetcher=request, budget_seconds: float = 120.0
                 else TELEGRAM_CHANNELS if source["id"] == "telegram-signals" else [])
     if not channels:
         raise SourceError("该信号源暂无已核验频道，未启用采集。", "blocked")
+    channels, rotation = rotate_slice(
+        channels, 100000,  # v0.12 并行全量频道
+        label=source["id"])
     items, failures = [], []
-    for channel in channels:
-        remaining = deadline - time.monotonic()
-        if remaining <= 0:
-            failures.append(f"信号采集超时（>{budget_seconds:.0f}s 预算），其余频道跳过")
-            log(f"{source['id']} 超预算，剩余频道跳过")
-            break
-        try:
-            if source["id"] == "youtube-signals":
-                url = ("https://www.youtube.com/feeds/videos.xml?channel_id="
-                       + urllib.parse.quote(channel["channelId"]))
-                result = call_fetcher(fetcher, url, allowed_hosts=["www.youtube.com", "youtube.com"], timeout=min(12.0, remaining))
-                items.extend(parse_youtube_rss(result.text, channel)[:PER_CHANNEL_CAP])
-            else:
-                url = f"https://t.me/s/{urllib.parse.quote(channel['username'])}"
-                result = call_fetcher(fetcher, url, allowed_hosts=["t.me"], timeout=min(12.0, remaining))
-                items.extend(parse_telegram_preview(result.text, channel)[-PER_CHANNEL_CAP:])
-        except Exception as error:  # 单频道失败容忍，全部失败才抛
-            failures.append(f"{channel['name']}：{error}")
+
+    def fetch_channel(channel):
+        remaining = max(1.0, deadline - time.monotonic())
+        if source["id"] == "youtube-signals":
+            url = ("https://www.youtube.com/feeds/videos.xml?channel_id="
+                   + urllib.parse.quote(channel["channelId"]))
+            result = call_fetcher(fetcher, url, allowed_hosts=["www.youtube.com", "youtube.com"], timeout=min(12.0, remaining))
+            return parse_youtube_rss(result.text, channel)[:PER_CHANNEL_CAP]
+        url = f"https://t.me/s/{urllib.parse.quote(channel['username'])}"
+        result = call_fetcher(fetcher, url, allowed_hosts=["t.me"], timeout=min(12.0, remaining))
+        return parse_telegram_preview(result.text, channel)[-PER_CHANNEL_CAP:]
+
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futures = {pool.submit(fetch_channel, ch): ch for ch in channels}
+        for future, channel in futures.items():
+            try:
+                items.extend(future.result(timeout=max(0.01, deadline - time.monotonic())))
+            except Exception as error:
+                failures.append(f"{channel['name']}：{error}")
     if not items:
         raise SourceError(f"信号采集全部失败，保留上次快照。{'；'.join(failures[:3])}")
     deduped = {item["id"]: item for item in items}
     ordered = sorted(deduped.values(),
                      key=lambda it: str(it.get("publishedAt") or ""), reverse=True)
-    return {"items": ordered, "complete": not failures,
+    return {"items": ordered,
+            "complete": not failures and not rotation["rotated"],
+            "rotation": rotation,
             "totalAvailable": None, "failures": failures}
 
 

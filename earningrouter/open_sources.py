@@ -24,6 +24,7 @@ from .connectors import COLORS, _category_for, regions_for
 from .enrich import enrich_item
 from .http_client import SourceError, call_fetcher, request, safe_url
 from .progress import log
+from .rotation import rotate_slice
 from .money import is_money_post, money_keywords
 from .signals import signal_item
 from .textutil import plain_text, timestamp
@@ -44,13 +45,19 @@ def _json(text: str):
 
 # ---------------------------------------------------------------- Hacker News
 HN_QUERIES = [
-    # (query, tags, topic, cap, require_money)
-    ("", "show_hn", "副业", 40, False),
-    ("side hustle", "story", "副业", 20, True),
-    ("make money online", "story", "副业", 20, True),
-    ("indie hacker revenue", "story", "副业", 20, True),
-    ("freelance", "ask_hn", "自由职业", 15, True),
-    ("passive income", "story", "副业", 15, True),
+    # (query, tags, topic, cap, require_money) v0.12 量级：多查询+每查100
+    ("", "show_hn", "副业", 100, False),
+    ("", "ask_hn", "副业", 100, True),
+    ("side hustle", "story", "副业", 100, True),
+    ("make money online", "story", "副业", 100, True),
+    ("indie hacker revenue", "story", "副业", 100, True),
+    ("freelance", "ask_hn", "自由职业", 100, True),
+    ("passive income", "story", "副业", 100, True),
+    ("MRR", "story", "副业", 100, True),
+    ("bootstrapped", "story", "副业", 100, True),
+    ("first customers", "story", "副业", 100, True),
+    ("remote job", "story", "远程工作", 100, True),
+    ("saas revenue", "story", "副业", 100, True),
 ]
 
 
@@ -117,7 +124,7 @@ def collect_hn(source: dict, fetcher=request, budget_seconds: float = 90.0) -> d
             curl = ("https://hn.algolia.com/api/v1/search_by_date?"
                     + urllib.parse.urlencode(
                         {"tags": f"comment,story_{story['objectID']}",
-                         "hitsPerPage": "50"}))
+                         "hitsPerPage": "200"}))
             comments = _json(call_fetcher(fetcher, curl, allowed_hosts=["hn.algolia.com"],
                                           timeout=min(12.0, max(1.0, deadline - time.monotonic()))).text)
             for hit in comments.get("hits") or []:
@@ -138,7 +145,7 @@ def collect_hn(source: dict, fetcher=request, budget_seconds: float = 90.0) -> d
     deduped = {item["id"]: item for item in items}
     ordered = sorted(deduped.values(),
                      key=lambda it: str(it.get("publishedAt") or ""), reverse=True)
-    return {"items": ordered[:120], "complete": not failures,
+    return {"items": ordered[:1500], "complete": not failures,
             "totalAvailable": None, "failures": failures}
 
 
@@ -185,7 +192,7 @@ def collect_producthunt(source: dict, fetcher=request) -> dict:
     items = parse_producthunt_atom(result.text)
     if not items:
         raise SourceError("Product Hunt feed 没有有效条目；未覆盖已有快照。")
-    return {"items": items[:60], "complete": True, "totalAvailable": None}
+    return {"items": items[:200], "complete": True, "totalAvailable": None}
 
 
 # ---------------------------------------------------------------- GitHub
@@ -198,6 +205,12 @@ def _github_queries(now: datetime) -> list:
         (f"topic:ai-tools created:>{since} stars:>50", "AI变现"),
         ('"make money" in:name,description stars:>50', "副业"),
         (f"topic:side-project created:>{since} stars:>20", "副业"),
+        (f"topic:micro-saas created:>{since} stars:>5", "副业"),
+        (f"topic:passive-income stars:>20", "副业"),
+        (f"topic:ecommerce created:>{since} stars:>20", "跨境电商"),
+        (f"topic:ai-agent created:>{since} stars:>50", "AI变现"),
+        ('"side hustle" in:name,description stars:>20', "副业"),
+        (f"topic:remote-work created:>{since} stars:>10", "远程工作"),
     ]
 
 
@@ -253,7 +266,7 @@ def collect_github(source: dict, fetcher=request, budget_seconds: float = 90.0) 
             break
         url = ("https://api.github.com/search/repositories?"
                + urllib.parse.urlencode({"q": query, "sort": "stars",
-                                         "order": "desc", "per_page": "20"}))
+                                         "order": "desc", "per_page": "100"}))
         try:
             result = call_fetcher(fetcher, url, headers=headers,
                                   allowed_hosts=["api.github.com"],
@@ -266,7 +279,7 @@ def collect_github(source: dict, fetcher=request, budget_seconds: float = 90.0) 
     deduped = {item["id"]: item for item in items}
     ordered = sorted(deduped.values(),
                      key=lambda it: str(it.get("publishedAt") or ""), reverse=True)
-    return {"items": ordered[:80], "complete": not failures,
+    return {"items": ordered[:1000], "complete": not failures,
             "totalAvailable": None, "failures": failures}
 
 
@@ -393,8 +406,8 @@ _ATS_ENDPOINTS = {
     "ashby": ("https://api.ashbyhq.com/posting-api/job-board/{slug}",
               ["api.ashbyhq.com"]),
 }
-ATS_PER_COMPANY_CAP = 12
-ATS_TOTAL_CAP = 1000
+ATS_PER_COMPANY_CAP = 300  # v0.12 远程优先+全部岗位分层
+ATS_TOTAL_CAP = 40000
 
 
 def collect_ats(source: dict, fetcher=request, companies=None,
@@ -403,38 +416,46 @@ def collect_ats(source: dict, fetcher=request, companies=None,
     companies = companies if companies is not None else load_ats_companies()
     if not companies:
         raise SourceError("ATS 公司注册表为空，未启用采集。", "blocked")
+    companies, rotation = rotate_slice(companies, 100000, label="ats-jobs")  # 并行全量，不轮换
     items, failures = [], []
-    for index, company in enumerate(companies):
-        remaining = deadline - time.monotonic()
-        if remaining <= 0:
-            failures.append(f"ATS 采集超时（>{budget_seconds:.0f}s 预算），"
-                            f"剩余 {len(companies) - index} 家公司跳过")
-            log(f"ats-jobs 超预算，剩余 {len(companies) - index} 家跳过")
-            break
-        if index and index % 20 == 0:
-            log(f"ats-jobs 进度 {index}/{len(companies)} 家，已收 {len(items)} 条")
+
+    def fetch_company(company):
         template, hosts = _ATS_ENDPOINTS[company["ats"]]
         url = template.format(slug=urllib.parse.quote(company["slug"]))
-        try:
-            result = call_fetcher(fetcher, url, allowed_hosts=hosts,
-                                  max_bytes=24_000_000,
-                                  timeout=min(20.0, remaining))
-            jobs = parse_ats_jobs(company, _json(result.text))
-            # 只收远程/全球岗（盈路定位），无远程标记的公司保留少量
-            remote = [j for j in jobs if re.search(
-                r"remote|worldwide|anywhere|global", j.get("locationText") or "", re.I)]
-            items.extend((remote or jobs[:5])[:ATS_PER_COMPANY_CAP])
-        except Exception as error:
-            failures.append(f"{company['company']}：{error}")
+        result = call_fetcher(fetcher, url, allowed_hosts=hosts,
+                              max_bytes=24_000_000, timeout=20.0)
+        jobs = parse_ats_jobs(company, _json(result.text))
+        remote = [j for j in jobs if re.search(
+            r"remote|worldwide|anywhere|global", j.get("locationText") or "", re.I)]
+        remote_ids = {j["id"] for j in remote}
+        for job in jobs:
+            job["remoteTier"] = "remote" if job["id"] in remote_ids else "onsite"
+        ordered_jobs = remote + [j for j in jobs if j["id"] not in remote_ids]
+        return ordered_jobs[:ATS_PER_COMPANY_CAP]
+
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futures = {pool.submit(fetch_company, c): c for c in companies}
+        done = 0
+        for future, company in futures.items():
+            try:
+                items.extend(future.result(
+                    timeout=max(0.01, deadline - time.monotonic())))
+            except Exception as error:
+                failures.append(f"{company['company']}：采集超时或失败：{error}")
+            done += 1
+            if done % 50 == 0:
+                log(f"ats-jobs 进度 {done}/{len(companies)} 家，已收 {len(items)} 条")
     if not items:
         raise SourceError(f"ATS 采集全部失败，保留上次快照。{'；'.join(failures[:3])}")
     deduped = {item["id"]: item for item in items}
     # 少量公司失败仍视为完整一轮（旧条目下线，避免快照只增不减）；
     # 大面积失败才保留旧快照合并。
-    complete = len(failures) <= max(2, len(companies) // 10)
+    complete = (len(failures) <= max(2, len(companies) // 10)
+                and not rotation["rotated"])
     return {"items": list(deduped.values())[:ATS_TOTAL_CAP],
-            "complete": complete, "totalAvailable": None,
-            "failures": failures}
+            "complete": complete, "rotation": rotation,
+            "totalAvailable": None, "failures": failures}
 
 
 # ---------------------------------------------------------------- RSSHub
@@ -531,10 +552,11 @@ def collect_rsshub(source: dict, fetcher=request, base_url=None, routes=None,
                 out.text = b"".join(chunks).decode("utf-8", "replace")
                 out.status = resp.status
                 return out
+    runnable = [r for r in routes
+                if not r.get("needsConfig") and "{" not in r["path"]]
+    runnable, rotation = rotate_slice(runnable, 60, label="rsshub-signals")
     items, failures = [], []
-    for route in routes:
-        if route.get("needsConfig") or "{" in route["path"]:
-            continue  # 需 Cookie/API Key 或未填参数的模板路由不自动跑，清单中标注
+    for route in runnable:
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             failures.append(f"RSSHub 超总预算（>{budget_seconds:.0f}s），其余路由跳过")
@@ -547,7 +569,7 @@ def collect_rsshub(source: dict, fetcher=request, base_url=None, routes=None,
                                   timeout=min(12.0, remaining))
             log(f"rsshub 路由 {route.get('name') or route['path']} 完成，"
                 f"耗时 {time.monotonic() - route_started:.1f}s")
-            for entry in parse_feed_entries(result.text)[:15]:
+            for entry in parse_feed_entries(result.text)[:30]:
                 text = f"{entry['title']} {entry['summary']}"
                 if route.get("moneyOnly", True) and not is_money_post(text):
                     continue
@@ -565,7 +587,9 @@ def collect_rsshub(source: dict, fetcher=request, base_url=None, routes=None,
     deduped = {item["id"]: item for item in items}
     ordered = sorted(deduped.values(),
                      key=lambda it: str(it.get("publishedAt") or ""), reverse=True)
-    return {"items": ordered[:200], "complete": not failures,
+    return {"items": ordered[:2000],
+            "complete": not failures and not rotation["rotated"],
+            "rotation": rotation,
             "totalAvailable": None, "failures": failures}
 
 

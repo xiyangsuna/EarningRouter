@@ -27,6 +27,7 @@ import urllib.parse
 from .http_client import SourceError, call_fetcher, request, safe_url
 from .money import is_money_post
 from .progress import log
+from .rotation import rotate_slice
 from .signals import signal_item
 from .textutil import plain_text, timestamp
 
@@ -71,7 +72,7 @@ def collect_reddit(source: dict, fetcher=request,
         if remaining <= 0:
             failures.append("Reddit 采集超时，其余版块跳过")
             break
-        url = f"https://www.reddit.com/r/{sub}/top/.rss?t=week&limit=25"
+        url = f"https://www.reddit.com/r/{sub}/top/.rss?t=week&limit=100"
         try:
             result = call_fetcher(
                 fetcher, url, allowed_hosts=["www.reddit.com", "reddit.com"],
@@ -86,7 +87,7 @@ def collect_reddit(source: dict, fetcher=request,
     deduped = {item["id"]: item for item in items}
     ordered = sorted(deduped.values(),
                      key=lambda it: str(it.get("publishedAt") or ""), reverse=True)
-    return {"items": ordered[:100], "complete": not failures,
+    return {"items": ordered[:800], "complete": not failures,
             "totalAvailable": None, "failures": failures}
 
 
@@ -111,7 +112,7 @@ def _slug_title(url: str) -> str:
     return title[:1].upper() + title[1:] if title else url
 
 
-def parse_indiehackers_sitemap(text: str, cap: int = 40) -> list:
+def parse_indiehackers_sitemap(text: str, cap: int = 800) -> list:
     posts = [e for e in parse_sitemap_entries(text) if "/post/" in e["loc"]]
     posts.sort(key=lambda e: e["lastmod"], reverse=True)
     items = []
@@ -139,18 +140,21 @@ def collect_indiehackers(source: dict, fetcher=request,
               if "ih-sitemap-" in loc]
     if not shards:
         raise SourceError("Indie Hackers sitemap 索引无帖子分片，保留上次快照。")
-    # 帖子分片按序号递增、末片最新；只取末片避免全量扫描
-    result = call_fetcher(fetcher, shards[-1],
+    # v0.12 量级：取最后 3 个分片（最新帖子累积）
+    items = []
+    for shard in shards[-3:]:
+        result = call_fetcher(fetcher, shard,
                           allowed_hosts=["www.indiehackers.com", "indiehackers.com"],
                           max_bytes=24_000_000,
-                          timeout=min(20.0, max(1.0, deadline - time.monotonic())))
-    items = parse_indiehackers_sitemap(result.text)
+                              timeout=min(20.0, max(1.0, deadline - time.monotonic())))
+        items.extend(parse_indiehackers_sitemap(result.text))
+    items = list({it["id"]: it for it in items}.values())[:1500]
     if not items:
         raise SourceError("Indie Hackers sitemap 无有效帖子，保留上次快照。")
     return {"items": items, "complete": True, "totalAvailable": None}
 
 
-def parse_starterstory_sitemap(text: str, cap: int = 40) -> list:
+def parse_starterstory_sitemap(text: str, cap: int = 800) -> list:
     entries = [e for e in parse_sitemap_entries(text)
                if re.search(r"/(blog|stories)/[^/]+$", e["loc"])
                and e["lastmod"]]
@@ -227,7 +231,7 @@ def collect_ezindie(source: dict, fetcher=request,
                          timeout=min(12.0, max(1.0, deadline - time.monotonic())))
     issues = sorted({int(n) for n in
                      re.findall(r"/weekly/issue-(\d+)", index.text)},
-                    reverse=True)[:3]
+                    reverse=True)[:12]
     if not issues:
         raise SourceError("ezindie 周刊索引无期号，保留上次快照。")
     items, failures = [], []
@@ -248,7 +252,7 @@ def collect_ezindie(source: dict, fetcher=request,
         raise SourceError(
             f"ezindie 周刊采集无有效条目，保留上次快照。{'；'.join(failures[:3])}")
     deduped = {item["id"]: item for item in items}
-    return {"items": list(deduped.values())[:60],
+    return {"items": list(deduped.values())[:300],
             "complete": not failures, "totalAvailable": None,
             "failures": failures}
 
@@ -367,7 +371,7 @@ def collect_youtube_api(source: dict, fetcher=request,
         raise SourceError(
             f"YouTube Data API 本轮无有效条目，保留上次快照。{'；'.join(failures[:3])}")
     deduped = {item["id"]: item for item in items}
-    return {"items": list(deduped.values())[:60],
+    return {"items": list(deduped.values())[:300],
             "complete": not failures, "totalAvailable": None,
             "failures": failures}
 
@@ -414,11 +418,145 @@ def collect_x_api(source: dict, fetcher=request,
     return {"items": items[:50], "complete": True, "totalAvailable": None}
 
 
+# ---------------------------------------------------------------- 博客/周刊 RSS
+def load_blog_feeds() -> list:
+    from pathlib import Path
+    path = Path(__file__).parent / "data" / "blog_feeds.json"
+    if not path.exists():
+        return []
+    try:
+        data = json.loads(path.read_text("utf-8"))
+    except (ValueError, OSError):
+        return []
+    return [f for f in data.get("feeds") or []
+            if isinstance(f, dict) and f.get("url") and f.get("name")]
+
+
+def collect_blog_feeds(source: dict, fetcher=request, feeds=None,
+                       budget_seconds: float = 150.0) -> dict:
+    """独立开发/搞钱/创业博客与周刊公开 RSS，轮换采集+搞钱过滤。"""
+    from .open_sources import parse_feed_entries
+    deadline = time.monotonic() + budget_seconds
+    feeds = feeds if feeds is not None else load_blog_feeds()
+    if not feeds:
+        raise SourceError("博客 feed 注册表为空，未启用采集。", "blocked")
+    feeds, rotation = rotate_slice(feeds, 100000, label="blog-feeds")  # 并行全量
+    items, failures = [], []
+    for feed in feeds:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            failures.append("博客 feed 采集超预算，其余跳过")
+            break
+        host = urllib.parse.urlsplit(feed["url"]).hostname
+        try:
+            result = call_fetcher(fetcher, feed["url"], allowed_hosts=[host],
+                                  timeout=min(12.0, remaining))
+            for entry in parse_feed_entries(result.text)[:20]:
+                text = f"{entry['title']} {entry['summary']}"
+                if feed.get("moneyOnly", True) and not is_money_post(text):
+                    continue
+                items.append(signal_item(
+                    "blog-feeds", entry["link"], entry["title"],
+                    entry["author"] or feed["name"],
+                    entry["summary"] or "博客/周刊条目，打开原文查看。",
+                    feed.get("platform") or "博客",
+                    feed.get("topic") or "副业",
+                    entry["link"], timestamp(entry["published"])))
+        except Exception as error:
+            failures.append(f"{feed['name']}：{error}")
+    if not items:
+        raise SourceError(
+            f"博客 feed 本轮无有效条目，保留上次快照。{'；'.join(failures[:3])}")
+    deduped = {item["id"]: item for item in items}
+    ordered = sorted(deduped.values(),
+                     key=lambda it: str(it.get("publishedAt") or ""), reverse=True)
+    return {"items": ordered[:1500],
+            "complete": not failures and not rotation["rotated"],
+            "rotation": rotation, "totalAvailable": None,
+            "failures": failures}
+
+
+# ---------------------------------------------------------------- 职位 RSS/API 扩容
+def collect_job_feeds(source: dict, fetcher=request, feeds=None,
+                      budget_seconds: float = 150.0) -> dict:
+    """v0.12 核验公开职位 RSS（VueJobs/CryptoJobs/Dribbble 等）全量接入。"""
+    import hashlib
+    from pathlib import Path
+    from .connectors import COLORS, _category_for
+    from .enrich import enrich_item
+    from .open_sources import parse_feed_entries
+    if feeds is None:
+        path = Path(__file__).parent / "data" / "job_feeds.json"
+        try:
+            feeds = json.loads(path.read_text("utf-8")).get("sources") or []
+        except (ValueError, OSError):
+            feeds = []
+    feeds = [f for f in feeds if str(f.get("format","")).startswith("rss")]
+    if not feeds:
+        raise SourceError("职位 feed 注册表为空，未启用采集。", "blocked")
+    deadline = time.monotonic() + budget_seconds
+    items, failures = [], []
+
+    def fetch_feed(feed):
+        host = urllib.parse.urlsplit(feed["url"]).hostname
+        result = call_fetcher(fetcher, feed["url"],
+                              allowed_hosts=[host, "www." + host.removeprefix("www."),
+                                             host.removeprefix("www.")],
+                              timeout=15.0)
+        out = []
+        for entry in parse_feed_entries(result.text):
+            url = safe_url(entry["link"])
+            if not url:
+                continue
+            category = _category_for(entry["title"])
+            out.append(enrich_item({
+                "id": "job-feeds-" + hashlib.sha256(url.encode()).hexdigest()[:20],
+                "sourceId": "job-feeds", "originalId": url, "kind": "job",
+                "title": entry["title"],
+                "subtitle": entry["author"] or feed["name"],
+                "company": entry["author"] or feed["name"],
+                "description": entry["summary"] or "公开职位 feed 条目，打开原文查看。",
+                "platform": feed["name"], "category": category,
+                "color": COLORS[category], "mark": "", "mode": "online",
+                "budget": "unknown", "difficulty": "未知", "regions": ["global"],
+                "locationText": "以原始职位为准", "skills": [],
+                "revenue": "按劳动 / 服务合同结算",
+                "settlement": "具体支付周期、税务和用工关系以原始职位及正式合同为准。",
+                "risk": "中等",
+                "riskNote": "公开职位不代表已核实雇主或保证录用；核验主体及合同，拒绝入职付费。",
+                "steps": ["阅读原始职位要求。", "核验招聘主体与合同。", "按来源网站申请。"],
+                "source": {"name": feed["name"], "url": url},
+                "featured": False,
+                "publishedAt": timestamp(entry["published"]),
+                "expiresAt": None, "employmentType": "未披露",
+                "level": "未披露", "timezoneText": "时区条件请阅读原始职位",
+            }))
+        return out
+
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futures = {pool.submit(fetch_feed, f): f for f in feeds}
+        for future, feed in futures.items():
+            try:
+                items.extend(future.result(
+                    timeout=max(0.01, deadline - time.monotonic())))
+            except Exception as error:
+                failures.append(f"{feed['name']}：{error}")
+    if not items:
+        raise SourceError(f"职位 feed 本轮无有效条目，保留旧快照。{'；'.join(failures[:3])}")
+    deduped = {item["id"]: item for item in items}
+    return {"items": list(deduped.values())[:5000],
+            "complete": not failures, "totalAvailable": None,
+            "failures": failures}
+
+
 MORE_COLLECTORS = {
     "reddit-signals": collect_reddit,
     "indiehackers-signals": collect_indiehackers,
     "starterstory-signals": collect_starterstory,
     "ezindie-signals": collect_ezindie,
+    "blog-feeds": collect_blog_feeds,
+    "job-feeds": collect_job_feeds,
     "reddit-api-signals": collect_reddit_api,
     "youtube-api-signals": collect_youtube_api,
     "x-api-signals": collect_x_api,
@@ -455,6 +593,16 @@ MORE_SOURCES = [
      "intervalMs": 6 * 3600000, "kind": "signals",
      "scope": "公开周刊页最近 3 期条目：中文解读标题 + X 原帖链接",
      "attribution": "保留周刊条目链接与 X 原帖作者/链接。"},
+    {"id": "blog-feeds", "name": "博客/周刊 RSS",
+     "url": "https://www.ezindie.com/", "docs": "https://www.ezindie.com/",
+     "intervalMs": 6 * 3600000, "kind": "signals",
+     "scope": "独立开发/搞钱/创业博客与周刊公开 RSS 注册表，轮换采集+搞钱过滤",
+     "attribution": "保留作者与原文链接，内容为作者观点。"},
+    {"id": "job-feeds", "name": "职位 RSS 扩容",
+     "url": "https://vuejobs.com/", "docs": "https://vuejobs.com/",
+     "intervalMs": 6 * 3600000, "kind": "jobs",
+     "scope": "核验公开职位 RSS 全量：VueJobs/CryptoJobs/Dribbble/Jobspresso 等",
+     "attribution": "保留来源名与原始职位链接。"},
     _key_source("reddit-api-signals", "Reddit 官方 API",
                 "https://www.reddit.com/dev/api/",
                 "官方 API（client_credentials）搞钱版块周榜，需 "
