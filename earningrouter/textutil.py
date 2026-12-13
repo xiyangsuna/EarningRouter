@@ -69,7 +69,7 @@ def plain_text(value, limit: int = 20000) -> str:
     return js_slice(text.strip(), limit)
 
 
-def timestamp(value) -> str | None:
+def timestamp(value, naive_tz=None) -> str | None:
     """任意时间表示 -> ISO8601 UTC 字符串；异常值返回 None，绝不抛错。"""
     ms = None
     if isinstance(value, bool):
@@ -91,7 +91,8 @@ def timestamp(value) -> str | None:
         if dt is None:
             return None
         if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=timezone.utc)
+            # 国内源常给无时区北京时间，调用方传 naive_tz=+08 避免未来8小时
+            dt = dt.replace(tzinfo=naive_tz or timezone.utc)
         ms = dt.timestamp() * 1000
     else:
         return None

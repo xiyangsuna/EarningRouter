@@ -49,7 +49,7 @@ def _category_for(text: str) -> str:
 
 COLORS = {"freelance": "#e9f4ef", "digital": "#f0ebfa", "commerce": "#fff1e7",
           "content": "#fff0f1", "local": "#eaf2ff", "retail": "#f7efe3",
-          "rental": "#e8f5f3", "tasks": "#eef0f6"}
+          "rental": "#e8f5f3", "tasks": "#eef0f6", "jobs": "#e6f4ea", "deals": "#fff4e0"}
 
 
 def _number_or_null(value):
@@ -267,8 +267,8 @@ def parse_wwr_rss(text: str) -> list:
     return rows
 
 
-FEED_CAPS = {"himalayas": 5000, "jobicy": 3000, "remoteok": 2000, "remotive": 3000,
-             "arbeitnow": 5000, "weworkremotely": 500, "v2ex": 100, "workingnomads": 2000}
+FEED_CAPS = {"himalayas": 20000, "jobicy": 10000, "remoteok": 5000, "remotive": 10000,
+             "arbeitnow": 30000, "weworkremotely": 1000, "v2ex": 500, "workingnomads": 5000}
 
 
 def collect_jobs(source: dict, fetcher=request, budget_seconds: float = 90.0) -> dict:
@@ -278,12 +278,12 @@ def collect_jobs(source: dict, fetcher=request, budget_seconds: float = 90.0) ->
     items, seen_cursors, cursor = [], set(), None
     complete, total_available = False, None
     cap = FEED_CAPS.get(source["id"], 200)
-    max_pages = {"himalayas": 120, "jobicy": 30, "arbeitnow": 50}.get(source["id"], 1)
+    max_pages = {"himalayas": 300, "jobicy": 100, "arbeitnow": 300}.get(source["id"], 1)
     for _page in range(max_pages):
         parts = urllib.parse.urlsplit(source["url"])
         query = dict(urllib.parse.parse_qsl(parts.query))
         if source["id"] == "himalayas":
-            query["limit"] = "20"
+            query["limit"] = "20"  # limit100服务端超时，20x300页
         if source["id"] == "jobicy":
             query["count"] = "100"
         if source["id"] == "remotive":

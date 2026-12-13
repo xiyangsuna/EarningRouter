@@ -158,11 +158,17 @@ def _dedupe(items: list, now_ms: float) -> list:
         if _JOB_TITLE_RE.search(str(item["title"])):
             continue
         score = hot_score(item, now_ms)
-        key = _item_url(item).rstrip("/").lower() or str(item["id"])
+        url_key = _item_url(item).split("?")[0].rstrip("/").lower()
+        title_key = re.sub(r"[^0-9a-z\u4e00-\u9fff]+", "",
+                           str(item["title"]).lower())[:80]
         rank = (1 if item["kind"] == "project" else 0, score)
-        if key not in best or rank > best[key][0]:
-            best[key] = (rank, score, item)
-    return [(score, item) for _rank, score, item in best.values()]
+        # 同帖不同URL参数/转载同标题都算重复（Top4/5同帖问题）
+        keys = [k for k in (url_key, f"t:{title_key}" if len(title_key) >= 12 else "") if k]
+        if any(k in best and best[k][0] >= rank for k in keys):
+            continue
+        for k in keys:
+            best[k] = (rank, score, item)
+    return [(score, item) for _rank, score, item in {id(v[2]): v for v in best.values()}.values()]
 
 
 PLATFORM_CAP = 15  # 热点榜单平台上限（50 榜），防高频源独占

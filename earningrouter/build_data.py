@@ -24,9 +24,9 @@ from .weekly import build_weekly_html, select_weekly_top
 
 ROOT = Path(__file__).resolve().parent.parent
 DESCRIPTION_LIMIT = 800
-ARCHIVED_LIMIT = 30000  # v0.12 历史累积
+ARCHIVED_LIMIT = 200000  # v0.15 历史累积上限20万
 EXCERPT_LIMIT = 160
-SHARD_SIZE = 2500
+SHARD_SIZE = 5000  # 10万级分片：每片5000条懒加载
 DETAIL_SHARDS = 8
 _DETAIL_FIELDS = ["description", "steps", "settlement", "riskNote", "detail"]
 _SNAPSHOT_ONLY_FIELDS = ["availability", "sourceStatus", "firstSeen", "fetchedAt",
@@ -90,6 +90,8 @@ def trim_catalog_for_static(snapshot: dict, description_limit=DESCRIPTION_LIMIT,
             "checkedPlatforms": stats.get("checkedPlatforms", 0),
             "dedupedRemoved": stats.get("dedupedRemoved", 0),
             "archivedTotal": stats.get("archivedTotal", len(archived)),
+            "domestic": stats.get("domestic", 0),
+            "domesticShare": stats.get("domesticShare", 0),
         },
         "discovery": aggregate_discovery([*items, *REFERENCE_ITEMS]),
         "scheduler": {"running": False, "activeSources": [],

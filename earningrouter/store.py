@@ -10,7 +10,26 @@ from .enrich import dedupe_jobs, enrich_item, source_health
 from .projects import build_project_library
 from .textutil import iso_now, parse_iso_ms
 
-ARCHIVED_LIMIT = 30000  # v0.12 历史累积不删除
+DOMESTIC_PLATFORMS = {
+    "B站", "知乎", "微博", "小红书", "抖音", "即刻", "V2EX", "掘金", "少数派",
+    "36氪", "虎嗅", "钛媒体", "雷锋网", "品玩", "爱范儿", "极客公园", "线报酷",
+    "什么值得买", "豆瓣", "酷安", "贴吧", "微信公众号", "ezindie周刊", "博客",
+    "电鸭社区", "开源中国", "IT之家", "创业邦", "人人都是产品经理", "简书",
+    "AIbase", "量子位", "抖店", "小宇宙",
+}
+
+
+def domestic_count(items) -> int:
+    """国内数据条数：国内平台项目/信号 + 羊毛 + CN 地区职位。"""
+    n = 0
+    for it in items:
+        platform = it.get("projectPlatform") or it.get("signalPlatform") or it.get("platform")
+        if platform in DOMESTIC_PLATFORMS or it.get("dealChannel") or it.get("region") == "CN":
+            n += 1
+    return n
+
+
+ARCHIVED_LIMIT = 200000  # v0.15 历史累积上限20万（10万目标）
 
 
 class Store:
@@ -206,6 +225,8 @@ class Store:
                                         if s["kind"] == "platform" and s.get("lastSuccess")),
                 "dedupedRemoved": deduped["removed"],
                 "archivedTotal": len(archive_all),
+                "domestic": domestic_count(deduped["items"]),
+                "domesticShare": round(domestic_count(deduped["items"]) / max(1, len(deduped["items"])), 4),
             },
         }
 

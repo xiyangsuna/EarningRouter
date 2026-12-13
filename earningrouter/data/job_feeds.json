@@ -108,6 +108,39 @@
     "Team Lead - Master Data and Governance",
     "Software Engineer"
    ]
+  },
+  {
+   "id": "yuancheng-work-rss",
+   "name": "远程.work",
+   "url": "https://yuancheng.work/feed",
+   "format": "rss/atom",
+   "count": 10,
+   "sampleTitles": [
+    "QuantScript招聘兼职远程工作创始人助理",
+    "Web3公司招聘全职远程工作预测市场做市与对冲负责人"
+   ]
+  },
+  {
+   "id": "v2ex-remote-atom",
+   "name": "V2EX 远程工作",
+   "url": "https://www.v2ex.com/feed/remote.xml",
+   "format": "rss/atom",
+   "count": 50,
+   "sampleTitles": [
+    "招个前端 remote 有流式对话经验的",
+    "纯远程工作招聘｜AI 安全工程师（全远程）"
+   ]
+  },
+  {
+   "id": "v2ex-jobs-atom",
+   "name": "V2EX 酷工作",
+   "url": "https://www.v2ex.com/feed/jobs.xml",
+   "format": "rss/atom",
+   "count": 50,
+   "sampleTitles": [
+    "远程 Go 后端开发工程师",
+    "💻 技术岗位专场 ｜ 33 个在招，全远程办公"
+   ]
   }
  ]
 }

@@ -318,7 +318,7 @@ def parse_telegram_preview(html: str, channel: dict) -> list:
     return items
 
 
-PER_CHANNEL_CAP = 50  # YouTube RSS 本身约15，Telegram 预览更多
+PER_CHANNEL_CAP = 200  # v0.15 Telegram before链深翻；YouTube RSS本身约15
 
 
 def collect_signals(source: dict, fetcher=request, budget_seconds: float = 120.0) -> dict:
@@ -339,9 +339,24 @@ def collect_signals(source: dict, fetcher=request, budget_seconds: float = 120.0
                    + urllib.parse.quote(channel["channelId"]))
             result = call_fetcher(fetcher, url, allowed_hosts=["www.youtube.com", "youtube.com"], timeout=min(12.0, remaining))
             return parse_youtube_rss(result.text, channel)[:PER_CHANNEL_CAP]
-        url = f"https://t.me/s/{urllib.parse.quote(channel['username'])}"
-        result = call_fetcher(fetcher, url, allowed_hosts=["t.me"], timeout=min(12.0, remaining))
-        return parse_telegram_preview(result.text, channel)[-PER_CHANNEL_CAP:]
+        # Telegram 历史深翻：?before=最小msg_id 链式翻5页（实测200条/频道）
+        collected, before = [], None
+        for _ in range(5):
+            url = f"https://t.me/s/{urllib.parse.quote(channel['username'])}"
+            if before:
+                url += f"?before={before}"
+            result = call_fetcher(fetcher, url, allowed_hosts=["t.me"],
+                                  timeout=min(12.0, max(1.0, deadline - time.monotonic())))
+            page = parse_telegram_preview(result.text, channel)
+            if not page:
+                break
+            collected.extend(page)
+            ids = [int(str(it["originalId"]).rsplit("/", 1)[-1])
+                   for it in page if str(it.get("originalId", "")).rsplit("/", 1)[-1].isdigit()]
+            if not ids or min(ids) <= 1:
+                break
+            before = min(ids)
+        return collected[-PER_CHANNEL_CAP:]
 
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(max_workers=8) as pool:

@@ -32,6 +32,8 @@ import urllib.parse
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 
+BEIJING = timezone(timedelta(hours=8))
+
 from .http_client import SourceError, call_fetcher, request, safe_url
 from .progress import log
 from .signals import signal_item
@@ -57,6 +59,8 @@ XIANBAO_CHANNELS = [
     ("xiaodigu", "小嘀咕", 72),
     ("iqnew", "爱Q生活网", 72),
     ("xiaodao", "小刀娱乐网", 72),
+    ("douban-maobathtub", "豆瓣爱猫澡盆", 72),
+    ("douban-gouzu", "豆瓣狗组", 72),
 ]
 DEAL_TTL_HOURS = 48
 
@@ -84,6 +88,10 @@ def deal_item(source_id, original_id, title, author, summary, platform,
               currency="CNY", mall="", ttl_hours=DEAL_TTL_HOURS,
               expires_at=None, expiry_estimated=True) -> dict:
     """薅羊毛条目：信号层 + deal 字段。只存事实元数据+自写摘要，回链原文。"""
+    # 时区兜底：发布时间明显在未来（>15分钟）多为时区误读，钳到当前
+    _pub_ms = parse_iso_ms(published_at)
+    if _pub_ms and _pub_ms > time.time() * 1000 + 900_000:
+        published_at = iso_now()
     price_value = price if isinstance(price, (int, float)) and price >= 0 else None
     if price_value is not None:
         symbol = "¥" if currency == "CNY" else "$" if currency == "USD" else ""
@@ -129,7 +137,7 @@ def parse_xianbao_items(data, channel: str, ttl_hours: float = DEAL_TTL_HOURS) -
             "xianbao-deals", f"xianbao-{raw.get('id') or url}", title,
             plain_text(raw.get("author"), 80), summary, "线报酷",
             channel, category, url,
-            timestamp(raw.get("published_at")), price=raw.get("price"),
+            timestamp(raw.get("published_at"), naive_tz=BEIJING), price=raw.get("price"),
             ttl_hours=ttl_hours))
     return items
 
@@ -150,7 +158,7 @@ def parse_xianbao_zdm(data) -> list:
         items.append(deal_item(
             "xianbao-deals", f"zdm-{raw.get('id') or url}", title,
             plain_text(raw.get("author"), 80), summary, "什么值得买",
-            "值得买", category, url, timestamp(raw.get("published_at")),
+            "值得买", category, url, timestamp(raw.get("published_at"), naive_tz=BEIJING),
             price=raw.get("price"), mall=mall, ttl_hours=48))
     return items
 
@@ -321,6 +329,8 @@ def parse_dealnews_rss(text: str) -> list:
 # (名称, URL, 平台, 频道, TTL小时, 币种)
 DEAL_FEEDS = [
     ("什么值得买官方RSS", "https://www.smzdm.com/rss", "什么值得买", "值得买", 48, "CNY"),
+    ("什么值得买海淘", "https://haitao.smzdm.com/feed", "什么值得买", "值得买海淘", 48, "CNY"),
+    ("什么值得买原创", "https://post.smzdm.com/feed", "什么值得买", "值得买原创", 72, "CNY"),
     ("Slickdeals免费", "https://slickdeals.net/newsearch.php?rss=1&q=free&searcharea=deals&searchin=first",
      "Slickdeals", "Slickdeals", 72, "USD"),
     ("SharewareOnSale限免", "https://sharewareonsale.com/product-tag/giveaway/feed",
@@ -387,7 +397,7 @@ def collect_deal_feeds(source: dict, fetcher=request, feeds=None,
     deduped = {item["id"]: item for item in items}
     ordered = sorted(deduped.values(),
                      key=lambda it: str(it.get("publishedAt") or ""), reverse=True)
-    return {"items": ordered[:800], "complete": not failures,
+    return {"items": ordered[:3000], "complete": not failures,
             "totalAvailable": None, "failures": failures}
 
 

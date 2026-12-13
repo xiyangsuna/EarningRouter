@@ -36,7 +36,8 @@ function relativeTime(iso: string | null, now: number): string {
   return formatDate(iso)
 }
 
-export function DealsView({ items, hotDeals, hotGeneratedAt, channel, category, onFilter, onOpen, onRefreshHot }: {
+export function DealsView({ items, hotDeals, hotGeneratedAt, channel, category, onFilter, onOpen, onRefreshHot, loading = false }: {
+  loading?: boolean
   items: Opportunity[]
   hotDeals: DealItem[]
   hotGeneratedAt: string | null
@@ -70,7 +71,7 @@ export function DealsView({ items, hotDeals, hotGeneratedAt, channel, category, 
     <h1>薅羊毛<span className="heading-dot" /></h1>
     <p className="editorial-intro">好价、线报与限免聚合：只存标题/价格/链接/日期/来源，回链原文核对。{HOT_UPDATE_NOTE}，羊毛随热点轮次刷新{hotGeneratedAt ? `，最近刷新 ${formatDate(hotGeneratedAt)}` : ''}。</p>
     <div className="hot-toolbar">
-      <span className="hot-updated"><TicketPercent size={15} />有效羊毛 {activeCount} 条 · 全部 {deals.length} 条（含已过期）</span>
+      <span className="hot-updated"><TicketPercent size={15} />{loading && !deals.length ? '羊毛加载中…' : `有效羊毛 ${activeCount} 条 · 全部 ${deals.length} 条（含已过期）`}</span>
       <button className="secondary-button hot-refresh" onClick={onRefreshHot}><RefreshCw size={14} />刷新羊毛</button>
     </div>
     <p className="hot-note"><Info size={13} />{DEAL_NOTE}</p>
@@ -109,7 +110,7 @@ export function DealsView({ items, hotDeals, hotGeneratedAt, channel, category, 
         <button onClick={() => { onFilter({ dchan: 'all', dcat: 'all' }); setQuery(''); setMaxPrice('all') }}>清除筛选</button>}
     </div>
 
-    {filtered.length ? <ul className="deal-list">
+    {loading && !deals.length ? <div className="empty-state"><h3>羊毛加载中…</h3><p>正在加载线报数据，马上就好。</p></div> : filtered.length ? <ul className="deal-list">
       {filtered.slice(0, visible).map(deal => {
         const state = dealExpiryState(deal, now)
         const matched = deal.catalogId ? byId.get(deal.catalogId) : undefined

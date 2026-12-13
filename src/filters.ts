@@ -48,7 +48,7 @@ export const defaultFilters: FilterState = {
 }
 
 // Keep in sync with src/data.ts (a unit test cross-checks the category ids).
-export const FILTER_CATEGORIES = ['freelance', 'digital', 'commerce', 'content', 'local', 'retail', 'rental', 'tasks']
+export const FILTER_CATEGORIES = ['freelance', 'digital', 'commerce', 'content', 'local', 'retail', 'rental', 'tasks', 'jobs', 'deals']
 const VIEWS: FilterView[] = ['explore', 'hot', 'deals', 'ai', 'discovery', 'platforms', 'saved', 'guide', 'sources', 'action', 'weekly']
 const KINDS: FilterKind[] = ['project', 'platform', 'job', 'reference', 'signal']
 const PROJECT_CATEGORIES = ['AI工具变现', '跨境电商', '内容带货', '技能接单', '数字产品', '本地服务', '实体小生意', '平台任务', '远程工作']

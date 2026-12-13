@@ -17,33 +17,38 @@ from .textutil import iso_now, parse_iso_ms
 
 # 单来源硬预算（秒）：串行多请求来源给足，单请求来源收紧
 SOURCE_BUDGETS = {
-    "ats-jobs": 240.0,       # 200+ 家公司轮换 70 家/轮
+    "ats-jobs": 420.0,       # 200+ 家公司轮换 70 家/轮
     "rsshub-signals": 240.0,  # 100+ 路由轮换 35 条/轮
-    "hn-signals": 90.0,
+    "hn-signals": 240.0,
     "github-signals": 90.0,
     "youtube-signals": 150.0,  # 50+ 频道轮换 18 个/轮
     "blog-feeds": 180.0,
     "himalayas": 240.0, "arbeitnow": 180.0, "jobicy": 180.0,
-    "job-feeds": 150.0, "indiehackers-signals": 120.0,      # 博客 feed 轮换 20 个/轮
+    "job-feeds": 150.0, "indiehackers-signals": 240.0,      # 博客 feed 轮换 20 个/轮
     "telegram-signals": 120.0,  # 30+ 频道轮换 15 个/轮
     "reddit-signals": 90.0,
     "indiehackers-signals": 90.0,
-    "ezindie-signals": 90.0,
+    "ezindie-signals": 300.0,
     "xianbao-deals": 150.0, "deal-feeds": 120.0,
     "ai-github": 120.0, "huggingface-ai": 90.0, "ai-news": 120.0,
 }
 DEFAULT_BUDGET = 90.0       # 职位源（分页）
 PLATFORM_BUDGET = 40.0      # 平台入口 robots+页面
 # 全局预算：默认 12 分钟（本地全量约 5 分钟，留足余量；Actions 超时 25 分钟）
-GLOBAL_BUDGET = env_seconds("EARNINGROUTER_COLLECT_BUDGET_SECONDS", 720.0)
+GLOBAL_BUDGET = env_seconds("EARNINGROUTER_COLLECT_BUDGET_SECONDS", 1080.0)
 # 低优先级：全局预算紧张时先跳过（平台入口检查、RSSHub 路由）
 LOW_PRIORITY = {"rsshub-signals"}
 
 
-def _default_collect_feed(source):
+def _default_collect_feed(source, budget_seconds=None):
+    # 调度预算透传采集器内部（否则内部默认90s先截断大源）
+    from .http_client import call_fetcher
+    budget = budget_seconds or source_budget(source)
     if source["id"] in OPEN_COLLECTORS:
-        return OPEN_COLLECTORS[source["id"]](source)
-    return collect_signals(source) if source["kind"] == "signals" else collect_jobs(source)
+        return call_fetcher(OPEN_COLLECTORS[source["id"]], source,
+                            budget_seconds=budget)
+    fn = collect_signals if source["kind"] == "signals" else collect_jobs
+    return call_fetcher(fn, source, budget_seconds=budget)
 
 
 def source_budget(source: dict) -> float:
@@ -79,7 +84,10 @@ class Scheduler:
                     box["result"] = self.collect_entry(
                         self.platforms[source["id"]], source.get("cache"))
                 else:
-                    box["result"] = self.collect_feed(source)
+                    try:
+                        box["result"] = self.collect_feed(source, budget)
+                    except TypeError:
+                        box["result"] = self.collect_feed(source)
             except BaseException as error:  # noqa: BLE001
                 box["error"] = error
 

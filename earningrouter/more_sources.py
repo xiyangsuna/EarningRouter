@@ -112,7 +112,7 @@ def _slug_title(url: str) -> str:
     return title[:1].upper() + title[1:] if title else url
 
 
-def parse_indiehackers_sitemap(text: str, cap: int = 800) -> list:
+def parse_indiehackers_sitemap(text: str, cap: int = 12000) -> list:
     posts = [e for e in parse_sitemap_entries(text) if "/post/" in e["loc"]]
     posts.sort(key=lambda e: e["lastmod"], reverse=True)
     items = []
@@ -142,21 +142,21 @@ def collect_indiehackers(source: dict, fetcher=request,
         raise SourceError("Indie Hackers sitemap 索引无帖子分片，保留上次快照。")
     # v0.12 量级：取最后 3 个分片（最新帖子累积）
     items = []
-    for shard in shards[-3:]:
+    for shard in shards:  # v0.15 全量历史分片
         result = call_fetcher(fetcher, shard,
                           allowed_hosts=["www.indiehackers.com", "indiehackers.com"],
                           max_bytes=24_000_000,
                               timeout=min(20.0, max(1.0, deadline - time.monotonic())))
         items.extend(parse_indiehackers_sitemap(result.text))
-    items = list({it["id"]: it for it in items}.values())[:1500]
+    items = sorted({it["id"]: it for it in items}.values(), key=lambda it: str(it.get("publishedAt") or ""), reverse=True)[:12000]
     if not items:
         raise SourceError("Indie Hackers sitemap 无有效帖子，保留上次快照。")
     return {"items": items, "complete": True, "totalAvailable": None}
 
 
-def parse_starterstory_sitemap(text: str, cap: int = 800) -> list:
+def parse_starterstory_sitemap(text: str, cap: int = 10000) -> list:
     entries = [e for e in parse_sitemap_entries(text)
-               if re.search(r"/(blog|stories)/[^/]+$", e["loc"])
+               if re.search(r"/(blog|stories|businesses)/[^/]+$", e["loc"])
                and e["lastmod"]]
     entries.sort(key=lambda e: e["lastmod"], reverse=True)
     items = []
@@ -229,9 +229,9 @@ def collect_ezindie(source: dict, fetcher=request,
     index = call_fetcher(fetcher, "https://www.ezindie.com/weekly",
                          allowed_hosts=["www.ezindie.com", "ezindie.com"],
                          timeout=min(12.0, max(1.0, deadline - time.monotonic())))
-    issues = sorted({int(n) for n in
-                     re.findall(r"/weekly/issue-(\d+)", index.text)},
-                    reverse=True)[:12]
+    found = {int(n) for n in re.findall(r"/weekly/issue-(\d+)", index.text)}
+    # 索引只露近期期号；全期 1..max 逐期回填（实测169期全存在）
+    issues = list(range(max(found), 0, -1)) if found else []
     if not issues:
         raise SourceError("ezindie 周刊索引无期号，保留上次快照。")
     items, failures = [], []
@@ -252,7 +252,7 @@ def collect_ezindie(source: dict, fetcher=request,
         raise SourceError(
             f"ezindie 周刊采集无有效条目，保留上次快照。{'；'.join(failures[:3])}")
     deduped = {item["id"]: item for item in items}
-    return {"items": list(deduped.values())[:300],
+    return {"items": list(deduped.values())[:3000],
             "complete": not failures, "totalAvailable": None,
             "failures": failures}
 
@@ -442,35 +442,38 @@ def collect_blog_feeds(source: dict, fetcher=request, feeds=None,
         raise SourceError("博客 feed 注册表为空，未启用采集。", "blocked")
     feeds, rotation = rotate_slice(feeds, 100000, label="blog-feeds")  # 并行全量
     items, failures = [], []
-    for feed in feeds:
-        remaining = deadline - time.monotonic()
-        if remaining <= 0:
-            failures.append("博客 feed 采集超预算，其余跳过")
-            break
+    def fetch_feed(feed):
         host = urllib.parse.urlsplit(feed["url"]).hostname
-        try:
-            result = call_fetcher(fetcher, feed["url"], allowed_hosts=[host],
-                                  timeout=min(12.0, remaining))
-            for entry in parse_feed_entries(result.text)[:20]:
+        result = call_fetcher(fetcher, feed["url"], allowed_hosts=[host], timeout=15.0)
+        out = []
+        if True:
+            for entry in parse_feed_entries(result.text)[:200]:
                 text = f"{entry['title']} {entry['summary']}"
                 if feed.get("moneyOnly", True) and not is_money_post(text):
                     continue
-                items.append(signal_item(
+                out.append(signal_item(
                     "blog-feeds", entry["link"], entry["title"],
                     entry["author"] or feed["name"],
                     entry["summary"] or "博客/周刊条目，打开原文查看。",
                     feed.get("platform") or "博客",
                     feed.get("topic") or "副业",
                     entry["link"], timestamp(entry["published"])))
-        except Exception as error:
-            failures.append(f"{feed['name']}：{error}")
+        return out
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futures = {pool.submit(fetch_feed, f): f for f in feeds}
+        for future, feed in futures.items():
+            try:
+                items.extend(future.result(timeout=max(0.01, deadline - time.monotonic())))
+            except Exception as error:
+                failures.append(f"{feed['name']}：{error}")
     if not items:
         raise SourceError(
             f"博客 feed 本轮无有效条目，保留上次快照。{'；'.join(failures[:3])}")
     deduped = {item["id"]: item for item in items}
     ordered = sorted(deduped.values(),
                      key=lambda it: str(it.get("publishedAt") or ""), reverse=True)
-    return {"items": ordered[:1500],
+    return {"items": ordered[:8000],
             "complete": not failures and not rotation["rotated"],
             "rotation": rotation, "totalAvailable": None,
             "failures": failures}

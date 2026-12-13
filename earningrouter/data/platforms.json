@@ -527,6 +527,72 @@
    "description": "通过官方招募入口了解配送形式、劳动保障和报名要求。",
    "locationText": "中国大陆；当地供给与资格需核验",
    "orderAccess": "订单 / 商家数据需官方授权，本次未接入"
+  },
+  {
+   "id": "platform-boss-zhipin",
+   "platform": "BOSS直聘",
+   "title": "国内招聘直聊",
+   "category": "jobs",
+   "mode": "online",
+   "url": "https://www.zhipin.com/web/geek/job",
+   "description": "国内主流招聘平台，与招聘者直接沟通；本站只提供公开入口，不采集职位/账号数据，投递在原站完成。",
+   "locationText": "中国大陆为主；远程/兼职以职位标注为准",
+   "orderAccess": "不采集账户、订单或个人资料；仅入口跳转"
+  },
+  {
+   "id": "platform-lagou",
+   "platform": "拉勾网",
+   "title": "互联网招聘",
+   "category": "jobs",
+   "mode": "online",
+   "url": "https://www.lagou.com/wn/zhaopin",
+   "description": "互联网行业招聘平台，官方提供职位邮件订阅（lagou.com/s/subscribe.html）；本站只提供公开入口，不爬取职位列表。",
+   "locationText": "中国大陆为主",
+   "orderAccess": "不采集账户、订单或个人资料；仅入口跳转"
+  },
+  {
+   "id": "platform-eleduck",
+   "platform": "电鸭社区",
+   "title": "远程工作社区",
+   "category": "jobs",
+   "mode": "online",
+   "url": "https://eleduck.com/categories/5",
+   "description": "国内远程/外包/兼职社区招聘版；职位经自托管RSSHub /eleduck/jobs 聚合标题回链原帖（路由CI曾503，验收后启用）。",
+   "locationText": "远程为主，以原帖为准",
+   "orderAccess": "不采集账户资料；公开帖子标题聚合"
+  },
+  {
+   "id": "platform-yuancheng-work",
+   "platform": "远程.work",
+   "title": "远程工作招聘",
+   "category": "jobs",
+   "mode": "online",
+   "url": "https://yuancheng.work/",
+   "description": "远程职位招聘站，官方RSS /feed 已直连聚合最新职位并回链原文。",
+   "locationText": "远程，含全职/兼职/实习",
+   "orderAccess": "不采集账户资料；官方feed聚合"
+  },
+  {
+   "id": "platform-guangdiu",
+   "platform": "逛丢",
+   "title": "全网折扣线报",
+   "category": "deals",
+   "mode": "online",
+   "url": "https://guangdiu.com/",
+   "description": "实时折扣聚合站；经自托管RSSHub路由聚合标题回链原文，价格以商家为准。",
+   "locationText": "国内/海外折扣",
+   "orderAccess": "不采集账户资料；公开线报聚合"
+  },
+  {
+   "id": "platform-0818tuan",
+   "platform": "0818团",
+   "title": "线报活动",
+   "category": "deals",
+   "mode": "online",
+   "url": "http://www.0818tuan.com/list-1-0.html",
+   "description": "线报/实测活动/优惠券站；经自托管RSSHub聚合，站点稳定性一般，活动规则以原文为准。",
+   "locationText": "国内",
+   "orderAccess": "不采集账户资料；公开线报聚合"
   }
  ],
  "feedSources": [

@@ -1,4 +1,4 @@
-export type CategoryId = 'freelance' | 'digital' | 'commerce' | 'content' | 'local' | 'retail' | 'rental' | 'tasks'
+export type CategoryId = 'freelance' | 'digital' | 'commerce' | 'content' | 'local' | 'retail' | 'rental' | 'tasks' | 'jobs' | 'deals'
 export type Mode = 'online' | 'offline' | 'hybrid'
 export type Budget = 'zero' | 'low' | 'medium' | 'high' | 'unknown'
 export type Region = 'global' | 'CN' | 'NA' | 'EU' | 'APAC' | 'LATAM' | 'MENA' | 'unknown'
@@ -17,6 +17,8 @@ export const categories: { id: CategoryId; name: string; short: string; descript
   { id: 'retail', name: '实体经营', short: '实体经营', description: '从一门手艺到一间有温度的小店' },
   { id: 'rental', name: '资产与租赁', short: '资产租赁', description: '盘活闲置空间、设备与其他资产' },
   { id: 'tasks', name: '平台任务', short: '平台任务', description: '探索明确交付、按任务结算的机会' },
+  { id: 'jobs', name: '招聘求职', short: '招聘求职', description: '国内招聘与远程岗位入口' },
+  { id: 'deals', name: '薅羊毛线报', short: '羊毛线报', description: '好价线报与限免信息入口' },
 ]
 
 export const regionNames: Record<Region, string> = { global: '明确全球远程', CN: '中国大陆', NA: '北美', EU: '欧洲', APAC: '亚太', LATAM: '拉美', MENA: '非洲 / 中东', unknown: '地区待核验' }
@@ -167,7 +169,7 @@ const sources = {
 
 type Seed = [id: string, title: string, subtitle: string, platform: string, mode: Mode, budget: Budget, difficulty: Difficulty, revenue: string, skills: string[], description: string]
 
-const seeds: Record<CategoryId, Seed[]> = {
+const seeds: Partial<Record<CategoryId, Seed[]>> = {
   freelance: [
     ['web-development', '网站与应用开发', '用代码，连接全球客户', 'Upwork', 'online', 'zero', '专业', '按项目 / 工时收费', ['编程', '英语沟通'], '为企业或个人开发网站、应用与自动化工具，以明确的需求范围和交付节点获得服务收入。'],
     ['visual-design', '品牌与视觉设计', '让好设计，成为你的生意', 'Fiverr', 'online', 'zero', '进阶', '按设计项目收费', ['平面设计', '客户沟通'], '提供品牌标识、社交媒体素材与包装设计服务。作品集、清晰的修改次数和商用授权是起步关键。'],
@@ -251,7 +253,7 @@ const seeds: Record<CategoryId, Seed[]> = {
 
 const categoryColors: Record<CategoryId, string> = {
   freelance: '#e9f4ef', digital: '#f0ebfa', commerce: '#fff1e7', content: '#fff0f1',
-  local: '#eaf2ff', retail: '#f7efe3', rental: '#e8f5f3', tasks: '#eef0f6',
+  local: '#eaf2ff', retail: '#f7efe3', rental: '#e8f5f3', tasks: '#eef0f6', jobs: '#e6f4ea', deals: '#fff4e0',
 }
 
 function sourceFor(platform: string) {
@@ -278,7 +280,7 @@ function regionsFor(platform: string, mode: Mode): Region[] {
 }
 
 export const opportunities: Opportunity[] = categories.flatMap(({ id: category }) =>
-  seeds[category].map((seed, index) => {
+  (seeds[category] ?? []).map((seed, index) => {
     const [id, title, subtitle, platform, mode, budget, difficulty, revenue, skills, description] = seed
     const risk = category === 'rental' || (category === 'retail' && budget === 'high') || id === 'b2b-sourcing' ? '较高' : mode === 'offline' || mode === 'hybrid' || category === 'commerce' || id === 'micro-saas' ? '中等' : '较低'
     const riskNote = risk === '较高'

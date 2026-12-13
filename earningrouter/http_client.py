@@ -61,10 +61,19 @@ def _is_private_ip(ip: str) -> bool:
     # 部分网络环境用它做 fake-IP 代理 DNS，Node 版同样放行）。
     if ":" in ip:
         low = ip.lower()
-        return (low in ("::", "::1") or low.startswith("::ffff:")
+        # NAT64(64:ff9b::/96)/IPv4-mapped(::ffff:/96)：内嵌 IPv4 决定公私，
+        # Actions 等环境 DNS64 会把 api.github.com 等解析成 NAT64 地址，
+        # 一刀切拦截会误杀公开 API（v0.14 GitHub 采集被拒根因）。
+        try:
+            packed = ipaddress.IPv6Address(low).packed
+        except ValueError:
+            return True
+        if low.startswith("64:ff9b:") or low.startswith("::ffff:"):
+            return _is_private_ip(".".join(str(b) for b in packed[-4:]))
+        return (low in ("::", "::1")
                 or bool(re.match(r"^(fc|fd|fe8|fe9|fea|feb)", low))
                 or low.startswith("2001:db8:") or low.startswith("2001:0db8:")
-                or low.startswith("64:ff9b:") or low.startswith("100:"))
+                or low.startswith("100:"))
     try:
         a, b = (int(part) for part in ip.split(".")[:2])
     except ValueError:

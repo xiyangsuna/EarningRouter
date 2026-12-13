@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { ArrowRight, ArrowUpRight, Bookmark, BookOpen, Bot, Boxes, Check, ChevronDown, ChevronLeft, ChevronRight, Code2, Compass, ExternalLink, Flame, Gift, Globe2, GraduationCap, HandCoins, HeartHandshake, Info, Laptop, Link2, MapPin, Menu, Package, Palette, Route, Moon, EyeOff, Radio, Scale, Search, ShieldCheck, ShoppingBag, SlidersHorizontal, Sparkles, Store, Sun, Target, Wallet, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Bookmark, BookOpen, Bot, Boxes, Briefcase, Check, ChevronDown, ChevronLeft, ChevronRight, Code2, Compass, ExternalLink, Flame, Gift, Globe2, GraduationCap, HandCoins, HeartHandshake, Info, Laptop, Link2, MapPin, Menu, Package, Palette, Route, Moon, EyeOff, Radio, Scale, Search, ShieldCheck, ShoppingBag, SlidersHorizontal, Sparkles, Store, Sun, Target, Wallet, X } from 'lucide-react'
 import { budgetNames, categories, compiledDate, kindNames, modeNames, opportunities as references, projectCategories, projectPlatforms, regionNames, signalOriginNames, signalTopics } from './data'
 import type { Budget, Catalog, CategoryId, Opportunity, Region, SourceState } from './data'
 import { parseImport, serializeExport } from './favorites'
@@ -38,7 +38,7 @@ import { HOT_UPDATE_NOTE, hotClockTime, loadHot } from './hot'
 import type { HotPayload } from './hot'
 
 type View = FilterView
-const categoryIcons: Record<CategoryId, LucideIcon> = { freelance: Code2, digital: Boxes, commerce: ShoppingBag, content: Palette, local: HeartHandshake, retail: Store, rental: Package, tasks: HandCoins }
+const categoryIcons: Record<CategoryId, LucideIcon> = { freelance: Code2, digital: Boxes, commerce: ShoppingBag, content: Palette, local: HeartHandshake, retail: Store, rental: Package, tasks: HandCoins, jobs: Briefcase, deals: Gift }
 const storageKey = 'earningrouter-favorites-v1'
 const profileKey = 'earningrouter-profile-v1'
 const trackingKey = 'earningrouter-tracking-v1'
@@ -637,6 +637,7 @@ function App() {
           onRefresh={() => refreshHotRef.current()}
         />}
         {view === 'deals' && <DealsView
+          loading={!catalog}
           items={opportunities}
           hotDeals={hotData?.deals ?? []}
           hotGeneratedAt={hotData && !hotData.fallback ? hotData.generatedAt : null}

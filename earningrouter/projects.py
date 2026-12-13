@@ -386,10 +386,8 @@ def _card(*, title, author, platform, url, published_at, category, summary,
     # 打卡清单 = 第一周行动（与详情 firstWeek 对齐），不再是通用核验话术
     check_steps = [f"{fw['day']}：{fw['action']}" for fw in detail.get("firstWeek") or []]
     keywords = money_keywords(text)
-    if tags and "搞钱帖子" in tags and not keywords:
-        # 精选搞钱帖子标题未命中关键词矩阵时，用标签本身标注，
-        # 保证「搞钱帖子」聚合视图不漏掉已核验的具体帖子。
-        keywords = ["搞钱帖子"]
+    if origin == "curated" and not keywords:
+        keywords = ["搞钱帖子"]  # 精选收录本身即搞钱帖
     digest = hashlib.sha1(url.encode()).hexdigest()[:16]
     card = {
         "id": f"project-{digest}",
@@ -575,14 +573,14 @@ def build_project_library(items: list[dict], verified_at: str) -> tuple[list[dic
             log(f"内容深度增强结束：尝试 {enriched} 张")
     except Exception:
         pass
-    # 相关项目：同分类互链，精选优先，最多 4 个
+    # 相关项目：同分类互链，精选优先，最多4个（分类桶预计算，10万级不O(n^2)）
+    by_cat: dict = {}
+    for c in sorted(cards, key=lambda c: c.get("origin") != "curated"):
+        by_cat.setdefault(c["projectCategory"], []).append(c["id"])
     for card in cards:
-        related = [c["id"] for c in cards
-                   if c["id"] != card["id"]
-                   and c["projectCategory"] == card["projectCategory"]]
-        related.sort(key=lambda rid: next(
-            (c.get("origin") != "curated" for c in cards if c["id"] == rid), True))
-        card["detail"]["relatedIds"] = related[:4]
+        card["detail"]["relatedIds"] = [
+            rid for rid in by_cat.get(card["projectCategory"], [])
+            if rid != card["id"]][:4]
     by_platform: Counter = Counter(c["projectPlatform"] for c in cards)
     by_category: Counter = Counter(c["projectCategory"] for c in cards)
     deep = sum(1 for c in cards if c["detail"].get("infoLevel") == "deep")

@@ -37,9 +37,24 @@ export function aiSectionOf(item: Opportunity): AiSection {
   return 'news'
 }
 
+/** AI新产品去重：PH项目卡与ai-news信号同产品只留一条（优先项目卡）。 */
+export function dedupeAiItems(items: Opportunity[]): Opportunity[] {
+  const best = new Map<string, Opportunity>()
+  for (const item of items) {
+    const titleKey = item.title.toLocaleLowerCase().replace(/[^0-9a-z\u4e00-\u9fff]+/g, '').slice(0, 80)
+    const urlKey = (item.source?.url || '').split('?')[0].replace(/\/$/, '').toLocaleLowerCase()
+    const plat = (item.projectPlatform || item.signalPlatform || item.platform || '').toLocaleLowerCase()
+    const keys = [urlKey, titleKey.length >= 12 ? `t:${plat}:${titleKey}` : '', `id:${item.id}`].filter(Boolean)
+    const rank = item.kind === 'project' ? 1 : 0
+    if (keys.some(k => { const e = best.get(k); return e && (e.kind === 'project' ? 1 : 0) >= rank })) continue
+    for (const k of keys) best.set(k, item)
+  }
+  return [...new Map([...best.values()].map(i => [i.id, i])).values()]
+}
+
 export function filterAiItems(items: Opportunity[], section: AiSection | 'all', query: string): Opportunity[] {
   const search = query.trim().toLocaleLowerCase()
-  const result = items.filter(item =>
+  const result = dedupeAiItems(items).filter(item =>
     isAiItem(item) &&
     (section === 'all' || aiSectionOf(item) === section) &&
     (!search || [item.title, item.subtitle, item.platform, item.descriptionExcerpt || '']
@@ -53,7 +68,7 @@ export function aiSectionCounts(items: Opportunity[]): Record<AiSection | 'all',
   const counts: Record<AiSection | 'all', number> = {
     all: 0, product: 0, replicable: 0, opensource: 0, news: 0,
   }
-  for (const item of items) {
+  for (const item of dedupeAiItems(items)) {
     if (!isAiItem(item)) continue
     counts.all += 1
     counts[aiSectionOf(item)] += 1

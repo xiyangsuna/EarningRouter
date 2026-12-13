@@ -58,6 +58,14 @@ HN_QUERIES = [
     ("first customers", "story", "副业", 100, True),
     ("remote job", "story", "远程工作", 100, True),
     ("saas revenue", "story", "副业", 100, True),
+    ("build in public", "story", "副业", 100, True),
+    ("solopreneur", "story", "副业", 100, True),
+    ("digital product", "story", "副业", 100, True),
+    ("etsy", "story", "副业", 100, True),
+    ("shopify store", "story", "副业", 100, True),
+    ("newsletter revenue", "story", "副业", 100, True),
+    ("consulting income", "ask_hn", "自由职业", 100, True),
+    ("quit my job", "ask_hn", "副业", 100, True),
 ]
 
 
@@ -96,20 +104,41 @@ def collect_hn(source: dict, fetcher=request, budget_seconds: float = 90.0) -> d
     deadline = time.monotonic() + budget_seconds
     items, failures = [], []
     for query, tags, topic, cap, require_money in HN_QUERIES:
-        if time.monotonic() >= deadline:
-            failures.append("HN 采集超时，其余查询跳过")
-            break
-        params = {"tags": tags, "hitsPerPage": str(cap)}
-        if query:
-            params["query"] = query
-        endpoint = "search_by_date" if tags == "show_hn" else "search"
-        url = f"https://hn.algolia.com/api/v1/{endpoint}?" + urllib.parse.urlencode(params)
-        try:
+        for page in range(5):  # v0.15 深分页：每查询5页x100
+            if time.monotonic() >= deadline:
+                failures.append("HN 采集超时，其余查询跳过")
+                break
+            params = {"tags": tags, "hitsPerPage": str(cap), "page": str(page)}
+            if query:
+                params["query"] = query
+            endpoint = "search_by_date" if tags == "show_hn" else "search"
+            url = f"https://hn.algolia.com/api/v1/{endpoint}?" + urllib.parse.urlencode(params)
+            try:
+                result = call_fetcher(fetcher, url, allowed_hosts=["hn.algolia.com"],
+                                      timeout=min(12.0, max(1.0, deadline - time.monotonic())))
+                hits = parse_hn_hits(_json(result.text), topic, require_money)
+                items.extend(hits)
+                if len(hits) < 10:
+                    break
+            except Exception as error:
+                failures.append(f"HN {tags}/{query or 'latest'}：{error}")
+                break
+    # v0.15 Show HN 月切片深挖：单查询硬顶1000，numericFilters按月切片12个月
+    try:
+        now_s = int(time.time())
+        for m in range(12):
+            if time.monotonic() >= deadline:
+                break
+            hi = now_s - m * 30 * 86400
+            lo = hi - 30 * 86400
+            params = {"tags": "show_hn", "hitsPerPage": "1000",
+                      "numericFilters": f"created_at_i>{lo},created_at_i<={hi}"}
+            url = "https://hn.algolia.com/api/v1/search_by_date?" + urllib.parse.urlencode(params)
             result = call_fetcher(fetcher, url, allowed_hosts=["hn.algolia.com"],
-                                  timeout=min(12.0, max(1.0, deadline - time.monotonic())))
-            items.extend(parse_hn_hits(_json(result.text), topic, require_money))
-        except Exception as error:
-            failures.append(f"HN {tags}/{query or 'latest'}：{error}")
+                                  timeout=min(15.0, max(1.0, deadline - time.monotonic())))
+            items.extend(parse_hn_hits(_json(result.text), "副业", False))
+    except Exception as error:
+        failures.append(f"HN ShowHN月切片：{error}")
     # Who is hiring 最新月帖的评论（远程岗位线索）
     try:
         url = ("https://hn.algolia.com/api/v1/search?"
@@ -145,7 +174,7 @@ def collect_hn(source: dict, fetcher=request, budget_seconds: float = 90.0) -> d
     deduped = {item["id"]: item for item in items}
     ordered = sorted(deduped.values(),
                      key=lambda it: str(it.get("publishedAt") or ""), reverse=True)
-    return {"items": ordered[:1500], "complete": not failures,
+    return {"items": ordered[:20000], "complete": not failures,
             "totalAvailable": None, "failures": failures}
 
 
@@ -406,8 +435,8 @@ _ATS_ENDPOINTS = {
     "ashby": ("https://api.ashbyhq.com/posting-api/job-board/{slug}",
               ["api.ashbyhq.com"]),
 }
-ATS_PER_COMPANY_CAP = 300  # v0.12 远程优先+全部岗位分层
-ATS_TOTAL_CAP = 40000
+ATS_PER_COMPANY_CAP = 600  # v0.12 远程优先+全部岗位分层
+ATS_TOTAL_CAP = 90000
 
 
 def collect_ats(source: dict, fetcher=request, companies=None,
@@ -422,9 +451,21 @@ def collect_ats(source: dict, fetcher=request, companies=None,
     def fetch_company(company):
         template, hosts = _ATS_ENDPOINTS[company["ats"]]
         url = template.format(slug=urllib.parse.quote(company["slug"]))
-        result = call_fetcher(fetcher, url, allowed_hosts=hosts,
-                              max_bytes=24_000_000, timeout=20.0)
-        jobs = parse_ats_jobs(company, _json(result.text))
+        try:
+            result = call_fetcher(fetcher, url, allowed_hosts=hosts,
+                                  max_bytes=24_000_000, timeout=20.0)
+            jobs = parse_ats_jobs(company, _json(result.text))
+        except Exception:
+            if company["ats"] != "lever":
+                raise
+            jobs = []
+        if not jobs and company["ats"] == "lever":
+            # Lever EU 区域端点（13家公司只在EU有岗）
+            eu_url = ("https://api.eu.lever.co/v0/postings/"
+                      + urllib.parse.quote(company["slug"]) + "?mode=json")
+            result = call_fetcher(fetcher, eu_url, allowed_hosts=["api.eu.lever.co"],
+                                  max_bytes=24_000_000, timeout=20.0)
+            jobs = parse_ats_jobs(company, _json(result.text))
         remote = [j for j in jobs if re.search(
             r"remote|worldwide|anywhere|global", j.get("locationText") or "", re.I)]
         remote_ids = {j["id"] for j in remote}
@@ -434,7 +475,7 @@ def collect_ats(source: dict, fetcher=request, companies=None,
         return ordered_jobs[:ATS_PER_COMPANY_CAP]
 
     from concurrent.futures import ThreadPoolExecutor
-    with ThreadPoolExecutor(max_workers=8) as pool:
+    with ThreadPoolExecutor(max_workers=16) as pool:
         futures = {pool.submit(fetch_company, c): c for c in companies}
         done = 0
         for future, company in futures.items():
@@ -554,22 +595,18 @@ def collect_rsshub(source: dict, fetcher=request, base_url=None, routes=None,
                 return out
     runnable = [r for r in routes
                 if not r.get("needsConfig") and "{" not in r["path"]]
-    runnable, rotation = rotate_slice(runnable, 60, label="rsshub-signals")
+    runnable, rotation = rotate_slice(runnable, 250, label="rsshub-signals")  # v0.15 并行全量
     items, failures = [], []
-    for route in runnable:
+    def fetch_route(route):
         remaining = deadline - time.monotonic()
         if remaining <= 0:
-            failures.append(f"RSSHub 超总预算（>{budget_seconds:.0f}s），其余路由跳过")
-            log("rsshub-signals 超总预算，剩余路由跳过")
-            break
+            raise SourceError("RSSHub 超总预算，路由跳过")
         url = base + "/" + route["path"].lstrip("/")
-        route_started = time.monotonic()
-        try:
-            result = call_fetcher(fetcher, url, allowed_hosts=[host],
-                                  timeout=min(12.0, remaining))
-            log(f"rsshub 路由 {route.get('name') or route['path']} 完成，"
-                f"耗时 {time.monotonic() - route_started:.1f}s")
-            for entry in parse_feed_entries(result.text)[:30]:
+        result = call_fetcher(fetcher, url, allowed_hosts=[host],
+                              timeout=min(12.0, remaining))
+        out = []
+        if True:
+            for entry in parse_feed_entries(result.text)[:50]:
                 text = f"{entry['title']} {entry['summary']}"
                 if route.get("moneyOnly", True) and not is_money_post(text):
                     continue
@@ -581,25 +618,48 @@ def collect_rsshub(source: dict, fetcher=request, base_url=None, routes=None,
                     entry["link"], timestamp(entry["published"]))
                 if route.get("deal"):
                     from .deals_ai import _expiry
+                    import re as _re
+                    _pm = _re.search(r"(?:¥|￥)\s*([\d,]+(?:\.\d+)?)|([\d,]+(?:\.\d+)?)\s*元",
+                                     entry["title"])
+                    _price = None
+                    if _pm:
+                        try:
+                            _price = float((_pm.group(1) or _pm.group(2)).replace(",", ""))
+                        except (ValueError, AttributeError):
+                            _price = None
+                    _cur = route.get("dealCurrency") or "CNY"
                     deal_item_.update({
                         "dealChannel": route.get("dealChannel") or route["platform"],
-                        "dealCategory": route.get("dealCategory") or "限免",
-                        "dealPrice": 0, "dealCurrency": "USD",
-                        "dealPriceText": "免费",
+                        "dealCategory": route.get("dealCategory") or "好价线报",
+                        "dealPrice": _price if _price is not None else route.get("dealPrice"),
+                        "dealCurrency": _cur,
+                        "dealPriceText": (f"¥{_price:g}" if _price is not None and _cur == "CNY"
+                                          else route.get("dealPriceText") or ""),
                         "dealMall": route["platform"],
-                        "expiresAt": _expiry(deal_item_.get("publishedAt"), 168),
+                        "expiresAt": _expiry(deal_item_.get("publishedAt"),
+                                            route.get("dealTtlHours") or 72),
                         "dealExpiryEstimated": True,
                     })
-                items.append(deal_item_)
-        except Exception as error:
-            failures.append(f"{route.get('name') or route['path']}：{error}")
+                out.append(deal_item_)
+        return out
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futures = {pool.submit(fetch_route, r): r for r in runnable}
+        for future, route in futures.items():
+            try:
+                items.extend(future.result(timeout=max(0.01, deadline - time.monotonic())))
+            except Exception as error:
+                failures.append(f"{route.get('name') or route['path']}：{error}"
+                                + ("（超总预算）" if time.monotonic() >= deadline else ""))
+    if time.monotonic() >= deadline and not any("超总预算" in f for f in failures):
+        failures.append("RSSHub 超总预算，部分路由结果已截断")
     if not items:
         raise SourceError(
             f"RSSHub 采集无有效条目，保留上次快照。{'；'.join(failures[:3])}")
     deduped = {item["id"]: item for item in items}
     ordered = sorted(deduped.values(),
                      key=lambda it: str(it.get("publishedAt") or ""), reverse=True)
-    return {"items": ordered[:2000],
+    return {"items": ordered[:12000],
             "complete": not failures and not rotation["rotated"],
             "rotation": rotation,
             "totalAvailable": None, "failures": failures}
