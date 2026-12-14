@@ -188,7 +188,13 @@ class BuildHotTest(unittest.TestCase):
         payload = json.loads(out.read_text("utf-8"))
         self.assertEqual(set(payload), {"generatedAt", "intervalMinutes", "note",
                                         "top", "stream", "deals", "discovered",
+                                        "funnel", "freshness",
                                         "domestic", "sources"})
+        # 漏斗四段与新鲜度 SLA（v0.17）
+        self.assertEqual(payload["funnel"]["collected"], 0)
+        self.assertEqual(payload["freshness"]["targets"],
+                         {"hotMinutes": 10, "jobsHours": 1})
+        self.assertTrue(payload["freshness"]["sources"])
         self.assertEqual(payload["domestic"]["target"], 1000)
         self.assertEqual(payload["intervalMinutes"], 10)
         self.assertIn("cron", payload["note"])

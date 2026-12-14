@@ -5,6 +5,8 @@
 // in. It is NOT a hiring probability, order probability or income forecast,
 // and the UI must say so wherever a score is shown.
 import { canonicalSkill } from './insights.ts'
+import { budgetName, formatNumber, regionName, riskName, translate } from './i18n.ts'
+import type { UiLang } from './i18n.ts'
 
 export type ProfileBudget = '' | 'zero' | 'low' | 'medium' | 'high'
 export type ProfileRegion = '' | 'CN' | 'NA' | 'EU' | 'APAC' | 'LATAM' | 'MENA'
@@ -103,7 +105,26 @@ export type MatchResult = {
   score: number // 0-100 heuristic, rounded
   reasons: string[] // human-readable positives / neutrals
   warnings: string[] // human-readable mismatches to verify
+  // Hard-constraint violations (explicit region mismatch, budget
+  // exceeded by 2+ tiers). A violating item's score is capped and it
+  // always sorts below every non-violating item: soft points from
+  // skills/mode/risk must never outrank an eligibility failure.
+  hardViolation?: boolean
+  hardViolations?: string[]
 }
+
+/** Match-sort comparator: hard violations last, then score desc. */
+export function compareMatchResults(
+  a: MatchResult | null | undefined,
+  b: MatchResult | null | undefined,
+): number {
+  const hardA = a?.hardViolation ? 1 : 0
+  const hardB = b?.hardViolation ? 1 : 0
+  if (hardA !== hardB) return hardA - hardB
+  return (b?.score ?? -1) - (a?.score ?? -1)
+}
+
+export const HARD_VIOLATION_SCORE_CAP = 39
 
 const BUDGET_ORDER: Record<string, number> = { zero: 0, low: 1, medium: 2, high: 3 }
 const RISK_ORDER: Record<string, number> = { '较低': 0, '中等': 1, '较高': 2 }
@@ -138,7 +159,7 @@ const REGION_UTC: Record<string, number[]> = {
   LATAM: [-6, -5, -4, -3], MENA: [2, 3, 4],
 }
 
-function timezoneNote(profile: Profile, item: MatchableItem): string | null {
+function timezoneNote(profile: Profile, item: MatchableItem, lang: UiLang): { text: string; compatible: boolean } | null {
   if (!profile.region || !item.timezoneText) return null
   const match = item.timezoneText.match(/UTC 时区：([-\d,\s]+)/)
   if (!match) return null
@@ -146,18 +167,21 @@ function timezoneNote(profile: Profile, item: MatchableItem): string | null {
   if (!offsets.length) return null
   const mine = REGION_UTC[profile.region] ?? []
   const compatible = offsets.some(offset => mine.some(own => Math.abs(offset - own) <= 3))
-  return compatible
-    ? `时区要求（UTC ${offsets.join('/')}）与${REGION_LABELS[profile.region]}工作时间大致兼容`
-    : `时区要求（UTC ${offsets.join('/')}）与${REGION_LABELS[profile.region]}时差较大，确认能否配合对方工作时间`
+  const vars = { offsets: offsets.join('/'), region: regionName(profile.region, lang) }
+  return {
+    text: translate(lang, compatible ? 'match.tzOk' : 'match.tzWarn', vars),
+    compatible,
+  }
 }
 
 // Returns null when the profile is empty (no fake score). Otherwise scores
 // only the filled dimensions and renormalizes to 0-100, so a partial profile
 // is not punished for dimensions the user never answered.
-export function scoreOpportunity(profile: Profile, item: MatchableItem): MatchResult | null {
+export function scoreOpportunity(profile: Profile, item: MatchableItem, lang: UiLang = 'zh'): MatchResult | null {
   if (!isProfileFilled(profile)) return null
   const reasons: string[] = []
   const warnings: string[] = []
+  const hardViolations: string[] = []
   let earned = 0
   let possible = 0
   const add = (weight: number, ratio: number) => {
@@ -168,8 +192,8 @@ export function scoreOpportunity(profile: Profile, item: MatchableItem): MatchRe
   if (profile.skills.length) {
     const hits = skillHits(profile, item)
     add(35, hits.length / profile.skills.length)
-    if (hits.length) reasons.push(`技能命中：${hits.join('、')}`)
-    else warnings.push('未命中你填写的技能/关键词，需确认能否迁移已有经验')
+    if (hits.length) reasons.push(translate(lang, 'match.skillHit', { skills: hits.join(lang === 'en' ? ', ' : '、') }))
+    else warnings.push(translate(lang, 'match.skillMiss'))
   }
 
   if (profile.budget) {
@@ -180,52 +204,54 @@ export function scoreOpportunity(profile: Profile, item: MatchableItem): MatchRe
       // instead of pretending the unknown budget is a cost.
       add(20, 1)
       const monthly = item.salaryNorm?.maxMonthlyCNY ?? item.salaryNorm?.minMonthlyCNY
-      if (monthly) reasons.push(`职位无需启动资金；来源声明薪资折算约 ¥${monthly.toLocaleString()}/月（固定汇率估算，非到手收入）`)
-      else warnings.push('职位无需启动资金，但薪资来源未披露，申请前确认报酬与结算周期')
+      if (monthly) reasons.push(translate(lang, 'match.jobSalary', { monthly: formatNumber(monthly, lang) }))
+      else warnings.push(translate(lang, 'match.jobNoSalary'))
     } else if (itemBudget === undefined) {
       add(20, 0.5)
-      warnings.push('启动成本来源未披露，投入前先核验实际费用')
+      warnings.push(translate(lang, 'match.budgetUnknown'))
     } else if (itemBudget <= limit) {
       add(20, 1)
-      reasons.push(`启动成本（${BUDGET_LABELS[item.budget]}）在你的预算上限内`)
+      reasons.push(translate(lang, 'match.budgetOk', { budget: budgetName(item.budget, lang) }))
     } else if (itemBudget === limit + 1) {
       add(20, 0.4)
-      warnings.push(`启动成本（${BUDGET_LABELS[item.budget]}）略超你的预算上限`)
+      warnings.push(translate(lang, 'match.budgetSlightOver', { budget: budgetName(item.budget, lang) }))
     } else {
       add(20, 0)
-      warnings.push(`启动成本（${BUDGET_LABELS[item.budget]}）明显超出你的预算上限`)
+      hardViolations.push(translate(lang, 'match.budgetHardOver', { budget: budgetName(item.budget, lang) }))
+      warnings.push(translate(lang, 'match.budgetOver', { budget: budgetName(item.budget, lang) }))
     }
   }
 
   if (profile.region) {
     if (item.regions.includes('global')) {
       add(20, 1)
-      reasons.push('明确全球远程，地区限制相对少（仍需核验收款与税务）')
+      reasons.push(translate(lang, 'match.regionGlobal'))
     } else if (item.regions.includes(profile.region)) {
       add(20, 1)
-      reasons.push(`适用地区包含${REGION_LABELS[profile.region]}`)
+      reasons.push(translate(lang, 'match.regionOk', { region: regionName(profile.region, lang) }))
     } else if (!item.regions.length || item.regions.includes('unknown')) {
       add(20, 0.5)
-      warnings.push('地区/资格待核验，确认你所在地能否申请与收款')
+      warnings.push(translate(lang, 'match.regionUnknown'))
     } else {
       add(20, 0)
-      warnings.push(`地区可能不符：该机会标注为${item.regions.map(r => REGION_LABELS[r] ?? r).join('、')}`)
+      hardViolations.push(translate(lang, 'match.regionHard', { regions: item.regions.map(r => regionName(r, lang)).join(lang === 'en' ? ', ' : '、') }))
+      warnings.push(translate(lang, 'match.regionWarn', { regions: item.regions.map(r => regionName(r, lang)).join(lang === 'en' ? ', ' : '、') }))
     }
-    const tz = timezoneNote(profile, item)
-    if (tz) (tz.includes('大致兼容') ? reasons : warnings).push(tz)
+    const tz = timezoneNote(profile, item, lang)
+    if (tz) (tz.compatible ? reasons : warnings).push(tz.text)
   }
 
   if (profile.modePreference !== 'any') {
-    const label = profile.modePreference === 'online' ? '线上' : '线下实体'
+    const label = translate(lang, profile.modePreference === 'online' ? 'match.modeOnline' : 'match.modeOffline')
     if (item.mode === profile.modePreference) {
       add(10, 1)
-      reasons.push(`形式符合你的${label}偏好`)
+      reasons.push(translate(lang, 'match.modeOk', { label }))
     } else if (item.mode === 'hybrid') {
       add(10, 0.7)
-      reasons.push(`线上+线下混合，可部分按${label}方式开展`)
+      reasons.push(translate(lang, 'match.modeHybrid', { label }))
     } else {
       add(10, 0)
-      warnings.push(`形式与你的${label}偏好不符`)
+      warnings.push(translate(lang, 'match.modeMiss', { label }))
     }
   }
 
@@ -234,16 +260,16 @@ export function scoreOpportunity(profile: Profile, item: MatchableItem): MatchRe
     const tolerance = RISK_PREFERENCE_ORDER[profile.riskPreference]
     if (itemRisk === undefined) {
       add(10, 0.5)
-      warnings.push('相对风险未标注，投入前自行评估')
+      warnings.push(translate(lang, 'match.riskUnknown'))
     } else if (itemRisk <= tolerance) {
       add(10, 1)
-      reasons.push(`相对风险「${item.risk}」在你的可接受范围内`)
+      reasons.push(translate(lang, 'match.riskOk', { risk: riskName(item.risk, lang) }))
     } else if (itemRisk === tolerance + 1) {
       add(10, 0.3)
-      warnings.push(`相对风险「${item.risk}」高于你的风险偏好`)
+      warnings.push(translate(lang, 'match.riskSlightOver', { risk: riskName(item.risk, lang) }))
     } else {
       add(10, 0)
-      warnings.push(`相对风险「${item.risk}」明显高于你的风险偏好`)
+      warnings.push(translate(lang, 'match.riskOver', { risk: riskName(item.risk, lang) }))
     }
   }
 
@@ -251,30 +277,41 @@ export function scoreOpportunity(profile: Profile, item: MatchableItem): MatchRe
     const hours = profile.weeklyHours
     if (item.difficulty === '入门') {
       add(5, 1)
-      reasons.push('入门门槛，碎片时间也能先小规模试')
+      reasons.push(translate(lang, 'match.hoursEasy'))
     } else if (item.difficulty === '进阶') {
       add(5, hours >= 5 ? 1 : hours >= 2 ? 0.6 : 0.3)
-      if (hours < 5) warnings.push(`进阶门槛，你每周约 ${hours} 小时，起步节奏可能偏慢`)
-      else reasons.push(`每周约 ${hours} 小时，够推进进阶门槛的起步`)
+      if (hours < 5) warnings.push(translate(lang, 'match.hoursMidWarn', { hours }))
+      else reasons.push(translate(lang, 'match.hoursMidOk', { hours }))
     } else if (item.difficulty === '专业') {
       add(5, hours >= 10 ? 1 : hours >= 5 ? 0.6 : 0.25)
-      if (hours < 10) warnings.push(`专业门槛通常需要持续投入，你每周约 ${hours} 小时需量力而行`)
-      else reasons.push(`每周约 ${hours} 小时，接近专业门槛的持续投入需求`)
+      if (hours < 10) warnings.push(translate(lang, 'match.hoursProWarn', { hours }))
+      else reasons.push(translate(lang, 'match.hoursProOk', { hours }))
     } else {
       add(5, 0.6)
-      warnings.push('上手门槛未知，先看原始说明评估所需时间')
+      warnings.push(translate(lang, 'match.hoursUnknown'))
     }
   }
 
   let score = possible ? (earned / possible) * 100 : 0
   if (item.availability === 'expired') {
     score *= 0.5
-    warnings.push('该机会已过期/下架，匹配分已降权，仅供回看')
+    warnings.push(translate(lang, 'match.expired'))
   } else if (item.availability === 'stale') {
     score *= 0.85
-    warnings.push('旧快照数据，匹配分已降权，请重新核验当前状态')
+    warnings.push(translate(lang, 'match.stale'))
   }
-  return { score: Math.round(Math.min(100, Math.max(0, score))), reasons, warnings }
+  const hardViolation = hardViolations.length > 0
+  if (hardViolation) {
+    score = Math.min(score, HARD_VIOLATION_SCORE_CAP)
+    warnings.push(translate(lang, 'match.hardCap', { violations: hardViolations.join(lang === 'en' ? '; ' : '；') }))
+  }
+  return {
+    score: Math.round(Math.min(100, Math.max(0, score))),
+    reasons,
+    warnings,
+    hardViolation,
+    hardViolations,
+  }
 }
 
 export const MATCH_DISCLAIMER = '匹配分是基于你填写画像的启发式排序（技能/预算/地区/形式/风险/时间），不是录用概率、订单概率或收入预测；资格与成本仍需逐条核验。'

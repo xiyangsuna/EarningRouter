@@ -1,8 +1,21 @@
 # Changelog
 
+## 0.17.0（2026-12-14）
+六线并行优化（数据质量/发现轮次/前端性能与排序/CI 门禁/i18n/文档收口）+ 全网比价新模块。数字口径：优化前后对比为各线 2026-12-14 本地实测；快照字段实测见 [docs/data-quality.md](docs/data-quality.md)（含待回填项）。
+
+- 全网比价·最佳价拿下（新模块，用户核心需求）：输入商品名跨 9 渠道找同款报价，品牌+型号+版本+规格归一分组（不同规格不混比、配件单列），到手价=展示价−已核实券+运费（文本解析「待核实」优惠单列不计入最佳价），多维评分（价格/销量/评论好评率/店铺评分/发货/退货，可切只看价格或自定义权重）推荐最佳渠道；目标价/降价/补货监控（10 分钟轮次、站内提醒、Webhook 推送接口）。渠道分层：苏宁公开搜索直连 live；淘宝联盟/京东联盟/多多进宝官方 API 签名适配就绪、需自备 key（needs_key，配置后自动升级）；抖音/唯品会/得物/亚马逊公开搜索为墙、经什么值得买等聚合源商城字段间接覆盖并标注，不直连抓取。3 商品实测：小米手环9 Pro 京东 ¥237.15、红米K80（12+256GB）京东 ¥2124.15、坦博尔羽绒服京东 ¥201.00；监控目标价提醒真实触发。借 omni-price 三通道架构与 changedetection 监控模式（评估记录见 docs/source-decisions-price.md），快照 docs/price.json。
+- 数据质量线：职位去重改为归一化精确键+地点兼容确定性合并（RapidFuzz 可选信号/Jaccard 兜底），可行动重复 6.25%→0.00%（合并 4,285）；过期归档后活跃集 >60 天占比 23.5%→0.02%；项目同题残留组 7→0；收入证据判定借 price-parser/cn2an 可选适配，author-claimed 374→375、抽检误判 0；来源可信分层 官方API 15/官方RSS 8/聚合API 3/精选人工 58；`stats.quality` 报表字段（去重率/过期率/证据覆盖/分层构成）随快照产出。
+- 发现轮次线：热点轮次产出发现漏斗（采集→搞钱命中→去重新增→入榜）与逐源新鲜度 SLA 台账（目标热点 10 分钟/职位 1 小时，逐源上次成功/延迟 P50·P95/超时/退避），写入 hot.json 的 `funnel`/`freshness`；扩源与漏斗优化前后数字待该线汇报后回填数据质量报表（当前快照尚无字段，报表已标注）。
+- 前端性能与排序线：首屏只拉索引、分片与详情按需懒加载缓存，首屏请求 17.95MB→0.180MiB、详情 26MB→3.14MiB、data.json 20.20MiB→0.76MiB（gzip 约 0.13MiB）、首屏 JS gzip 154KB；默认排序加新鲜度加权与平台多样性校准（HN 首屏占比 56%→22%）、过期沉底；画像匹配加硬约束封顶，20 组标注画像 Top5 重合率 0.890。
+- CI 门禁线：snapshot-gate（size-limit 体积预算 gzip 口径+ajv JSON Schema 结构校验+快照完整性检查）、actionlint 工作流静态校验、Playwright 官方 CI 缓存方式的静态站 e2e；三工作流（ci/update-site/hot-update）统一在 `.github/workflows/`（唯一事实来源，workflow-templates-python 模板副本已删除防漂移）。
+- i18n 线：全局中英切换，词条 1126 键双语、TS 类型强制键集一致、覆盖率扫描违规 0、28 张双语截图（桌面+移动端）验收。评估 react-i18next+i18next（约 17.4KB gzip 且整包常驻首屏）后未借用，自研约 2KB 类型化词条表并借其检测/插值模式（理由见 docs/borrowing.md）。
+- 文档收口线：README 数字校正（测试 111/236、hot.json 实测 456,015 字节、首屏加载口径）+ 新增 README.en.md 英文版；新增 docs/data-quality.md 数据质量报表与 docs/borrowing.md 借用清单汇总；删除无引用模板文件 main.py（grep 确认无代码引用，Python 入口为 `python -m earningrouter`）并在路线图销项；workflow-templates-python 旧引用措辞统一指向 `.github/workflows/`。
+- 借用清单汇总（docs/borrowing.md）：已借 RapidFuzz（MIT）、price-parser（BSD-3）、cn2an（MIT）、size-limit、ajv、actionlint、Playwright 官方 CI 方式；借架构/模式 omni-price、changedetection.io；评估未借 react-i18next（体积/常驻与静态站契合度）、dedupe/Splink（非确定性）、付费爬虫服务（红线）。
+- 版本 0.17.0；npm 111/111、Python 236（3 个可选依赖跳过），2026-12-14 本地实测全过。
+
 ## 0.16.0（2026-12-13）
 - 容量继续加大冲15万：HN ShowHN月切片12→24个月+查询深分页、IH sitemap上限1.2万→3万、StarterStory上限2万、ATS单公司600→900/总量封顶13万、职位API分页与上限扩容（Himalayas/Jobicy/Arbeitnow等）、Telegram单频道上限400、RSSHub上限2.5万、调度全局预算22分钟。本地真实全量采集（种子为本地旧快照）：职位63,530/信号72,732/项目13,213，核心合计149,475，含平台54+归档2,374共151,903条；公网种子更大，Actions重跑预计更高。单轮约23分钟，Actions 25分钟预算内偏紧需留意。
-- 10分钟自动发现赚钱帖：hot轮次升级为发现轮次（总预算300秒），国内快源并行（线报酷全频道/什么值得买/国内博客与新闻RSS/V2EX公开API/掘金/B站排行榜/RSSHub国内路由轮换），目标每轮国内≥1000条，本地实测国内1,412条/整轮40.4秒（B站风控-352降级、RSSHub本地未配置跳过，Actions sidecar启用后更多）；新发现赚钱帖入hot.json `discovered`（含羊毛线报），热点页展示本轮国内条数/构成与新发现区。工作流模板hot-update更新（9分钟超时+LLM env），待补加到.github/workflows。
+- 10分钟自动发现赚钱帖：hot轮次升级为发现轮次（总预算300秒），国内快源并行（线报酷全频道/什么值得买/国内博客与新闻RSS/V2EX公开API/掘金/B站排行榜/RSSHub国内路由轮换），目标每轮国内≥1000条，本地实测国内1,412条/整轮40.4秒（B站风控-352降级、RSSHub本地未配置跳过，Actions sidecar启用后更多）；新发现赚钱帖入hot.json `discovered`（含羊毛线报），热点页展示本轮国内条数/构成与新发现区。工作流 hot-update 更新（9分钟超时+LLM env，现位于 `.github/workflows/hot-update.yml`）。
 - 双语总结+见解：每帖/视频生成中文+英文简短总结、怎么做步骤、所属赛道、见解（可信/存疑/适合谁/风险）；无LLM key时规则模板生成并标注method=rule，配置EARNINGROUTER_LLM_API_KEY/BASE_URL/MODEL（OpenAI兼容）升级LLM、失败降级；视频无字幕标注仅标题摘要。项目卡后端附总结（详情分片），卡片/详情/热点新发现可切换中文/English/双语，信号前端规则兜底。
 - 体验：双语总结卡样式+移动端适配、全功能点击复测（各视图/语言切换/详情/移动端无溢出/零报错）、子路径模拟200。
 - 版本0.16.0；npm 96/96、Python 158/158，build:site成功。未推送、未改workflows，数据靠Actions重新生成。
@@ -34,7 +47,7 @@
   - 前端首页热点条（Top5+更新时间）+「热点」视图 `?view=hot`：Top 热点榜（排名/热度分/平台/作者/相对时间/搞钱关键词/证据徽标）+实时流，导航带更新时间，5分钟静默刷新；hot.json 加载失败时本地 catalog 打分兜底并明确标注非实时。
   - 热度分 0–100（后端 `earningrouter/hot.py` 与前端 `src/hot.ts` 同口径）：新近40（48h半衰期）+来源权重0–15（X精选15/HN14/PH13/GitHub12/Telegram11/YouTube等10）+搞钱相关0–30+收入证据0–15；单平台上限防高频源独占。
   - 轻量热点采集 `python -m earningrouter hot`：种子快照打分+快源增量（HN Algolia/Product Hunt Atom/GitHub Search/Telegram/YouTube最新/RSSHub快路由10条轮换），并行严格总预算100秒、单源超时降级、失败保留旧热点不清空，产出 `docs/hot.json` 小文件；每小时全量 build-data 成功后顺带刷新 hot.json。
-  - 工作流模板 `workflow-templates-python/hot-update.yml`：cron `*/10 * * * *` 每10分钟只采集并提交 `docs/hot.json`（RSSHub sidecar 同全量模板，concurrency取消旧轮，超时8分钟），与每小时全量更新分工明确；Actions cron 实际可能延迟数分钟甚至跳过，如实标注以 generatedAt 为准。模板待父 agent 补加到 .github/workflows 后生效。
+  - 工作流 `hot-update.yml`（当时暂存于 `workflow-templates-python/`，现位于 `.github/workflows/hot-update.yml` 并在生产运行）：cron `*/10 * * * *` 每10分钟只采集并提交 `docs/hot.json`（RSSHub sidecar 同全量工作流，concurrency取消旧轮，超时8分钟），与每小时全量更新分工明确；Actions cron 实际可能延迟数分钟甚至跳过，如实标注以 generatedAt 为准。
 - 数据源继续扩大（逐个核验可达，绝不编造）：RSSHub 路由128→168（对照官方文档索引，needsConfig如实标注，未逐条实例实测）、YouTube频道73→98、Telegram频道35→47、博客/周刊RSS44→64、ATS公司230→275（逐个实测防同名误报）、精选帖子188→222（X120→154，oEmbed逐条核验链接/作者/日期，收益口径按原文纠正、作者自述未核验，deep详情同步+34）。
 - 本地真实采集一轮（采集339.9秒+快照加工+热点刷新约7分20秒）：项目卡1343（X154）、职位28518、信号6543；热点脚本单独计时21.4秒（种子6364+快源增量310，榜50/流100，hot.json约49KiB）。修复采集正文含 "/home/" 子串误触发公网敏感串校验（快照统一打断）；热点榜剔除明显招聘标题帖。
 - 版本 0.13.0；前端测试79个、Python单测99个。
@@ -76,7 +89,7 @@
 - 开源收集路线扩覆盖（用户确认推荐顺序，只接 A 档公开数据；不接 MediaCrawler/twscrape/JobSpy 等登录态或违反条款抓取，中文平台维持精选+导入）：
   - 第一批零依赖直连：Hacker News Algolia API（Show HN、Ask HN、Who is hiring 远程岗、搞钱关键词搜索，相关性过滤去重）；Product Hunt 官方 Atom 每日新品；GitHub Search API（topic/创建时间/star 六组查询，可选 `GITHUB_TOKEN` 环境变量提额，刷星/VPN 引流仓库过滤）；ATS 公开职位 API（Greenhouse/Lever/Ashby，129 家候选逐个实测保留 79 家有效公司——Greenhouse 40/Ashby 38/Lever 1，实测快照 9584 职位/3558 远程，同名 slug 误报已剔除，远程岗优先、每公司上限 12、总量上限 1000（保证 79 家都有代表），公司自有域名官方链接保留）。
   - 第二批内容深度可选依赖：`requirements-optional.txt`（youtube-transcript-api MIT 给 YouTube 卡补字幕要点、trafilatura Apache-2.0 给知乎/博客/Substack/Medium 补正文提炼），未安装或被平台限制时降级为现有摘要并标注，不影响主链路。
-  - 第三批 RSSHub：feed 消费器 + 23 条核验路由清单（`earningrouter/data/rsshub_routes.json`，V2EX/即刻圈子/少数派/36氪/掘金/知乎日报等具体路由自托管后自动采集并做搞钱过滤；B站/微博/知乎/X/小红书/抖音等模板与需 Cookie 路由逐条标注，盈路不内置任何账号凭据；Reddit 官方路由未核实到不接入）。`RSSHUB_BASE_URL` 未配置时跳过不报错、保留旧快照；工作流模板加 Docker RSSHub sidecar（AGPL 独立进程）+ 可选依赖安装 + Actions 自带 token 注入，写在 `workflow-templates-python/` 待网页端补加。
+  - 第三批 RSSHub：feed 消费器 + 23 条核验路由清单（`earningrouter/data/rsshub_routes.json`，V2EX/即刻圈子/少数派/36氪/掘金/知乎日报等具体路由自托管后自动采集并做搞钱过滤；B站/微博/知乎/X/小红书/抖音等模板与需 Cookie 路由逐条标注，盈路不内置任何账号凭据；Reddit 官方路由未核实到不接入）。`RSSHUB_BASE_URL` 未配置时跳过不报错、保留旧快照；工作流加 Docker RSSHub sidecar（AGPL 独立进程）+ 可选依赖安装 + Actions 自带 token 注入（当时暂存于 `workflow-templates-python/`，现位于 `.github/workflows/`）。
   - 管线整合：新来源进全网信号，质量门槛后进项目卡（新增 Hacker News/Product Hunt/GitHub/Reddit/微博/即刻平台卡）；来源页与全平台视图更新接入层级；商机聚合证据包含新来源。
 - 搞钱帖子定向收集（用户强调 X 与其他地方的搞钱帖子）：
   - 中英文关键词矩阵（搞钱/副业/赚钱/接单/变现/月入/side hustle/make money online/indie hacker revenue/MRR/build in public 等）应用于 HN/Product Hunt/GitHub/RSSHub/现有信号源，命中关键词随条目标注；前端新增跨平台「搞钱帖子」聚合视图与「只看搞钱帖子」筛选（URL `?money=1` 可分享，可按平台/分类/时间排序）。
@@ -107,7 +120,7 @@
   - 业务：规范化枚举、跨源去重、薪资标准化（固定汇率标注）、技能词典+同义词、防骗评分、来源健康、商机聚合（8 主题）、归档；SQLite schema 与 Node 版兼容。
   - CLI：`python -m earningrouter collect / build-data / serve / doctor / demo`；本地服务提供 /api/health、/api/catalog、/api/sources、刷新接口与静态托管，只绑 127.0.0.1。
   - 双跑对比（同一时段、同一颗种子快照）：Node 与 Python 输出条目 1871=1871（职位 1583、信号 240、入口 48）、各来源条数/风险分布/商机聚合完全一致，离线管线变换零字段差异；差异仅为采集耗时（Python 约 94s vs Node 约 23s，每小时任务可接受）与内容哈希算法细节（仅内部变更检测）。
-  - Node 后端保留不删作回退；新版工作流（每小时改跑 Python、CI 加 Python 测试）写在 `workflow-templates-python/`，待网页端补加后生效，未切换前线上仍跑 Node 版。
+  - Node 后端保留不删作回退；新版工作流（每小时改跑 Python、CI 加 Python 测试）当时暂存于 `workflow-templates-python/`，现已同步进 `.github/workflows/` 并在生产运行。
   - Python 单测 30 个（固定样本不打网络）；前端 npm test 58 个保持全过。
 
 ## 0.5.0（2026-12-12）

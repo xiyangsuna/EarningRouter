@@ -73,7 +73,10 @@ class AtsCompanies(unittest.TestCase):
         for c in companies:
             for k in ("company", "ats", "slug"):
                 self.assertTrue(c.get(k), c)
-            self.assertIn(c["ats"], {"greenhouse", "lever", "ashby"}, c)
+            # v0.17 扩板：新增 Workable/SmartRecruiters/BambooHR
+            self.assertIn(c["ats"], {"greenhouse", "lever", "ashby",
+                                     "workable", "smartrecruiters",
+                                     "bamboohr"}, c)
             # 旧条目可无快照；有则必须是非负整数且 remoteJobs <= jobs
             for k in ("jobs", "remoteJobs"):
                 if k in c:

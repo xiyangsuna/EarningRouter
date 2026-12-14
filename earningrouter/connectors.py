@@ -8,7 +8,9 @@ import re
 import xml.etree.ElementTree as ET
 
 from .enrich import enrich_item, parse_salary_text
-from .http_client import SourceError, call_fetcher, request, robots_allowed, safe_url
+from .http_client import (SourceError, cached_request, call_fetcher,
+                          collect_parallel, request, robots_allowed, safe_url,
+                          scrub_surrogates)
 from .progress import log
 from .textutil import plain_text, timestamp
 
@@ -63,8 +65,10 @@ def _str_slice(value, limit):
 def content_hash(item) -> str:
     # Node 版对 JSON.stringify(item) 取 sha256；键序不同导致哈希不同，
     # 但哈希只用于变更检测，跨语言不要求一致（报告中注明）。
+    # surrogatepass：历史快照含孤代理字符（JS 截断残留），严格
+    # utf-8 编码会抛错中断整轮构建；哈希只需确定性。
     payload = json.dumps(item, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+    return hashlib.sha256(payload.encode("utf-8", "surrogatepass")).hexdigest()
 
 
 _SOURCE_NAMES = {"himalayas": "Himalayas", "jobicy": "Jobicy", "remoteok": "Remote OK",
@@ -271,15 +275,26 @@ FEED_CAPS = {"himalayas": 40000, "jobicy": 20000, "remoteok": 10000, "remotive":
              "arbeitnow": 60000, "weworkremotely": 2000, "v2ex": 1000, "workingnomads": 10000}
 
 
-def collect_jobs(source: dict, fetcher=request, budget_seconds: float = 90.0) -> dict:
+def collect_jobs(source: dict, fetcher=request, budget_seconds: float = 90.0,
+                 cache=None) -> dict:
+    """职位 feed 采集（分页 API/RSS）。
+
+    v0.17：超预算时返回已得条目（complete=False，store 合并旧快照），
+    不再整源抛错丢弃（himalayas/jobicy 深分页曾整轮浪费预算）；
+    单页源走条件请求（ETag/Last-Modified 未变跳过正文解析）；
+    arbeitnow 页码可预测，改为并行分页。逐页失败记 failures。
+    """
     import urllib.parse
 
-    deadline = time.monotonic() + budget_seconds
+    deadline = time.monotonic() + max(0.05, budget_seconds - (2.0 if budget_seconds >= 20 else budget_seconds * 0.1))  # 提前返回部分结果，避免与调度join同刻竞态被整源丢弃
     items, seen_cursors, cursor = [], set(), None
     complete, total_available = False, None
+    failures = []
+    pages_fetched = 0
     cap = FEED_CAPS.get(source["id"], 200)
     max_pages = {"himalayas": 600, "jobicy": 200, "arbeitnow": 600}.get(source["id"], 1)
-    for _page in range(max_pages):
+
+    def page_url(page_cursor):
         parts = urllib.parse.urlsplit(source["url"])
         query = dict(urllib.parse.parse_qsl(parts.query))
         if source["id"] == "himalayas":
@@ -288,62 +303,133 @@ def collect_jobs(source: dict, fetcher=request, budget_seconds: float = 90.0) ->
             query["count"] = "100"
         if source["id"] == "remotive":
             query["limit"] = str(cap)
-        if cursor:
+        if page_cursor:
             if source["id"] == "arbeitnow":
-                query["page"] = str(cursor)
+                query["page"] = str(page_cursor)
             else:
-                query["cursor"] = cursor
-        url = urllib.parse.urlunsplit(parts._replace(query=urllib.parse.urlencode(query)))
+                query["cursor"] = page_cursor
+        return urllib.parse.urlunsplit(
+            parts._replace(query=urllib.parse.urlencode(query)))
+
+    def fetch_rows(url):
         remaining = deadline - time.monotonic()
         if remaining <= 0:
-            raise SourceError(f"{source['id']} 采集超时（>{budget_seconds:.0f}s 预算），保留旧快照。")
-        result = call_fetcher(fetcher, url, timeout=min(15.0, remaining))
+            raise SourceError(f"{source['id']} 采集超时（>{budget_seconds:.0f}s 预算）")
+        if max_pages == 1 and cache is not None:
+            result, _nm = cached_request(url, cache, fetcher=fetcher,
+                                         timeout=min(15.0, remaining),
+                                         retries=1)
+        else:
+            result = call_fetcher(fetcher, url, timeout=min(15.0, remaining),
+                                  retries=1)
         if source["id"] == "weworkremotely":
             rows = parse_wwr_rss(result.text)
             if not rows:
                 raise SourceError("来源 RSS 没有有效条目；未覆盖已有快照。")
+            return rows, None, None
+        try:
+            data = scrub_surrogates(json.loads(result.text))
+        except (ValueError, TypeError):
+            raise SourceError("来源没有返回有效 JSON；未覆盖已有快照。")
+        if source["id"] in ("remoteok", "v2ex", "workingnomads"):
+            rows = data
+        elif source["id"] == "arbeitnow":
+            rows = data.get("data") if isinstance(data, dict) else None
         else:
-            try:
-                data = json.loads(result.text)
-            except (ValueError, TypeError):
-                raise SourceError("来源没有返回有效 JSON；未覆盖已有快照。")
-            if source["id"] in ("remoteok", "v2ex", "workingnomads"):
-                rows = data
-            elif source["id"] == "arbeitnow":
-                rows = data.get("data") if isinstance(data, dict) else None
-            else:
-                rows = data.get("jobs") if isinstance(data, dict) else None
-            if not isinstance(rows, list) or (source["id"] == "jobicy"
-                                              and isinstance(data, dict)
-                                              and data.get("success") is False):
-                raise SourceError("来源数据结构不符合接口约定；未覆盖已有快照。")
-            if isinstance(data, dict):
-                total_available = (data.get("totalCount") if isinstance(data.get("totalCount"), (int, float))
-                                   else data.get("job-count") if isinstance(data.get("job-count"), (int, float))
-                                   else None)
-                cursor = data.get("nextCursor") or None
-                if source["id"] == "arbeitnow":
-                    links = data.get("links") or {}
-                    cursor = str(_page + 2) if links.get("next") else None
-            else:
-                cursor = None
+            rows = data.get("jobs") if isinstance(data, dict) else None
+        if not isinstance(rows, list) or (source["id"] == "jobicy"
+                                          and isinstance(data, dict)
+                                          and data.get("success") is False):
+            raise SourceError("来源数据结构不符合接口约定；未覆盖已有快照。")
+        total = None
+        next_cursor = None
+        if isinstance(data, dict):
+            total = (data.get("totalCount") if isinstance(data.get("totalCount"), (int, float))
+                     else data.get("job-count") if isinstance(data.get("job-count"), (int, float))
+                     else None)
+            next_cursor = data.get("nextCursor") or None
+            if source["id"] == "arbeitnow":
+                links = data.get("links") or {}
+                next_cursor = "next" if links.get("next") else None
+        return rows, total, next_cursor
+
+    if source["id"] == "arbeitnow":
+        # 页码可预测：先取第 1 页确认有下一页，再并行批量翻页
+        rows, total_available, cursor = fetch_rows(page_url(None))
+        pages_fetched += 1
         for raw in rows:
             item = normalize_job(source["id"], raw)
             if item:
                 items.append(item)
-        if not cursor:
-            complete = (len(items) < cap if source["id"] == "remotive"
-                        else source["id"] not in ("remoteok", "arbeitnow", "weworkremotely",
-                                                  "v2ex", "workingnomads"))
-            break
-        if not isinstance(cursor, str) or len(cursor) > 3000 or cursor in seen_cursors:
-            raise SourceError("来源分页游标异常；未覆盖已有快照。")
-        seen_cursors.add(cursor)
+        page = 2
+        while cursor and page <= max_pages and len(items) < cap:
+            if deadline - time.monotonic() <= 0:
+                failures.append(f"arbeitnow 超预算，已取 {pages_fetched} 页部分返回")
+                break
+            batch = list(range(page, min(page + 10, max_pages + 1)))
+
+            def fetch_page(p):
+                rows_p, _t, next_p = fetch_rows(page_url(p))
+                return rows_p, next_p
+
+            results, batch_failures = collect_parallel(
+                [(f"arbeitnow p{p}", (lambda p=p: fetch_page(p))) for p in batch],
+                deadline, max_workers=5)
+            failures.extend(batch_failures)
+            pages_fetched += len(results)
+            last_next = None
+            for p in batch:
+                if p not in results:
+                    continue
+                rows_p, next_p = results[p]
+                for raw in rows_p:
+                    item = normalize_job(source["id"], raw)
+                    if item:
+                        items.append(item)
+                last_next = next_p
+                if not rows_p:
+                    last_next = None
+                    break
+            cursor = last_next
+            page += len(batch)
+        complete = not cursor and not failures
+    else:
+        for _page in range(max_pages):
+            if deadline - time.monotonic() <= 0:
+                failures.append(
+                    f"{source['id']} 超预算（已取 {pages_fetched} 页），部分返回")
+                break
+            try:
+                rows, total, cursor = fetch_rows(page_url(cursor))
+            except SourceError as error:
+                if not items:
+                    raise
+                failures.append(f"{source['id']} 第 {_page + 1} 页：{error}")
+                break
+            pages_fetched += 1
+            if total is not None:
+                total_available = total
+            for raw in rows:
+                item = normalize_job(source["id"], raw)
+                if item:
+                    items.append(item)
+            if not cursor:
+                complete = (len(items) < cap if source["id"] == "remotive"
+                            else source["id"] not in ("remoteok", "arbeitnow", "weworkremotely",
+                                                      "v2ex", "workingnomads"))
+                break
+            if not isinstance(cursor, str) or len(cursor) > 3000 or cursor in seen_cursors:
+                if not items:
+                    raise SourceError("来源分页游标异常；未覆盖已有快照。")
+                failures.append("来源分页游标异常，部分返回")
+                break
+            seen_cursors.add(cursor)
     if not items:
         raise SourceError("来源没有有效记录，保留上次快照并等待下次检查。")
     deduped = {item["id"]: item for item in items}
     return {"items": list(deduped.values())[:cap], "complete": complete,
-            "totalAvailable": total_available}
+            "totalAvailable": total_available, "failures": failures,
+            "stats": {"pages": pages_fetched, "rawCount": len(items)}}
 
 
 def collect_platform(platform: dict, cache: dict | None = None, fetcher=request) -> dict:

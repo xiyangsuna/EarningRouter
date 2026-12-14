@@ -3,3 +3,9 @@
 # trafilatura: Apache-2.0，给知乎/博客/Substack/Medium 精选链接补正文提炼
 youtube-transcript-api>=1.0
 trafilatura>=2.0
+# rapidfuzz: MIT，地点兼容模糊匹配（去重），未装时 Jaccard 兜底
+# price-parser: BSD-3，币种兜底识别
+# cn2an: MIT，中文数字转换（证据金额提取）
+rapidfuzz>=3.0
+price-parser>=0.4
+cn2an>=0.5

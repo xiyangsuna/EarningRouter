@@ -3,6 +3,8 @@
 // 核验链接/作者/收益口径，审核通过才入精选项目卡。oEmbed 只取公开端点
 // 返回的作者与标题，失败降级为只存链接，不抓取帖子正文。
 import { detectSignalPlatform } from './signals.ts'
+import { codedError, translate } from './i18n.ts'
+import type { UiLang } from './i18n.ts'
 
 export type Submission = {
   id: string
@@ -30,7 +32,7 @@ export function createSubmission(
   now = new Date(),
 ): Submission {
   const detected = detectSignalPlatform(input.url)
-  if (!detected) throw new Error('链接格式不正确，请粘贴完整的 https:// 链接')
+  if (!detected) throw codedError('error.linkInvalid')
   return {
     id: `submission-${hashId(detected.url)}`,
     url: detected.url,
@@ -104,25 +106,32 @@ export async function fetchOembed(
 }
 
 /** 导出投稿包（JSON + Markdown 说明），供站长审核入卡。 */
-export function serializeSubmissionPackage(submissions: Submission[]): string {
+export function serializeSubmissionPackage(submissions: Submission[], lang: UiLang = 'zh'): string {
   return JSON.stringify({
     type: 'earningrouter-submissions',
     version: 1,
     exportedAt: new Date().toISOString(),
-    note: '盈路用户投稿待审队列：静态站无后端，投稿未自动发布。审核时逐条核验链接/作者/发布时间/收益口径，通过后入 earningrouter/data/projects.json 精选卡。',
+    note: translate(lang, 'export.submissionsNote'),
     submissions,
   }, null, 2)
 }
 
-export function submissionPackageMarkdown(submissions: Submission[]): string {
+export function submissionPackageMarkdown(submissions: Submission[], lang: UiLang = 'zh'): string {
   const lines = [
-    '# 盈路投稿待审清单',
+    translate(lang, 'export.submissionsTitle'),
     '',
-    `共 ${submissions.length} 条。审核标准：真实帖子链接、作者可核验、收益口径标注（已验证/作者自述/未核验），不编造。`,
+    translate(lang, 'export.submissionsIntro', { count: submissions.length }),
     '',
   ]
   for (const s of submissions) {
-    lines.push(`- [ ] [${s.title || s.url}](${s.url}) · ${s.platform}${s.author ? ` · ${s.author}` : ''} · 投稿于 ${s.submittedAt.slice(0, 10)}${s.note ? ` · 备注：${s.note}` : ''}`)
+    lines.push(translate(lang, 'export.submissionsLine', {
+      title: s.title || s.url,
+      url: s.url,
+      platform: s.platform,
+      author: s.author ? translate(lang, 'export.submissionsAuthor', { author: s.author }) : '',
+      date: s.submittedAt.slice(0, 10),
+      note: s.note ? translate(lang, 'export.submissionsNoteSuffix', { note: s.note }) : '',
+    }))
   }
   return lines.join('\n')
 }

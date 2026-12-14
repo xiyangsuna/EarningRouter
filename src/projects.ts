@@ -4,6 +4,8 @@ import type { Opportunity } from './data.ts'
 import { detectSignalPlatform } from './signals.ts'
 import { authorKeyOf, deriveEvidence, deriveOutcome, extractGrowthChannels, parseMonthlyRevenueUSD, revenueBandOf } from './evidence.ts'
 import type { ImportedSignal } from './signals.ts'
+import { translate } from './i18n.ts'
+import type { UiLang } from './i18n.ts'
 
 export const PROJECT_CATEGORY_RULES: [string, RegExp][] = [
   ['跨境电商', /dropship|shopify|amazon|etsy|跨境|外贸|独立站|temu|速卖通/i],
@@ -31,29 +33,29 @@ const CATEGORY_MAP: Record<string, Opportunity['category']> = {
 }
 
 /** Imported link -> project card (local only, no content fetching). */
-export function importedProjectItems(signals: ImportedSignal[]): Opportunity[] {
+export function importedProjectItems(signals: ImportedSignal[], lang: UiLang = 'zh'): Opportunity[] {
   return signals.map(signal => {
-    const platform = detectSignalPlatform(signal.url)?.platform || '其他'
-    const title = signal.title || `${platform} 收藏项目（未命名）`
+    const platform = detectSignalPlatform(signal.url)?.platform || translate(lang, 'import.otherPlatform')
+    const title = signal.title || translate(lang, 'import.projectTitle', { platform })
     const category = classifyProjectCategory(`${title} ${signal.topic} ${signal.tags.join(' ')}`)
     // 打卡清单（steps）与 detail.firstWeek 共用同一组核验动作文案，
     // 保证详情页「按天计划」与下方打卡下标一一对应。
     const steps = [
-      `打开原文链接，核对作者的方法、条件与时间背景（出处：${platform} 原帖/原视频）`,
-      '原文工具与成本未知，从原文里核对所需工具、账号资格与启动成本',
-      '用最小成本复刻一遍核心动作，记录工时与真实回款',
-      '验证有真实需求后再放大；出现付费解锁、押金、代收转账立即停下核验',
+      translate(lang, 'import.projectStep1', { platform }),
+      translate(lang, 'import.projectStep2'),
+      translate(lang, 'import.projectStep3'),
+      translate(lang, 'import.projectStep4'),
     ]
     return {
       id: `project-imported-${signal.id.replace(/^imported-/, '')}`,
       title,
-      subtitle: `我的导入 · ${platform}`,
-      description: signal.note || '你导入的真实项目链接。本站不抓取链接内容，打开原文查看作者的方法与条件。',
+      subtitle: translate(lang, 'import.projectSubtitle', { platform }),
+      description: signal.note || translate(lang, 'import.projectDesc'),
       category: CATEGORY_MAP[category],
       projectCategory: category,
       projectPlatform: platform,
       platform,
-      author: '我的导入',
+      author: translate(lang, 'import.myImport'),
       mark: platform.slice(0, 1),
       color: '#eef6f0',
       mode: 'online',
@@ -61,58 +63,58 @@ export function importedProjectItems(signals: ImportedSignal[]): Opportunity[] {
       regions: ['global'],
       difficulty: '未知',
       skills: [category, ...signal.tags],
-      revenue: '原文收益未核验（未知）',
+      revenue: translate(lang, 'import.projectRevenue'),
       revenueClaim: null,
-      settlement: '以原文平台结算规则为准；本站不经手资金',
+      settlement: translate(lang, 'import.projectSettlement'),
       risk: '中等',
-      riskNote: '自己导入的链接也要核验作者主体、付费话术与退款规则',
+      riskNote: translate(lang, 'import.projectRiskNote'),
       steps,
-      stepSource: '导入卡步骤为核验动作，原文方法以原帖为准',
+      stepSource: translate(lang, 'import.projectStepSource'),
       // 导入卡不抓取原文内容：深度拆解只能如实标未知（infoLevel limited），
       // 作者做法/启动条件/成本/时间线留空不渲染，第一周只给核验动作。
       detail: {
-        oneLiner: '未知：这是你导入的真实项目链接，本站未抓取原文内容，项目具体做什么请打开原文确认。',
-        businessModel: '未知：原文的变现方式未经核验，不要按标题或收益话术推断；先在原文核对谁付费、为什么付费、通过什么渠道结算。',
+        oneLiner: translate(lang, 'import.projectOneLiner'),
+        businessModel: translate(lang, 'import.projectBusinessModel'),
         // 作者做法未知，不编造：这里给的是从原文还原做法的核验动作。
         howAuthorDid: [
-          { step: '作者具体做法未知：打开原文，逐段记录作者实际做过的动作，不要按标题推断', source: `${platform} 原文（待你核对）` },
-          { step: '把原文里可验证的证据（数据、截图、时间）与宣传话术分开标注，再决定是否复刻', source: '核验动作，非作者自述' },
+          { step: translate(lang, 'import.projectHow1'), source: translate(lang, 'import.projectHow1Source', { platform }) },
+          { step: translate(lang, 'import.projectHow2'), source: translate(lang, 'import.projectHow2Source') },
         ],
         prerequisites: { skills: [], tools: [], accounts: [], budget: '' },
         costRevenue: { startup: '', fixed: '', incomeSources: [] },
         timeline: [],
         pitfalls: [
-          '原文的方法、成本与收益均未经本站核验，标题里的数字不能当作可复刻的结果。',
-          '出现付费解锁、入职押金、代收转账或要求提供验证码/银行卡信息，立即停下核验主体与退款规则。',
+          translate(lang, 'import.projectPitfall1'),
+          translate(lang, 'import.projectPitfall2'),
         ],
         firstWeek: [
-          { day: '第 1 天', action: steps[0] },
-          { day: '第 1–2 天', action: steps[1] },
-          { day: '第 3–5 天', action: steps[2] },
-          { day: '第 6–7 天', action: steps[3] },
+          { day: translate(lang, 'import.day1'), action: steps[0] },
+          { day: translate(lang, 'import.day12'), action: steps[1] },
+          { day: translate(lang, 'import.day35'), action: steps[2] },
+          { day: translate(lang, 'import.day67'), action: steps[3] },
         ],
         infoLevel: 'limited',
         credibilityNote: {
-          trust: '可信点：这是你自己导入的原文链接，可直接打开核对作者与发布时间。',
-          doubt: '存疑点：本站未抓取原文，收益与方法均未核验，标题数字不能当可复刻结果。',
+          trust: translate(lang, 'import.projectTrust'),
+          doubt: translate(lang, 'import.projectDoubt'),
         },
       },
-      revenueEvidence: deriveEvidence(null).tier,
-      revenueEvidenceNote: deriveEvidence(null).note,
-      monthlyRevenueUSD: parseMonthlyRevenueUSD(null).value,
-      revenueBand: revenueBandOf(parseMonthlyRevenueUSD(null).value),
-      revenueBandNote: parseMonthlyRevenueUSD(null).note,
+      revenueEvidence: deriveEvidence(null, lang).tier,
+      revenueEvidenceNote: deriveEvidence(null, lang).note,
+      monthlyRevenueUSD: parseMonthlyRevenueUSD(null, '', lang).value,
+      revenueBand: revenueBandOf(parseMonthlyRevenueUSD(null, '', lang).value),
+      revenueBandNote: parseMonthlyRevenueUSD(null, '', lang).note,
       growthChannels: extractGrowthChannels(`${title} ${signal.topic} ${signal.tags.join(' ')}`),
       outcomeType: deriveOutcome(title, signal.note || '', null),
       authorKey: authorKeyOf('我的导入'),
-      source: { name: `${platform} 原文 · 我的导入`, url: signal.url },
+      source: { name: translate(lang, 'import.projectSource', { platform }), url: signal.url },
       featured: false,
       kind: 'project',
       origin: 'imported',
       verifiedAt: signal.addedAt?.slice(0, 10),
       publishedAt: signal.addedAt,
-      locationText: '以原文地区与资格为准，需自行核验',
-      employmentType: '真实项目',
+      locationText: translate(lang, 'import.projectLocation'),
+      employmentType: translate(lang, 'import.projectEmployment'),
       level: '未披露',
       availability: 'listed',
     } satisfies Opportunity

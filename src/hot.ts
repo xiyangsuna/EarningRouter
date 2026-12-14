@@ -17,6 +17,8 @@ import type { Opportunity } from './data.ts'
 import { normalizeHotDeals } from './deals.ts'
 import type { DealItem } from './deals.ts'
 import { projectEvidence } from './evidence.ts'
+import { clockTimeLabel, codedError, relativeTimeLabel, translate } from './i18n.ts'
+import type { UiLang } from './i18n.ts'
 
 export type HotItem = {
   id: string
@@ -241,6 +243,36 @@ export function moneyKeywordsOf(textValue: string): string[] {
   })
 }
 
+/**
+ * Platform-diversity calibration for the hot Top list (v0.17 retest):
+ * raw scores cluster in a narrow band, so one prolific platform can
+ * fill the list on volume alone. Greedy MMR re-ranking keeps the
+ * displayed score untouched but discounts repeats of an already-picked
+ * platform (8 points per doubling), so the Top 50 mixes platforms
+ * while staying score-led. Stream (time order) is not calibrated.
+ */
+export const HOT_PLATFORM_PENALTY = 8
+
+export function calibrateHotTop(items: HotItem[], penalty = HOT_PLATFORM_PENALTY): HotItem[] {
+  const remaining = [...items]
+  const picked: HotItem[] = []
+  const perPlatform = new Map<string, number>()
+  while (remaining.length) {
+    let bestIndex = 0
+    let bestValue = Number.NEGATIVE_INFINITY
+    for (let i = 0; i < remaining.length; i++) {
+      const item = remaining[i]
+      const repeats = perPlatform.get(item.platform || '') ?? 0
+      const value = item.score - penalty * Math.log2(1 + repeats)
+      if (value > bestValue) { bestValue = value; bestIndex = i }
+    }
+    const [next] = remaining.splice(bestIndex, 1)
+    picked.push(next)
+    perPlatform.set(next.platform || '', (perPlatform.get(next.platform || '') ?? 0) + 1)
+  }
+  return picked
+}
+
 function catalogItemToHot(item: Opportunity, now: number): HotItem {
   const moneyKeywords = item.moneyKeywords?.length
     ? item.moneyKeywords.slice(0, 8)
@@ -271,8 +303,8 @@ function catalogItemToHot(item: Opportunity, now: number): HotItem {
  */
 export function fallbackHot(
   items: Opportunity[],
-  { now = Date.now(), generatedAt, topLimit = 20, streamLimit = 50 }: {
-    now?: number; generatedAt?: string; topLimit?: number; streamLimit?: number
+  { now = Date.now(), generatedAt, topLimit = 20, streamLimit = 50, lang = 'zh' }: {
+    now?: number; generatedAt?: string; topLimit?: number; streamLimit?: number; lang?: UiLang
   } = {},
 ): HotPayload {
   const pool = items
@@ -300,8 +332,8 @@ export function fallbackHot(
   return {
     generatedAt: isoOrNull(generatedAt) ?? new Date(now).toISOString(),
     intervalMinutes: HOT_INTERVAL_MINUTES,
-    note: 'hot.json 暂未读到，以下为本地兜底榜：用已加载数据按热度分本地打分，不是实时热点。',
-    top: byScore.slice(0, topLimit),
+    note: translate(lang, 'hot.fallbackPayloadNote'),
+    top: calibrateHotTop(byScore.slice(0, Math.max(topLimit, topLimit * 2))).slice(0, topLimit),
     stream: byTime.slice(0, streamLimit),
     sources: [],
     deals: [],
@@ -329,34 +361,18 @@ export async function loadHot(
   { signal, now = Date.now() }: { signal?: AbortSignal; now?: number } = {},
 ): Promise<HotPayload> {
   const response = await fetchFn(`./hot.json?t=${now}`, { signal, cache: 'no-cache' })
-  if (!response.ok) throw new Error(`热点数据读取失败（HTTP ${response.status}）`)
+  if (!response.ok) throw codedError('error.hotHttp', { status: response.status })
   const payload = normalizeHotPayload(await response.json())
-  if (!payload) throw new Error('热点数据格式不正确')
+  if (!payload) throw codedError('error.hotShape')
   return payload
 }
 
 /** 「刚刚 / 12分钟前 / 3小时前 / 2天前」，更旧或未来时间回退到日期。 */
-export function relativeHotTime(value: string | null | undefined, now = Date.now()): string {
-  const stamp = Date.parse(value || '')
-  if (!Number.isFinite(stamp)) return '时间未标注'
-  const diffMs = now - stamp
-  if (diffMs < -5 * 60_000) return new Date(stamp).toLocaleString('zh-CN', { hour12: false })
-  if (diffMs < 60_000) return '刚刚'
-  const minutes = Math.floor(diffMs / 60_000)
-  if (minutes < 60) return `${minutes}分钟前`
-  const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `${hours}小时前`
-  const days = Math.floor(hours / 24)
-  if (days < 30) return `${days}天前`
-  return new Date(stamp).toLocaleDateString('zh-CN')
+export function relativeHotTime(value: string | null | undefined, now = Date.now(), lang: UiLang = 'zh'): string {
+  return relativeTimeLabel(value, now, lang)
 }
 
 /** 导航/热点条用的紧凑更新时间，如 17:32；跨天带月日。 */
-export function hotClockTime(value: string | null | undefined, now = Date.now()): string {
-  const stamp = Date.parse(value || '')
-  if (!Number.isFinite(stamp)) return ''
-  const date = new Date(stamp)
-  const clock = date.toLocaleTimeString('zh-CN', { hour12: false, hour: '2-digit', minute: '2-digit' })
-  const sameDay = new Date(now).toDateString() === date.toDateString()
-  return sameDay ? clock : `${date.getMonth() + 1}月${date.getDate()}日 ${clock}`
+export function hotClockTime(value: string | null | undefined, now = Date.now(), lang: UiLang = 'zh'): string {
+  return clockTimeLabel(value, now, lang)
 }

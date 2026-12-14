@@ -1,0 +1,1 @@
+{"$schema":"http://json-schema.org/draft-07/schema#","properties":{"generatedAt":{"minLength":10,"type":"string"}},"required":["generatedAt"],"title":"EarningRouter docs/hot.json 结构契约","type":"object"}

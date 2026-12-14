@@ -61,6 +61,13 @@ def aggregate_discovery(items, now_ms: float | None = None) -> list:
                  if t is not None]
         recent7 = sum(1 for t in dated if t >= now - 7 * _DAY)
         recent30 = sum(1 for t in dated if t >= now - 30 * _DAY)
+        # 新鲜度（v0.17）：按抓取时间戳统计近 1 小时/24 小时新抓条目，
+        # 供前端展示主题数据新鲜度（无 fetchedAt 时回退发布时间）。
+        fetched = [t for t in (parse_iso_ms(it.get("fetchedAt")
+                                            or it.get("publishedAt"))
+                               for it in matched) if t is not None]
+        fresh1h = sum(1 for t in fetched if t >= now - 3600000)
+        fresh24h = sum(1 for t in fetched if t >= now - _DAY)
         latest = max(dated) if dated else None
         if len(matched) < 5:
             trend = "样本少"
@@ -101,6 +108,7 @@ def aggregate_discovery(items, now_ms: float | None = None) -> list:
             "channelCount": len(channels),
             "latestAt": timestamp(latest / 1000) if latest else None,
             "recent7": recent7, "recent30": recent30,
+            "fresh1h": fresh1h, "fresh24h": fresh24h,
             "trend": trend, "trendNote": trend_note,
             "budget": _mode([it["budget"] for it in references], "unknown") if references else "unknown",
             "difficulty": _mode([it["difficulty"] for it in references], "未知") if references else "未知",

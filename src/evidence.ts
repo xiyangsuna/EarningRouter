@@ -2,6 +2,8 @@
 // 作者时间线、周刊 Top 10。字段主要由后端 earningrouter/evidence.py 生成；
 // 这里的推导是旧快照/用户导入卡的兜底，规则与后端保持一致（保守不误判）。
 import type { Opportunity } from './data.ts'
+import { translate } from './i18n.ts'
+import type { UiLang } from './i18n.ts'
 
 export type RevenueEvidence = 'verified' | 'author-claimed' | 'unverified'
 export type RevenueBand = 'zero' | 'lt1k' | '1k-10k' | 'gt10k' | 'unknown'
@@ -22,20 +24,20 @@ const VERIFIED_RE = /TrustMRR[^，。；]{0,32}(同步|公开合计|验证)|支�
 const SECOND_HAND_RE = /转述|过期快照|引用页|文中(称|举例)|举例|嘉宾被称/
 const EXAMPLE_RE = /示例|测算|估算|案例口径|页面口径|观点性|预期话术|非作者收入|非个人(账目|收入)|市场区间|无金额证据|金额未公开|未公开金额|无具体金额|利润率/
 
-export function deriveEvidence(claim: string | null | undefined): { tier: RevenueEvidence; note: string } {
+export function deriveEvidence(claim: string | null | undefined, lang: UiLang = 'zh'): { tier: RevenueEvidence; note: string } {
   const text = claim || ''
   if (text && VERIFIED_RE.test(text) && !SECOND_HAND_RE.test(text)) {
-    return { tier: 'verified', note: '收益数字有支付/后台同步证据（如 TrustMRR 同步），非仅作者截图；仍为毛收入口径，不等于利润' }
+    return { tier: 'verified', note: translate(lang, 'evidence.note.verified') }
   }
-  if (!text) return { tier: 'unverified', note: '原文未披露收入金额，无可核验的收入证据' }
-  if (EXAMPLE_RE.test(text)) return { tier: 'unverified', note: '金额为示例/测算/案例或观点口径，不是作者个人账目，未核验' }
+  if (!text) return { tier: 'unverified', note: translate(lang, 'evidence.note.noClaim') }
+  if (EXAMPLE_RE.test(text)) return { tier: 'unverified', note: translate(lang, 'evidence.note.example') }
   if (SECOND_HAND_RE.test(text) && !text.includes('作者自述')) {
-    return { tier: 'unverified', note: '金额为转述/引用他人说法，未核验到一手账目' }
+    return { tier: 'unverified', note: translate(lang, 'evidence.note.secondHand') }
   }
   if (/作者自述|自述|宣称|截图|MRR|ARR|月入|收入|赚|变现|revenue|income/i.test(text)) {
-    return { tier: 'author-claimed', note: '作者自述收入，未经独立审计；截图与帖文都可造假，勿当可复刻结果' }
+    return { tier: 'author-claimed', note: translate(lang, 'evidence.note.authorClaimed') }
   }
-  return { tier: 'unverified', note: '收益表述不明确，未核验' }
+  return { tier: 'unverified', note: translate(lang, 'evidence.note.unclear') }
 }
 
 const HARD_NO_CONVERT = /预期|可能月入|做得好月入|转述|举例|文中称|观点性|案例口径|测算|示例|币种未注明|未注明周期|周期未注明|非利润|收入示例|标题宣称.*简介称/
@@ -45,16 +47,16 @@ const ANNUAL_RE = /ARR|\/year|per year|年入|年收入|\/年|年约挣|一年�
 const DAILY_RE = /\/day|per day|a day|日入|每天|日销|\/天/i
 const FX_TO_USD: Record<string, number> = { USD: 1, CNY: 1 / 7.2, EUR: 7.8 / 7.2, GBP: 9.1 / 7.2 }
 
-export function parseMonthlyRevenueUSD(claim: string | null | undefined, context = ''): { value: number | null; note: string } {
+export function parseMonthlyRevenueUSD(claim: string | null | undefined, context = '', lang: UiLang = 'zh'): { value: number | null; note: string } {
   const text = (claim || '').trim()
   const haystack = `${text} ${context}`
-  if (!text) return { value: null, note: '原文未披露收入金额' }
+  if (!text) return { value: null, note: translate(lang, 'evidence.band.noAmount') }
   if (/零收入|zero revenue|收入为\s?0|没赚到钱|无收入|没有收入/i.test(text) && !/\$[1-9]/.test(text)) {
-    return { value: 0, note: '原文明确零收入' }
+    return { value: 0, note: translate(lang, 'evidence.band.zero') }
   }
-  if (HARD_NO_CONVERT.test(text)) return { value: null, note: '预期/转述/示例/币种或周期未注明等口径，不折算月收入' }
+  if (HARD_NO_CONVERT.test(text)) return { value: null, note: translate(lang, 'evidence.band.hardNoConvert') }
   if (SOFT_NO_CONVERT.test(text) && !/MRR|月入|月收入|月总收入|\/月|\/mo\b/i.test(text)) {
-    return { value: null, note: '累计/爆发期/时薪等口径，不折算月收入' }
+    return { value: null, note: translate(lang, 'evidence.band.softNoConvert') }
   }
   const amountRe = /(\$|£|€|¥|￥|人民币|美元|美金)?\s*([\d,]+(?:\.\d+)?)\s*([kKmMwW](?![a-zA-Z])|万)?\s*(美元|美金|元|人民币)?/g
   let best: { score: number; value: number; note: string } | null = null
@@ -79,12 +81,12 @@ export function parseMonthlyRevenueUSD(claim: string | null | undefined, context
     const start = match.index ?? 0
     const window = text.slice(Math.max(0, start - 30), start + match[0].length + 30)
     let candidate: { score: number; value: number; note: string } | null = null
-    if (MONTHLY_RE.test(window)) candidate = { score: 3, value: usd, note: '按月收入/MRR 口径归类（固定参考汇率）' }
-    else if (ANNUAL_RE.test(window)) candidate = { score: 2, value: usd / 12, note: '按年收入/ARR 折算月均（固定参考汇率）' }
-    else if (DAILY_RE.test(window)) candidate = { score: 1, value: usd * 30, note: '按日收入×30 折算月均，仅供区间归类' }
+    if (MONTHLY_RE.test(window)) candidate = { score: 3, value: usd, note: translate(lang, 'evidence.band.monthly') }
+    else if (ANNUAL_RE.test(window)) candidate = { score: 2, value: usd / 12, note: translate(lang, 'evidence.band.annual') }
+    else if (DAILY_RE.test(window)) candidate = { score: 1, value: usd * 30, note: translate(lang, 'evidence.band.daily') }
     if (candidate && (!best || candidate.score > best.score)) best = candidate
   }
-  if (!best) return { value: null, note: '金额周期或币种不明确，不折算月收入' }
+  if (!best) return { value: null, note: translate(lang, 'evidence.band.unknown') }
   return { value: Math.round(best.value * 100) / 100, note: best.note }
 }
 
@@ -134,13 +136,13 @@ export function authorKeyOf(author: string | null | undefined): string {
 }
 
 /** 项目卡的 v0.10 字段：优先后端生成值，缺失时前端推导兜底。 */
-export function projectEvidence(item: Opportunity): {
+export function projectEvidence(item: Opportunity, lang: UiLang = 'zh'): {
   tier: RevenueEvidence; tierNote: string; band: RevenueBand; bandNote: string
   monthlyUSD: number | null; channels: string[]; outcome: OutcomeType | null
 } {
   const context = `${item.title} ${item.description || item.descriptionExcerpt || ''}`
-  const derived = deriveEvidence(item.revenueClaim)
-  const parsed = parseMonthlyRevenueUSD(item.revenueClaim, context)
+  const derived = deriveEvidence(item.revenueClaim, lang)
+  const parsed = parseMonthlyRevenueUSD(item.revenueClaim, context, lang)
   const monthlyUSD = item.monthlyRevenueUSD !== undefined ? item.monthlyRevenueUSD : parsed.value
   return {
     tier: item.revenueEvidence || derived.tier,

@@ -2,6 +2,9 @@
 // Stored only in the browser's localStorage; export files therefore contain
 // the user's own notes and must be labelled as such.
 
+import { followStatusName, translate } from './i18n.ts'
+import type { UiLang } from './i18n.ts'
+
 export type FollowStatus = 'interested' | 'preparing' | 'applied' | 'talking' | 'dropped'
 
 export const FOLLOW_STATUSES: FollowStatus[] = ['interested', 'preparing', 'applied', 'talking', 'dropped']
@@ -86,31 +89,36 @@ export type ReportItem = { id: string; title: string; platform?: string; steps: 
  * Weekly follow-up report as Markdown, generated locally from the user's
  * own tracking data. Contains personal notes — the UI must warn on export.
  */
-export function buildWeeklyReport(items: ReportItem[], tracking: TrackingMap, date = new Date()): string {
+export function buildWeeklyReport(items: ReportItem[], tracking: TrackingMap, date = new Date(), lang: UiLang = 'zh'): string {
   const lines: string[] = [
-    `# 盈路跟进周报（${date.toISOString().slice(0, 10)}）`,
+    translate(lang, 'report.title', { date: date.toISOString().slice(0, 10) }),
     '',
-    '> 由盈路本地生成，含你的跟进状态与个人备注，请妥善保管。机会信息非收益承诺。',
+    translate(lang, 'report.intro'),
     '',
   ]
   if (!items.length) {
-    lines.push('本周还没有收藏跟进的机会。先在发现页收藏 2–3 条值得研究的机会。', '')
+    lines.push(translate(lang, 'report.empty'), '')
     return lines.join('\n')
   }
   for (const status of FOLLOW_STATUSES) {
     const group = items.filter(item => entryFor(tracking, item.id).status === status)
     if (!group.length) continue
-    lines.push(`## ${FOLLOW_STATUS_NAMES[status]}（${group.length}）`, '')
+    lines.push(translate(lang, 'report.group', { status: followStatusName(status, lang), count: group.length }), '')
     for (const item of group) {
       const entry = entryFor(tracking, item.id)
       const progress = stepProgress(entry, item.steps.length)
       const next = nextStepIndex(entry, item.steps.length)
       lines.push(`### ${item.title}${item.platform ? ` · ${item.platform}` : ''}`)
-      lines.push(`- 起步进度：${progress.done}/${progress.total} 步`)
-      lines.push(`- 下一步：${next >= 0 ? item.steps[next] : '步骤已全部打卡，复盘真实成本与回款'}`)
-      if (entry.deadline) lines.push(`- 截止日期：${entry.deadline}${deadlineState(entry.deadline) === 'overdue' ? '（已逾期）' : deadlineState(entry.deadline) === 'due-soon' ? '（3 天内到期）' : ''}`)
-      if (entry.note) lines.push(`- 备注：${entry.note}`)
-      if (item.source?.url) lines.push(`- 来源：${item.source.url}`)
+      lines.push(translate(lang, 'report.progress', { done: progress.done, total: progress.total }))
+      lines.push(translate(lang, 'report.next', { step: next >= 0 ? item.steps[next] : translate(lang, 'report.allDone') }))
+      if (entry.deadline) lines.push(translate(lang, 'report.deadline', {
+        date: entry.deadline,
+        suffix: deadlineState(entry.deadline) === 'overdue'
+          ? translate(lang, 'report.overdue')
+          : deadlineState(entry.deadline) === 'due-soon' ? translate(lang, 'report.dueSoon') : '',
+      }))
+      if (entry.note) lines.push(translate(lang, 'report.note', { note: entry.note }))
+      if (item.source?.url) lines.push(translate(lang, 'report.source', { url: item.source.url }))
       lines.push('')
     }
   }

@@ -23,7 +23,7 @@ SOURCE_BUDGETS = {
     "github-signals": 90.0,
     "youtube-signals": 150.0,  # 50+ 频道轮换 18 个/轮
     "blog-feeds": 180.0,
-    "himalayas": 240.0, "arbeitnow": 180.0, "jobicy": 180.0,
+    "himalayas": 120.0, "arbeitnow": 180.0, "jobicy": 180.0,
     "job-feeds": 150.0, "indiehackers-signals": 240.0,      # 博客 feed 轮换 20 个/轮
     "telegram-signals": 120.0,  # 30+ 频道轮换 15 个/轮
     "reddit-signals": 90.0,
@@ -34,7 +34,7 @@ SOURCE_BUDGETS = {
 DEFAULT_BUDGET = 90.0       # 职位源（分页）
 PLATFORM_BUDGET = 40.0      # 平台入口 robots+页面
 # 全局预算：默认 12 分钟（本地全量约 5 分钟，留足余量；Actions 超时 25 分钟）
-GLOBAL_BUDGET = env_seconds("EARNINGROUTER_COLLECT_BUDGET_SECONDS", 1320.0)  # v0.16 22分钟
+GLOBAL_BUDGET = env_seconds("EARNINGROUTER_COLLECT_BUDGET_SECONDS", 600.0)  # v0.17 10分钟（部分返回已使截断安全）
 # 低优先级：全局预算紧张时先跳过（平台入口检查、RSSHub 路由）
 LOW_PRIORITY = {"rsshub-signals"}
 

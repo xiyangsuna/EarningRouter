@@ -1,29 +1,24 @@
-# 工作流模板（v0.9，待补加到 .github/workflows）
+# 工作流文件指针（已去重）
 
-本目录是新版工作流文件，连接器无 workflows 写权限，需在 GitHub 网页端
-把内容补加到 `.github/workflows/update-site.yml` 与 `.github/workflows/ci.yml`
-后才生效。补加前请先与远程现版对账（远程每小时有自动提交）。
+本目录原是 v0.9 时期的工作流模板暂存区（当时连接器无 workflows 写权限，
+需在 GitHub 网页端把内容补加到 `.github/workflows/` 后才生效）。三份模板
+（`ci.yml` / `hot-update.yml` / `update-site.yml`）此后已同步进
+`.github/workflows/` 并在生产运行，经逐字节比对与模板完全一致后，
+模板副本已删除，避免双份维护漂移。
 
-- `update-site.yml`（v0.9）：每小时数据生成跑 `python -m earningrouter build-data`，
-  前端构建仍用 Node/Vite。v0.9 新增：
-  - RSSHub 自托管 sidecar：Docker 服务 `diygod/rsshub:latest`（端口 1200，
-    独立进程，AGPL 不改其代码，盈路只消费 feed）；冷启动等待 30×2s，
-    未就绪本轮跳过 RSSHub 路由并保留旧快照。环境变量
-    `RSSHUB_BASE_URL=http://localhost:1200` 注入 build-data。
-  - 可选内容增强依赖：`pip install -r requirements-optional.txt`
-    （youtube-transcript-api + trafilatura），安装失败不阻断，降级为摘要拆解。
-  - `GITHUB_TOKEN` 用 Actions 自带 `${{ github.token }}` 注入 GitHub Search
-    API（提升限额），不硬编码任何凭据。
-  - 超时 25 分钟；失败不提交半成品，线上保留上一版。
-- `ci.yml`：Node 测试 job 之外新增 Python 单测 job。
+**唯一事实来源：`.github/workflows/`**
 
-历史：v0.6 Python 迁移双跑对比已验证 Python 与 Node 输出一致
-（见 CHANGELOG 0.6.0），线上每小时更新已切 Python。
-回退方法：把 update-site.yml 的采集步骤改回 `node scripts/build-data.mjs`
-并移除 RSSHub service 即可，数据文件格式未变，Node 后端保留在
-`server/` 与 `scripts/`。
+- `.github/workflows/ci.yml` — CI：Node 测试、Python 单测、快照门禁
+  （snapshot-gate）、静态站 e2e。
+- `.github/workflows/update-site.yml` — 每小时全量采集与站点发布，
+  发布前跑快照完整性与体积门禁。
+- `.github/workflows/hot-update.yml` — 每 10 分钟热点更新，
+  提交前校验 `docs/hot.json` 完整性。
 
-- `hot-update.yml`（v0.13）：每10分钟热点推送，cron `*/10 * * * *`，
-  只跑 `python -m earningrouter hot` 并提交 `docs/hot.json`，
-  与每小时 `update-site.yml` 全量更新分工；Actions cron 可能延迟/跳过，
-  失败保留旧热点。需补加到 `.github/workflows/hot-update.yml` 后生效。
+修改工作流请直接改 `.github/workflows/` 下的文件，不要在本目录放
+yml 副本；CI 的 snapshot-gate job 有去重守卫，发现本目录出现 yml
+副本会失败。
+
+说明：README.md 与 CHANGELOG.md 中对 `workflow-templates-python/` 的
+旧引用是历史记录（当时模板确实暂存于此），由文档线统一更新措辞；
+代码、脚本与测试均不引用本目录（2026-12-14 grep 核验）。

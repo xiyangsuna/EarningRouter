@@ -256,8 +256,102 @@ def _normalize_key_part(value) -> str:
     return re.sub(r"\s+", " ", text.strip())
 
 
+# ------------------------------------------------------------ 职位去重（同源+跨源）
+# 借用评估（铁律：成熟开源优先）：
+# - dedupeio/dedupe（MIT，4.5k★）与 Splink（MIT）是 ML/概率实体解析，
+#   需标注训练或 EM 估计 + DuckDB/Spark 后端，结果非确定性，与本项目
+#   「归一化精确键 + 地点兼容」的确定性验收口径不契合，不借用；
+# - RapidFuzz（MIT，活跃维护的 C++ 模糊匹配库）覆盖字符串相似度子层，
+#   以可选适配方式借用：安装后地点兼容多一条 token_set_ratio≥85 信号，
+#   未安装时走下方词集 Jaccard 兜底（零依赖主链路不变）。启用方式：
+#   把 rapidfuzz 加入 requirements-optional.txt（本线文件范围外，见汇报）。
+try:
+    from rapidfuzz import fuzz as _rapidfuzz_fuzz
+except Exception:  # 未安装可选依赖时降级
+    _rapidfuzz_fuzz = None
+# 地点兼容口径（地点不同保留、相同/缺失合并）：
+# - 任一地点缺失/为空、或为泛远程表述（Remote/Worldwide/全球…）→ 兼容；
+# - 归一化地点相等、词集互为子集、词集 Jaccard ≥ 0.5 → 兼容；
+# - 提取的国家集合相交且至少一侧为远程范围表述（含 remote/远程）或
+#   多地点列表（含 ;）→ 兼容（同国家多城市远程岗视为同一地点范围）；
+# - 其余（国家不相交、城市不同且无线索）→ 不兼容，保留为不同职位。
+_GENERIC_LOCATION_TOKENS = {"remote", "worldwide", "global", "anywhere",
+                            "远程", "全球", "任意地点", "不限地点"}
+_US_STATE_TOKENS = {
+    "alabama", "alaska", "arizona", "arkansas", "california", "colorado",
+    "connecticut", "delaware", "florida", "georgia", "hawaii", "idaho",
+    "illinois", "indiana", "iowa", "kansas", "kentucky", "louisiana",
+    "maine", "maryland", "massachusetts", "michigan", "minnesota",
+    "mississippi", "missouri", "montana", "nebraska", "nevada",
+    "new hampshire", "new jersey", "new mexico", "new york",
+    "north carolina", "north dakota", "ohio", "oklahoma", "oregon",
+    "pennsylvania", "rhode island", "south carolina", "south dakota",
+    "tennessee", "texas", "utah", "vermont", "virginia", "washington",
+    "west virginia", "wisconsin", "wyoming", "district of columbia",
+}
+
+
+def _location_text(item) -> str:
+    return str(item.get("locationText") or item.get("location") or "").strip()
+
+
+def _location_countries(text: str) -> set:
+    countries = set()
+    for segment in re.split(r"[;|]", text or ""):
+        segment = re.sub(r"\(.*?\)", "", segment).strip()
+        segment = re.sub(r"^(remote|远程)\s*[-,，:：]?\s*", "", segment, flags=re.I)
+        if not segment:
+            continue
+        country = _normalize_key_part(segment.rsplit(",", 1)[-1])
+        if country in _US_STATE_TOKENS or country in ("us", "usa", "united states"):
+            country = "united states"
+        if country:
+            countries.add(country)
+    return countries
+
+
+def locations_compatible(a, b) -> bool:
+    """两条同公司同标题职位的地点是否可视为同一地点范围。"""
+    text_a, text_b = _location_text(a), _location_text(b)
+    norm_a, norm_b = _normalize_key_part(text_a), _normalize_key_part(text_b)
+    if not norm_a or not norm_b:
+        return True
+    tokens_a, tokens_b = set(norm_a.split()), set(norm_b.split())
+    if tokens_a <= _GENERIC_LOCATION_TOKENS or tokens_b <= _GENERIC_LOCATION_TOKENS:
+        return True
+    if norm_a == norm_b or tokens_a <= tokens_b or tokens_b <= tokens_a:
+        return True
+    if tokens_a and tokens_b and len(tokens_a & tokens_b) / len(tokens_a | tokens_b) >= 0.5:
+        return True
+    if _rapidfuzz_fuzz is not None and \
+            _rapidfuzz_fuzz.token_set_ratio(norm_a, norm_b) >= 85:
+        return True
+    countries_a, countries_b = _location_countries(text_a), _location_countries(text_b)
+    if countries_a and countries_b and (countries_a & countries_b):
+        remote_scoped = bool(re.search(r"remote|远程", f"{text_a} {text_b}", re.I))
+        multi_listed = ";" in text_a or ";" in text_b or "|" in text_a or "|" in text_b
+        if remote_scoped or multi_listed:
+            return True
+    return False
+
+
+def _job_richness(item):
+    published = parse_iso_ms(item.get("publishedAt")) or 0
+    return (len(str(item.get("description") or item.get("descriptionExcerpt") or ""))
+            + (500 if item.get("salaryNorm") else 0)
+            + len(item.get("skills") or []) * 50,
+            published)
+
+
 def dedupe_jobs(items):
-    """跨来源同公司同标题合并，保留全部来源链接 alsoSources。"""
+    """同公司同标题职位合并：同源重发与跨源转载统一按地点兼容聚类。
+
+    每簇保留最丰富一条为主卡，其余链接入 alsoSources（sameSource 标记
+    同源重发），主卡带 sameSourceRepostCount（同源重发次数）、
+    mergedCount（本簇合并条数）与 locations（簇内全部地点原文去重）。
+    地点不兼容（异地同名）保留为不同职位。removed 口径：被合并掉的
+    职位条数（同源+跨源合计），与 stats.dedupedRemoved 一致。
+    """
     groups: dict[str, list] = {}
     passthrough = []
     for item in items:
@@ -270,51 +364,109 @@ def dedupe_jobs(items):
             continue
         groups.setdefault(key, []).append(item)
     removed = 0
+    removed_same_source = 0
     merged = []
-
-    def richness(item):
-        return (len(str(item.get("description") or ""))
-                + (500 if item.get("salaryNorm") else 0)
-                + len(item.get("skills") or []) * 50)
-
     for group in groups.values():
-        by_source: dict[str, list] = {}
-        for item in group:
-            by_source.setdefault(item.get("sourceId"), []).append(item)
-        if len(by_source) == 1:
-            merged.extend(group)
+        if len(group) == 1:
+            merged.append(group[0])
             continue
-        representatives = []
-        for lst in by_source.values():
-            ordered = sorted(lst, key=richness, reverse=True)
-            representatives.append(ordered[0])
-            merged.extend(ordered[1:])
-        removed += len(representatives) - 1
-        ordered = sorted(representatives, key=richness, reverse=True)
-        primary = dict(ordered[0])
-        primary["alsoSources"] = [
-            {"sourceId": it.get("sourceId"),
-             "name": (it.get("source") or {}).get("name") or it.get("platform"),
-             "url": (it.get("source") or {}).get("url")}
-            for it in representatives if it.get("id") != primary.get("id")
-        ]
-        primary["alsoSources"] = [e for e in primary["alsoSources"] if e["url"]]
-        skills = []
-        for it in representatives:
-            for skill in it.get("skills") or []:
-                if skill not in skills:
-                    skills.append(skill)
-        primary["skills"] = skills[:10]
-        published = sorted(it["publishedAt"] for it in representatives if it.get("publishedAt"))
-        if published:
-            primary["publishedAt"] = published[-1]
-        if not primary.get("salaryNorm"):
-            with_salary = next((it for it in representatives if it.get("salaryNorm")), None)
-            if with_salary:
-                primary["salary"] = with_salary.get("salary")
-                primary["salaryNorm"] = with_salary.get("salaryNorm")
-        merged.append(primary)
-    return {"items": merged + passthrough, "removed": removed}
+        # 以最丰富者为锚贪心聚类：与锚地点兼容才入簇，避免链式误并
+        ordered_group = sorted(group, key=_job_richness, reverse=True)
+        clusters: list[list] = []
+        for item in ordered_group:
+            for cluster in clusters:
+                if locations_compatible(item, cluster[0]):
+                    cluster.append(item)
+                    break
+            else:
+                clusters.append([item])
+        for cluster in clusters:
+            if len(cluster) == 1:
+                merged.append(cluster[0])
+                continue
+            removed += len(cluster) - 1
+            primary = dict(cluster[0])
+            same_source_reposts = sum(
+                1 for it in cluster[1:] if it.get("sourceId") == primary.get("sourceId"))
+            # 同源重发口径：簇内每个来源超出 1 条的部分（与主卡来源无关）
+            per_source: dict[str, int] = {}
+            for it in cluster:
+                per_source[it.get("sourceId")] = per_source.get(it.get("sourceId"), 0) + 1
+            removed_same_source += sum(n - 1 for n in per_source.values())
+            primary["alsoSources"] = [
+                {"sourceId": it.get("sourceId"),
+                 "name": (it.get("source") or {}).get("name") or it.get("platform"),
+                 "url": (it.get("source") or {}).get("url"),
+                 "sameSource": it.get("sourceId") == primary.get("sourceId")}
+                for it in cluster[1:] if (it.get("source") or {}).get("url")
+            ]
+            primary["sameSourceRepostCount"] = same_source_reposts
+            primary["mergedCount"] = len(cluster) - 1
+            locations = []
+            for it in cluster:
+                text = _location_text(it)
+                if text and text not in locations:
+                    locations.append(text)
+            if locations:
+                primary["locations"] = locations
+            skills = []
+            for it in cluster:
+                for skill in it.get("skills") or []:
+                    if skill not in skills:
+                        skills.append(skill)
+            primary["skills"] = skills[:10]
+            published = sorted(it["publishedAt"] for it in cluster if it.get("publishedAt"))
+            if published:
+                primary["publishedAt"] = published[-1]
+            fetched = sorted(it["fetchedAt"] for it in cluster if it.get("fetchedAt"))
+            if fetched:
+                primary["fetchedAt"] = fetched[-1]
+            if not primary.get("salaryNorm"):
+                with_salary = next((it for it in cluster if it.get("salaryNorm")), None)
+                if with_salary:
+                    primary["salary"] = with_salary.get("salary")
+                    primary["salaryNorm"] = with_salary.get("salaryNorm")
+            merged.append(primary)
+    return {"items": merged + passthrough, "removed": removed,
+            "removedSameSource": removed_same_source,
+            "removedCrossSource": removed - removed_same_source}
+
+
+# ------------------------------------------------------------ 过期归档判定
+STALE_JOB_DAYS = 60
+
+
+def job_age_days(item, now_ms: float | None = None):
+    """职位发布年龄（天）；publishedAt 缺失/无效返回 None（不据此归档）。"""
+    published = parse_iso_ms(item.get("publishedAt"))
+    if published is None:
+        return None
+    now = now_ms if now_ms is not None else time.time() * 1000
+    return (now - published) / 86400000
+
+
+def is_stale_job(item, now_ms: float | None = None,
+                 stale_days: int = STALE_JOB_DAYS) -> bool:
+    """发布超过 stale_days 天且来源未再确认 → 应移入归档。
+
+    「再确认」口径：来源显式给出仍有效的截止时间（expiresAt 在未来），
+    或来源刷新了发布时间（publishedAt 本身即在 stale_days 内，年龄
+    判定自然通过）。仅被完整抓取反复带回不算再确认：ATS 职位板会
+    长期挂着过期 requisition，且快照实测 changedAt 几乎每轮抓取都会
+    推进（内容哈希含易变字段），不能作为「来源更新过职位」的证据。
+    归档只是移出活跃集：来源一旦刷新 publishedAt/expiresAt，
+    下一轮构建即自动回到活跃集。
+    """
+    if item.get("kind") != "job":
+        return False
+    age = job_age_days(item, now_ms)
+    if age is None or age <= stale_days:
+        return False
+    now = now_ms if now_ms is not None else time.time() * 1000
+    expires = parse_iso_ms(item.get("expiresAt"))
+    if expires is not None and expires > now:
+        return False
+    return True
 
 
 def source_health(source, now_ms: float | None = None) -> dict:
