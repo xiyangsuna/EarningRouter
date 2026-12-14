@@ -1144,3 +1144,49 @@ html[data-theme="dark"] .ai-playbook-card p { color: #aebdb2; }
 html[data-theme="dark"] .summary-card { background: #141a15; border-color: #2a352d; }
 html[data-theme="dark"] .summary-badge { background: #18251c; color: #8fd0a8; }
 @media (max-width: 640px) { .summary-card { padding: 10px; } .summary-text, .summary-steps { font-size: 12.5px; } }
+/* v0.17 数据新鲜度条 + 分片加载 + 移动端筛选抽屉 */
+.freshness-bar { border: 1px solid #e2eae2; background: #fbfdfb; border-radius: 8px; padding: 10px 14px; margin: -14px 0 22px; font-size: 11.5px; color: #5c7263; }
+.freshness-head { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
+.freshness-title { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; color: var(--green-dark); }
+.freshness-sources { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 8px 0 0; padding: 0; }
+.freshness-chip { display: inline-flex; align-items: center; gap: 5px; border: 1px solid #e2eae2; border-radius: 999px; padding: 3px 9px; background: #fff; }
+.freshness-chip b { font-weight: 600; color: #33503c; }
+.freshness-dot { width: 7px; height: 7px; border-radius: 50%; background: #9db8a5; flex: none; }
+.freshness-fresh .freshness-dot { background: #2e9e5b; }
+.freshness-aging .freshness-dot { background: #e0a100; }
+.freshness-stale .freshness-dot { background: #d9534f; }
+.freshness-stale { border-color: #f0d4d2; }
+.freshness-unknown .freshness-dot { background: #b9c4bb; }
+.freshness-more { color: #829880; }
+.freshness-empty { margin: 6px 0 0; color: #829880; }
+html[data-theme="dark"] .freshness-bar { background: #141a15; border-color: #2a352d; color: #aebdb2; }
+html[data-theme="dark"] .freshness-chip { background: #182019; border-color: #2a352d; }
+html[data-theme="dark"] .freshness-chip b { color: #d8e4dc; }
+.shard-loading-banner { border: 1px dashed #cfe0d2; background: #f4faf4; color: #4a6b55; border-radius: 8px; padding: 9px 12px; font-size: 12px; margin: 10px 0 4px; }
+html[data-theme="dark"] .shard-loading-banner { background: #141f16; border-color: #2a4532; color: #9fc4a8; }
+.view-skeleton { margin: 24px 0; }
+.mobile-filter-toggle { display: none; }
+@media (max-width: 760px) {
+  .mobile-filter-toggle { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: #fff; border-radius: 999px; padding: 8px 14px; font-size: 13px; min-height: 40px; cursor: pointer; }
+  .mobile-filter-toggle span { background: var(--green); color: #fff; border-radius: 999px; padding: 0 7px; font-size: 11px; }
+  .directory .filter-row, .directory .filter-tools, .directory .preset-bar, .directory .project-filter-row { display: none; }
+  .directory.filters-open .filter-row { display: grid; grid-template-columns: 1fr; }
+  .directory.filters-open .filter-tools, .directory.filters-open .preset-bar { display: flex; flex-wrap: wrap; }
+  .freshness-bar { margin-top: -8px; }
+  .freshness-chip { font-size: 11px; }
+  .empty-state { padding: 28px 16px; }
+  .kind-tabs { overflow-x: auto; justify-content: flex-start; scrollbar-width: none; }
+  .kind-tabs::-webkit-scrollbar { display: none; }
+  .kind-tabs button { white-space: nowrap; flex: none; }
+}
+@media (prefers-reduced-motion: reduce) { .shard-loading-banner { transition: none; } }
+
+/* i18n 线：顶栏全局语言切换器（分段按钮，移动端保持可见） */
+.lang-switch { display: inline-flex; align-items: center; gap: 6px; }
+.lang-switch-btn { border: 1px solid var(--border, #d8e2da); background: transparent; color: inherit; border-radius: 999px; padding: 3px 10px; font-size: 12px; line-height: 1.4; cursor: pointer; }
+.lang-switch-btn.active { background: var(--green, #2b7653); border-color: var(--green, #2b7653); color: #fff; font-weight: 600; }
+.lang-switch-btn:focus-visible { outline: 2px solid var(--green, #2b7653); outline-offset: 2px; }
+@media (max-width: 720px) {
+  .language.lang-switch { display: inline-flex; }
+  .lang-switch-btn { padding: 2px 8px; font-size: 11px; }
+}

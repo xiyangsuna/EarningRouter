@@ -39,7 +39,10 @@ PROJECT_CATEGORIES = {
 }
 PROJECT_PLATFORMS = ["X", "Telegram", "YouTube", "小红书", "抖音", "B站", "知乎",
                      "Hacker News", "Product Hunt", "GitHub", "Reddit", "微博", "即刻", "博客",
-                     "Indie Hackers", "Starter Story", "ezindie周刊", "Discord", "微信公众号"]
+                     "Indie Hackers", "Starter Story", "ezindie周刊", "Discord", "微信公众号",
+                     # v0.17 扩 HN 之外来源（采集侧新增源同步入项目体系）
+                     "DEV Community", "V2EX", "掘金", "CSDN", "51CTO",
+                     "36氪", "极客公园", "虎嗅"]
 
 _CATEGORY_RULES = [
     ("跨境电商", r"dropship|shopify|amazon|etsy|ebay|跨境|外贸|独立站|tiktok shop|temu|速卖通|print on demand|t-shirt store|online store|ecom|卖给老外|卖这些给老外"),
@@ -105,7 +108,24 @@ _STRONG_PROJECT = re.compile(
     r"monetization|monetize|grow your sales|product success|"
     r"local business|podcast in|better at youtube|"
     r"教程|实操|复盘|副业|赚钱|变现|接单|月入|赚美金|赚\$|卖给老外|独立站|"
-    r"freelancer of the week|tip of the day|sell this with ai|how to win",
+    r"freelancer of the week|tip of the day|sell this with ai|how to win|"
+    # v0.17 收益/里程碑表述（IH/DEV/Reddit 标题常见，旧规则漏放）：
+    # made/earned/grew/reached + 金额/用户/客户绑定，避免纯观点误放
+    r"\b(made|earned|grew|reached|hit|passed)\b[^.]{0,40}(\$|k\b|revenue|mrr|"
+    r"customers|users|subscribers|clients|sales|profit)|"
+    r"first (sale|paying customer|client|revenue)|paid clients|"
+    r"launched (my|our|a|an)|sold (my|our) (app|saas|startup|product|business)|"
+    r"acquired|quit (my|his|her) job|full.time income|"
+    r"做了个|开发了|上线了|开源了|独立开发|赚了|卖了|第一笔|首单|"
+    r"副业收入|被动收入|睡后收入|辞职创业|全职做",
+    re.I)
+
+# 技术社区（掘金/CSDN/51CTO/V2EX）更严门槛：必须有搞钱语境，
+# 纯技术教程不进项目库（点进去学不到赚钱做法）。
+_TECH_MONEY = re.compile(
+    r"副业|接单|独立开发|赚钱|变现|月入|收入|赚了|卖了|首单|第一笔|"
+    r"freelanc|side hustle|make money|monetiz|revenue|mrr|"
+    r"开源.*(收入|变现|赚钱)|做.*(产品|工具).*(卖|收入|赚钱)",
     re.I)
 
 
@@ -136,16 +156,34 @@ def assess_signal_quality(item: dict) -> tuple[bool, str]:
         return False, "无具体项目证据"
     if platform in ("Hacker News", "Product Hunt", "GitHub", "Reddit",
                     "微博", "即刻", "B站", "知乎", "Indie Hackers",
-                    "Starter Story", "ezindie周刊"):
+                    "Starter Story", "ezindie周刊", "DEV Community",
+                    "36氪", "极客公园", "虎嗅"):
         for reason, pattern in _REJECT_RULES:
             if pattern.search(title):
                 return False, reason
         body = f"{title} {item.get('description') or item.get('descriptionExcerpt') or ''}"
+        url = (item.get("source") or {}).get("url") or ""
         if platform == "Product Hunt":
             return True, "新品发布项目"
+        # Starter Story businesses/stories 是编辑精选的创始人收入案例，
+        # 本身即项目证据（blog 资讯帖仍走强证据门）。
+        if platform == "Starter Story" and re.search(
+                r"/(businesses|stories)/", url):
+            return True, "精选创始人案例"
+        # IH 产品页是独立开发者产品与收入里程碑案例页。
+        if platform == "Indie Hackers" and "/product/" in url:
+            return True, "IH 产品案例"
         if _STRONG_PROJECT.search(body) or is_money_post(body):
             return True, "搞钱帖子/具体项目"
         return False, "无具体项目证据"
+    if platform in ("V2EX", "掘金", "CSDN", "51CTO"):
+        for reason, pattern in _REJECT_RULES:
+            if pattern.search(title):
+                return False, reason
+        body = f"{title} {item.get('description') or item.get('descriptionExcerpt') or ''}"
+        if _TECH_MONEY.search(body):
+            return True, "技术社区搞钱帖"
+        return False, "纯技术帖无搞钱证据"
     # YouTube
     for reason, pattern in _REJECT_RULES:
         if pattern.search(title):
@@ -436,6 +474,56 @@ def _card(*, title, author, platform, url, published_at, category, summary,
     return enrich_project_card(card, explicit=explicit)
 
 
+HN_SHARE_CAP = 0.8  # HN 项目卡占比上限（v0.17：93.7% -> ≤80%）
+
+
+def _card_quality(card: dict) -> float:
+    """项目卡质量分（占比平衡时保留高质卡）：搞钱词+收益宣称+证据档。"""
+    score = len(card.get("moneyKeywords") or []) * 2.0
+    if card.get("revenueClaim"):
+        score += 3.0
+    score += {"verified": 3.0, "author-claimed": 2.0,
+              "unverified": 0.5}.get(card.get("revenueEvidence"), 0.0)
+    if card.get("detail", {}).get("infoLevel") == "deep":
+        score += 2.0
+    return score
+
+
+def balance_platform_share(cards: list, caps: dict | None = None) -> tuple[list, dict]:
+    """单平台占比平衡：超上限平台按质量分保留头部，其余计 cappedOut。
+
+    上限为相对占比（HN ≤80%）：保留数 = 非该平台卡数 × cap/(1-cap)，
+    非 HN 卡越多 HN 额度越大，不靠砍总量凑占比。返回 (保留卡, 统计)。
+    """
+    caps = caps if caps is not None else {"Hacker News": HN_SHARE_CAP}
+    stats = {}
+    kept = list(cards)
+    for platform, cap in caps.items():
+        mine = [c for c in kept if c.get("projectPlatform") == platform]
+        others = len(kept) - len(mine)
+        if not mine or others <= 0:
+            continue
+        share_before = len(mine) / max(1, len(kept))
+        allowance = int(others * cap / (1 - cap))
+        if len(mine) <= allowance:
+            stats[platform] = {"before": len(mine), "kept": len(mine),
+                               "cappedOut": 0,
+                               "shareBefore": round(share_before, 4),
+                               "shareAfter": round(share_before, 4)}
+            continue
+        ranked = sorted(mine, key=_card_quality, reverse=True)
+        keep_ids = {c["id"] for c in ranked[:allowance]}
+        kept = [c for c in kept
+                if c.get("projectPlatform") != platform or c["id"] in keep_ids]
+        stats[platform] = {
+            "before": len(mine), "kept": allowance,
+            "cappedOut": len(mine) - allowance,
+            "shareBefore": round(share_before, 4),
+            "shareAfter": round(allowance / max(1, len(kept)), 4),
+        }
+    return kept, stats
+
+
 def derive_projects_from_signals(signals: list[dict], verified_at: str) -> tuple[list[dict], dict]:
     """YouTube/Telegram 自动收集信号 -> 项目卡（经质量门槛）。"""
     cards, seen_titles = [], set()
@@ -486,6 +574,11 @@ def derive_projects_from_signals(signals: list[dict], verified_at: str) -> tuple
         cards.append(card)
         stats["youtube" if platform == "YouTube" else "telegram" if platform == "Telegram" else "open"] += 1
     stats["rejected"] = dict(rejected)
+    by_platform: Counter = Counter(c["projectPlatform"] for c in cards)
+    stats["byPlatformBeforeBalance"] = dict(by_platform)
+    cards, balance = balance_platform_share(cards)
+    stats["platformBalance"] = balance
+    stats["byPlatform"] = dict(Counter(c["projectPlatform"] for c in cards))
     return cards, stats
 
 

@@ -155,6 +155,10 @@ export type Catalog = {
   runs: { sourceId: string; finishedAt: string; status: string; count: number; message: string | null }[]
   stats: { jobs: number; signals?: number; deals?: number; ai?: number; projects?: number; projectByPlatform?: Record<string, number>; projectByCategory?: Record<string, number>; projectByEvidence?: Record<string, number>; projectByBand?: Record<string, number>; projectByOutcome?: Record<string, number>; projectByChannel?: Record<string, number>; platforms: number; connectedFeeds: number; feedTotal?: number; checkedPlatforms: number; dedupedRemoved?: number; archivedTotal?: number }
   detailsFile?: string
+  // v0.17 分片清单：索引只含首屏头（平台+Top 项目），其余条目在
+  // shards/*.json 按视图懒加载；detailsFiles 为详情分片文件名。
+  shards?: { file: string; kind: string; count?: number }[]
+  detailsFiles?: string[]
   discovery?: unknown
   // 'local' = served by the Node data service; 'static' = public GitHub
   // Pages snapshot (docs/data.json, refreshed hourly by GitHub Actions).

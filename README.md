@@ -1,5 +1,7 @@
 # 盈路 EarningRouter · 找到你的下一条收入路径
 
+[English README](README.en.md) · [数据质量报表](docs/data-quality.md) · [借用清单](docs/borrowing.md) · [更新日志](CHANGELOG.md)
+
 **公网网站：https://xiyangsuna.github.io/EarningRouter/**（打开即完整应用：筛选/搜索/画像匹配/对比/行动清单/跟进/回本测算全可用，手机也能用；热点每10分钟更新、职位数据每小时自动更新，个人数据只存你的浏览器）
 
 EarningRouter 是一个探索全球实体与线上赚钱机会的公网网站与本地仪表盘：把分散在各平台的变现入口、公开招募职位与人工整理的参考模式汇集到一个目录里，按地区、技能、启动成本、难度等维度筛选，并为每条机会标注商业模式、结算方式与风险提示，帮助你在投入时间和资金之前先看清全貌。
@@ -14,11 +16,15 @@ EarningRouter 是一个探索全球实体与线上赚钱机会的公网网站与
 
 ## 核心功能
 
+- **全网比价·最佳价拿下（v0.17 新增）**：输入商品名，跨 9 个渠道（淘宝/天猫/京东/拼多多/抖音/苏宁易购/唯品会/得物/亚马逊）找同款报价，按品牌+型号+版本+规格归一分组（不同规格不混比、配件单列），算到手价（展示价 − 已核实券 + 运费；文本解析的「待核实」优惠单列「核实后可能低至」价、不计入最佳价），多维评分（价格/销量/评论好评率/店铺评分/发货时效/退货政策，可切只看价格或自定义权重）推荐最佳渠道并给出证据；支持目标价/降价/补货监控（10 分钟轮次，站内提醒，推送留 Webhook 配置接口）。渠道诚实分层：苏宁公开搜索直连（live）、淘宝联盟/京东联盟/多多进宝官方 API 已写签名适配但需自备 key（`needs_key`，配置后自动升级官方数据）、其余公开搜索为登录/验证码墙不直连抓取、经什么值得买等聚合源商城字段间接覆盖并标注。2026-12-14 三个真实商品实测：小米手环9 Pro 京东 ¥237.15、红米K80（12+256GB）京东 ¥2124.15、坦博尔羽绒服京东 ¥201.00，监控目标价提醒真实触发。价格为抓取时点价，下单前以平台为准。借用决策与渠道覆盖见 [docs/source-decisions-price.md](docs/source-decisions-price.md)，实测快照 `docs/price.json`。
+- **全局中英切换（v0.17 新增）**：整个界面可在中文/English 间切换（URL 参数 > 本地保存 > 浏览器语言），词条表 1126 键双语、编译期强制中英键集一致，覆盖率扫描违规 0（见 [docs/i18n-coverage.md](docs/i18n-coverage.md)），28 张双语截图验收（`docs/screenshots/i18n-*.png`，桌面+移动端）。精选内容层（参考模式/账号简介等）配英文字段或英文简版兜底，不冒充全文翻译。
+- **数据质量与新鲜度（v0.17）**：职位去重升级为「归一化精确键 + 地点兼容」确定性合并，可行动重复率 6.25%→0.00%（合并 4,285 条，数据质量线实测口径）；过期职位归档后活跃集发布超 60 天占比 23.5%→0.02%；项目同题残留组 7→0；收入证据三档继续保守判定（author-claimed 抽检误判 0）。热点轮次产出发现漏斗（采集→搞钱命中→去重新增→入榜）与逐源新鲜度 SLA 台账（目标：热点 10 分钟、职位 1 小时；逐源上次成功/延迟分位/超时/退避），字段随集成重跑写入 `docs/hot.json` 的 `funnel`/`freshness` 与 `docs/data.json` 的 `stats.quality`。口径、当前快照实测值与待回填项见 [docs/data-quality.md](docs/data-quality.md)。
+- **首屏性能与排序校准（v0.17）**：首屏只拉轻量索引、详情与分片按需懒加载并缓存，首屏请求 17.95MB→0.180MiB、详情加载 26MB→3.14MiB、`data.json` 20.20MiB→0.76MiB（gzip 约 0.13MiB）、首屏 JS gzip 154KB（前端线本地构建实测口径）；默认排序加入新鲜度加权与平台多样性校准（HN 首屏占比 56%→22%，为首屏展示口径，与项目库中 HN 条目占比不同），画像匹配加入硬约束封顶（软分不能盖过地区/预算硬失败），20 组标注画像 Top5 重合率 0.890。
 - **10分钟自动发现+双语总结（v0.16）**：热点轮次升级为赚钱帖发现轮次——每10分钟并行采集各平台新帖（国内快源：线报酷全频道/什么值得买/国内博客与新闻RSS/V2EX/掘金/B站排行榜/RSSHub国内路由，目标每轮国内≥1000条，本地实测1412条/约40秒），新发现赚钱帖入 `hot.json` 的 `discovered` 并在热点页展示本轮国内条数与构成。每帖/视频生成中英双语简短总结+怎么做步骤+所属赛道+见解（可信/存疑/适合谁/风险），卡片与详情可切换中文/English/双语；无 LLM key 时规则模板生成并标注，配置 `EARNINGROUTER_LLM_API_KEY/BASE_URL/MODEL`（OpenAI兼容）自动升级 LLM 总结，失败降级规则版。视频无字幕时标注「仅标题摘要」，不冒充看过视频。容量上限继续放开（HN ShowHN 24个月切片/IH 3万/ATS封顶13万/职位API分页扩容）冲15万+。
 
 - **薅羊毛+AI搞钱专区（v0.14）**：「薅羊毛」视图（`?view=deals`）聚合线报酷开放 API（葫芦侠三楼/赚客吧/微博/豆瓣/酷安/免费赚钱中心等 14 频道+值得买流+一小时榜+生活优惠，官方公开只读免登录）、什么值得买官方 RSS、DealNews/Slickdeals 好价、SharewareOnSale/Giveaway 限免与 Epic 免费游戏（RSSHub 路由）；只存标题/价格/链接/日期/来源回链原文，频道/分类/价格筛选进 URL，时效标注（源头截止或估算过期）过期自动隐藏，并入 10 分钟热点轮次刷新（`hot.json` 的 `deals`）。「AI搞钱」视图（`?view=ai`）四栏：AI新产品（Product Hunt AI）、可复刻应用（Hugging Face 热榜，标注许可）、开源变现项目（GitHub 8 组 AI 变现查询）、每日情报（The Rundown/Ben's Bites/TLDR AI/量子位），聚合现有 AI 项目卡；工具目录/接单平台/PromptBase 无官方接口只做人工入口玩法卡不爬取。
 
-- **热点信息+10分钟推送（v0.13）**：首页热点条+「热点」视图（`?view=hot`）Top 热点榜与实时流，热度分=新近（48h半衰期40分）+来源权重（X精选/HN/PH/GitHub/Telegram/YouTube等0–15）+搞钱相关（0–30）+收入证据档（0–15），标注更新时间与各快源状态；轻量热点采集 `python -m earningrouter hot` 只采快源（HN/Product Hunt/GitHub/Telegram/YouTube最新+RSSHub快路由轮换），严格总预算100秒、失败保留旧热点，产出小文件 `docs/hot.json`（约47KiB）快速加载；工作流模板 `workflow-templates-python/hot-update.yml` cron `*/10 * * * *` 每10分钟只更新 hot.json，与每小时全量更新分工（全量负责职位/项目库/归档，热点负责高频榜单）；GitHub Actions cron 为尽力而为，实际可能延迟数分钟甚至跳过，以页面更新时间为准。数据源继续扩大：RSSHub 路由128→168、YouTube频道73→98、Telegram35→47、博客RSS44→64、ATS公司230→275、精选188→222（X120→154，oEmbed逐条核验）。
+- **热点信息+10分钟推送（v0.13）**：首页热点条+「热点」视图（`?view=hot`）Top 热点榜与实时流，热度分=新近（48h半衰期40分）+来源权重（X精选/HN/PH/GitHub/Telegram/YouTube等0–15）+搞钱相关（0–30）+收入证据档（0–15），标注更新时间与各快源状态；轻量热点采集 `python -m earningrouter hot` 只采快源（HN/Product Hunt/GitHub/Telegram/YouTube最新+RSSHub快路由轮换），严格总预算100秒、失败保留旧热点，产出 `docs/hot.json`（2026-12-14 快照实测 456,015 字节，约 446KiB，含热点榜/实时流/羊毛/新发现）快速加载；GitHub Actions 工作流 `.github/workflows/hot-update.yml` cron `*/10 * * * *` 每10分钟只更新 hot.json，与每小时全量更新分工（全量负责职位/项目库/归档，热点负责高频榜单）；GitHub Actions cron 为尽力而为，实际可能延迟数分钟甚至跳过，以页面更新时间为准。数据源继续扩大：RSSHub 路由128→168、YouTube频道73→98、Telegram35→47、博客RSS44→64、ATS公司230→275、精选188→222（X120→154，oEmbed逐条核验）。
 - **极限扩容+量级（v0.12）**：ATS 230 家公司全量岗位分层、职位 API 分页拉满+职位 RSS 扩容、HN/GitHub/IH/Starter Story/ezindie 信号放量、YouTube 73 频道/Telegram 35 频道/博客 RSS 44 个/RSSHub 路由 128 条、精选 188（X 120）；历史累积归档不删除；数据分片懒加载（索引+shards+详情分片）。
 - **全面平台接入（v0.11）**：第一层免费公开源新增 Reddit 搞钱版块公开 RSS（8 版块，被限流如实降级）、Indie Hackers 公开 sitemap 最新社区帖、Starter Story 公开 sitemap 最新创始人案例、ezindie 独立开发变现周刊最近 3 期精选条目（中文解读+X原帖链接）；RSSHub 路由清单 23→36 条（B站排行榜/每周必看/V2EX 酷工作与分享创造标签/36氪快讯/掘金后端周榜/少数派 Matrix 等具体路由，微博/知乎/Reddit 模板需配置如实标注不内置凭据）；YouTube 频道 11→28、Telegram 频道 5→13（逐个实测 RSS/预览可达）；ATS 公司 79→106 家（逐个实测 slug 与远程岗）。第二层精选帖子 89→148 条：X 49→89（ezindie 近 30 期提取+oEmbed 逐条核验）、B站 13/知乎 14/微博 6/抖音 8/即刻 3（单帖）/Discord 公开社区入口 2/微信公众号 2，小红书本轮 0 新增（公开索引无严格单帖，不凑数）。第三层可选 key 源代码就绪未启用：Reddit 官方 API（`REDDIT_CLIENT_ID/SECRET`）、YouTube Data API（`YOUTUBE_API_KEY`）、X 官方 API（`X_BEARER_TOKEN`），环境变量配置后自动启用，未配置跳过不报错。本地真实采集：项目卡 383、搞钱帖子 273、职位 4342、信号 957。
 - **借鉴头部站（v0.10）**：调研 Indie Hackers/ezindie/TrustMRR/Starter Story 后落地——收入证据三档徽标（已验证=支付/后台同步证据如 TrustMRR、作者自述、未核验，可只看已验证）；收入区间筛选（零收入/<$1k/$1k–10k/$10k+/未知，累计/爆发期/时薪/预期/转述口径不折算归未知）；增长渠道标签（SEO/X/Reddit/YouTube/短视频/联盟/社区/付费广告/应用商店等，可筛选）；作者主页式时间线（同作者多卡串联+持续更新标记，卡片/详情可点作者进入）；编辑点评带质疑（每张卡可信点/存疑点各一句，详情页显眼展示）；盈路周刊 Top 10（`?view=weekly` 站内视图 + 静态 `weekly.html` + RSS 条目，中文解读+原帖链接）；失败/零收入/复盘专区（`?outcome=failure-zone` 聚合失败+零收入+复盘，侧栏徽标与列表同口径；新增博客平台 3 条逐条核验的失败复盘，精选帖子共 89 条）；用户投稿入口（粘贴链接进本地待审队列，X/YouTube 尝试公开 oEmbed 取作者，导出投稿包审核后入卡，静态站不自动发布）；原帖嵌入（详情页原文卡，X 可选加载官方嵌入脚本，默认无第三方脚本）。全部筛选进 URL 可分享（`?evidence=verified&band=1k-10k&channel=SEO&outcome=failure-zone`）。
@@ -33,7 +39,7 @@ EarningRouter 是一个探索全球实体与线上赚钱机会的公网网站与
 - **详情与风险提示**：每条机会含收入模式、结算说明、相对风险、风险备注与起步步骤；真实职位保留来源署名与原始申请链接。
 - **公网网站（v0.3）**：GitHub Pages 静态完整应用，GitHub Actions 每小时采集公开来源生成 `docs/data.json` 并重建站点；职位每小时刷新、平台入口每 24 小时检查，失败来源保留上次快照并标注。画像/收藏/跟进/备注只存浏览器 localStorage，不上传。
 - **更多来源与数据质量（v0.4）**：职位源增至 7 个启用（新增 Remotive、Arbeitnow、We Work Remotely RSS、V2EX 酷工作中文来源；The Muse 返回 403 验证页未启用、不绕过）；跨来源同公司同标题去重合并并保留全部来源链接；薪资按固定参考汇率折算月薪人民币供比较（非实时汇率、非到手收入，未知不猜）；技能词典提取与同义词匹配；防骗风险评分（付费/代收/保证收益等信号标红，启发式非定性）；来源健康评分与过期归档（保留最近 300 条）。
-- **前端体验（v0.4）**：公网数据拆为首屏轻量索引 `data.json` + 详情懒加载 `details.json`；骨架屏、搜索高亮、最近搜索、热门技能快捷筛选、详情相似机会与技能标签、深色模式（跟随系统/手动切换）。
+- **前端体验（v0.4，v0.17 性能口径更新）**：公网数据拆为首屏轻量索引 `data.json`（2026-12-14 快照 795,550 字节，gzip 约 0.13MiB）+ 职位/信号/项目分片（`docs/shards/`）+ 详情 8 分片，首屏只拉索引、详情打开时只拉对应一片并缓存；骨架屏、搜索高亮、最近搜索、热门技能快捷筛选、详情相似机会与技能标签、深色模式（跟随系统/手动切换）。
 - **本地自动采集**：本地版 Node.js 数据服务按周期检查到期来源（职位源约 6 小时、平台入口约 24 小时，可手动检查更新），遵守 robots.txt、来源限流与更新间隔，不绕过登录/人机验证；数据存入本地 SQLite（`data/earningrouter.sqlite`，已被 `.gitignore` 排除）。
 - **个人画像匹配（v0.2）**：在「我的行动」填技能、地区、预算、每周时间、线上/线下与风险偏好（只存本地浏览器），每条机会给出匹配分与人话解释（为什么适合/哪里不匹配），可按「最适合我」排序；没填画像不显示假分数。匹配分是启发式排序，不是录用概率。
 - **机会对比（v0.2）**：勾选 2–3 条并排对比成本、地区、难度、风险、结算与起步步骤，移动端可横向滚动。
@@ -85,12 +91,14 @@ npm run build:web  # 上面两步连跑（GitHub Actions 每小时自动执行�
 ## 测试
 
 ```bash
-npm test               # 前端/数据层测试（65 个，等同 npm run test:data）
-python -m unittest discover -s tests_py  # Python 后端单测（51 个，固定样本不打网络）
+npm test               # 前端/数据层测试（111 个，2026-12-14 本地实测全过，等同 npm run test:data）
+python -m unittest discover -s tests_py  # Python 后端单测（236 个，固定样本不打网络；可选依赖缺失时 3 个跳过）
 npm run test:e2e       # Playwright 对静态 docs/ 子路径跑 E2E（CI 可跑，需先 npx playwright install chromium）
 npm run test:data      # node --test：URL/SSRF 防护、数据规范化、分页、存储、调度、robots 合规
 npm run test:browser   # Playwright 浏览器测试（需先启动服务且已完成一轮真实采集；使用本机 Edge 通道）
 ```
+
+CI（`.github/workflows/ci.yml`）另设快照门禁：size-limit 体积预算（gzip 口径，配置 `scripts/.size-limit.json`）、ajv JSON Schema 结构校验（`scripts/snapshot.schema.json`/`hot.schema.json`）、快照完整性检查、actionlint 工作流静态校验、Playwright 静态站 e2e（官方 CI 缓存集成方式）。借用记录见 [docs/borrowing.md](docs/borrowing.md)。
 
 ## 目录结构
 
@@ -129,7 +137,8 @@ earningrouter/       Python 后端与采集（v0.6，零第三方依赖）
   server.py         本地 HTTP 服务（标准库，只绑 127.0.0.1）
   data/             平台入口、参考模式、商机主题、精选帖子、ATS 注册表、RSSHub 路由、X 观察名单
 tests_py/            Python 单测（unittest）
-workflow-templates-python/  v0.9 工作流模板（RSSHub sidecar+可选依赖，待网页端补加）
+.github/workflows/   GitHub Actions 工作流（唯一事实来源）：ci.yml（测试+size-limit/ajv/actionlint 快照门禁+e2e）、update-site.yml（每小时全量）、hot-update.yml（每10分钟热点）
+workflow-templates-python/  历史模板暂存区指针说明（模板已同步进 .github/workflows/ 并在生产运行，副本已删除防双份漂移，见该目录 README）
 server/              Node 版后端（保留回退）
   index.mjs         本地 HTTP 服务（/api/catalog、/api/health、/api/refresh、静态文件与私有路径拦截）
   health.mjs        健康检查载荷（纯函数，可测）
@@ -149,9 +158,14 @@ scripts/
 docs/
   index.html        公网完整应用入口（GitHub Pages，构建产物）
   assets/           公网应用 JS/CSS 构建产物
-  data.json         每小时自动更新的公网首屏索引（轻量，不含个人数据）
-  details.json      职位完整描述等详情字段，打开详情时懒加载
-main.py             PyCharm 模板示例脚本，与本项目功能无关，用途待仓库所有者确认（暂保留，未删除）
+  data.json         每小时自动更新的公网首屏索引（轻量，2026-12-14 快照 795,550 字节/gzip 约 0.13MiB，不含个人数据）
+  details.json      详情分片索引（details-0..7.json），打开详情时只拉对应一片并缓存
+  hot.json          每10分钟更新的热点快照（榜/实时流/羊毛/新发现+漏斗与新鲜度字段）
+  price.json        比价实测快照（9 渠道状态+3 商品比价+监控演示）
+  data-quality.md   数据质量报表（去重/过期/证据/漏斗/新鲜度 SLA/各源构成，含口径与待回填项）
+  borrowing.md      借用清单汇总（成熟开源优先的评估与集成记录）
+  source-decisions-price.md  比价借用决策与渠道覆盖
+  i18n-coverage.md  中英词条覆盖率报告
 ```
 
 ## 安全与合规设计
@@ -169,8 +183,9 @@ main.py             PyCharm 模板示例脚本，与本项目功能无关，用�
 - 地区/资格判断为启发式标注，所在地资格、税务、许可与收款条件必须以官方最新规则为准；
 - 全网信号中 X/小红书/抖音/B站/知乎仅精选目录与搜索直达（无公开接口，不抓内容），YouTube/Telegram 为精选频道自动收集，覆盖有限；商机趋势为本站数据启发式，非市场调研；
 - 浏览器测试分两套：test:browser 依赖真实采集与本机 Edge；test:e2e 对静态 docs 跑、CI 可跑（需安装 chromium）；
-- 公网版数据每小时更新一次、职位描述节选至约 1500 字，时效与完整原文以原始来源为准；首屏索引与详情文件分离，详情打开时才下载；薪资折算为固定参考汇率估算，防骗评分为启发式信号，均非定性结论；
-- `main.py` 为无关模板文件，待所有者确认后处理。
+- 公网版数据每小时更新一次、职位描述节选至约 1500 字，时效与完整原文以原始来源为准；首屏索引与详情文件分离，详情打开时才下载对应分片；薪资折算为固定参考汇率估算，防骗评分为启发式信号，均非定性结论；
+- 比价模块三大联盟渠道（淘宝/京东/多多进宝）为 `needs_key`：未配置自备联盟 key 时走公开聚合源间接覆盖，销量/评论/店铺分等维度可能无数据（页面逐维标注并降权）；文本解析优惠为「待核实」、不计入最佳价；价格为抓取时点价；
+- 数据质量报表中漏斗/新鲜度/`stats.quality` 字段已在代码就绪，当前线上快照（2026-12-14 01:28–01:30 UTC 生成）尚未包含，待集成重跑回填，报表中已逐项标注。
 
 ## 路线图（建议）
 
@@ -179,7 +194,8 @@ main.py             PyCharm 模板示例脚本，与本项目功能无关，用�
 - [x] 收藏的导入/导出
 - [x] v0.2：个人画像匹配、机会对比、行动打卡与跟进、筛选 URL/预设、回本测算、新鲜度徽标
 - [x] v0.3：免费公网网站（GitHub Pages 完整应用 + 每小时自动更新数据）
-- [ ] 确认 `main.py` 去留并清理仓库
+- [x] v0.17：全网比价·最佳价拿下、全局中英切换、数据质量与新鲜度报表、首屏性能与排序校准、CI 快照门禁（size-limit/ajv/actionlint/e2e）
+- [x] 清理无关模板文件 `main.py`（2026-12-14 grep 确认无代码引用后删除；Python 入口为 `python -m earningrouter`）
 
 ## 免责声明
 

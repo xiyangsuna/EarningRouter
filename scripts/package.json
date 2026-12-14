@@ -1,0 +1,1 @@
+{"description":"CI 门禁工具依赖（size-limit 体积预算、ajv-cli 模式校验）。根 package.json 归前端线维护，待其接线为 devDependencies 后可删除本适配层。","devDependencies":{"@size-limit/file":"14.3.0","ajv-cli":"5.0.0","size-limit":"14.3.0"},"name":"earningrouter-ci-tools","private":true}

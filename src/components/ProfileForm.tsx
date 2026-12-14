@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Plus, Trash2, UserRound, X } from 'lucide-react'
-import { MATCH_DISCLAIMER, MAX_PROFILE_SKILLS, SKILL_OPTIONS, isProfileFilled, sanitizeSkills } from '../match'
+import { MAX_PROFILE_SKILLS, SKILL_OPTIONS, isProfileFilled, sanitizeSkills } from '../match'
+import { budgetName, regionName, skillName, useLang } from '../i18n'
 import type { ModePreference, Profile, ProfileBudget, ProfileRegion, RiskPreference } from '../match'
 
 // Profile form: auto-saves to localStorage via the parent on every change.
@@ -11,6 +12,7 @@ export default function ProfileForm({ profile, onChange, onClear }: {
   onClear: () => void
 }) {
   const [customSkill, setCustomSkill] = useState('')
+  const { lang, t } = useLang()
   const toggleSkill = (skill: string) => {
     const has = profile.skills.includes(skill)
     onChange({
@@ -27,88 +29,86 @@ export default function ProfileForm({ profile, onChange, onClear }: {
   }
   const customSkills = profile.skills.filter(skill => !SKILL_OPTIONS.includes(skill))
 
-  return <section className="profile-form" aria-label="个人画像">
+  return <section className="profile-form" aria-label={t('profile.aria')}>
     <div className="profile-form-head">
-      <h2><UserRound size={19} />个人画像</h2>
-      {isProfileFilled(profile) && <button className="text-button danger" onClick={onClear}><Trash2 size={14} />清除画像</button>}
+      <h2><UserRound size={19} />{t('profile.title')}</h2>
+      {isProfileFilled(profile) && <button className="text-button danger" onClick={onClear}><Trash2 size={14} />{t('profile.clear')}</button>}
     </div>
-    <p className="profile-note">填得越具体，匹配解释越有参考价值；只填一部分也可以，未填维度不扣分。画像只保存在当前浏览器 localStorage，不上传服务器。{MATCH_DISCLAIMER}</p>
+    <p className="profile-note">{t('profile.note')}{t('match.disclaimer')}</p>
 
     <fieldset className="profile-group">
-      <legend>我的技能 / 关键词（多选，最多 {MAX_PROFILE_SKILLS} 个）</legend>
+      <legend>{t('profile.skillsLegend', { max: MAX_PROFILE_SKILLS })}</legend>
       <div className="skill-chips">
         {SKILL_OPTIONS.map(skill => <button
           key={skill} type="button" aria-pressed={profile.skills.includes(skill)}
           className={`skill-chip ${profile.skills.includes(skill) ? 'selected' : ''}`}
           onClick={() => toggleSkill(skill)}
-        >{skill}</button>)}
+        >{skillName(skill, lang)}</button>)}
         {customSkills.map(skill => <button
           key={skill} type="button" aria-pressed="true" className="skill-chip selected custom"
-          aria-label={`移除关键词${skill}`} onClick={() => toggleSkill(skill)}
+          aria-label={t('profile.removeSkill', { skill })} onClick={() => toggleSkill(skill)}
         >{skill}<X size={12} /></button>)}
       </div>
       <div className="custom-skill-row">
         <input
-          type="text" value={customSkill} maxLength={24} aria-label="自定义技能关键词"
-          placeholder="自定义关键词，如：剪映、Excel、烘焙"
+          type="text" value={customSkill} maxLength={24} aria-label={t('profile.customAria')}
+          placeholder={t('profile.customPlaceholder')}
           onChange={event => setCustomSkill(event.target.value)}
           onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); addCustomSkill() } }}
         />
-        <button type="button" className="secondary-button" onClick={addCustomSkill}><Plus size={14} />添加</button>
+        <button type="button" className="secondary-button" onClick={addCustomSkill}><Plus size={14} />{t('profile.add')}</button>
       </div>
     </fieldset>
 
     <div className="profile-grid">
-      <label className="profile-field"><span>我所在地区</span>
-        <select aria-label="我所在地区" value={profile.region}
+      <label className="profile-field"><span>{t('profile.region')}</span>
+        <select aria-label={t('profile.region')} value={profile.region}
           onChange={event => onChange({ ...profile, region: event.target.value as ProfileRegion })}>
-          <option value="">未填写</option>
-          <option value="CN">中国大陆</option>
-          <option value="NA">北美</option>
-          <option value="EU">欧洲</option>
-          <option value="APAC">亚太（中国大陆以外）</option>
-          <option value="LATAM">拉美</option>
-          <option value="MENA">非洲 / 中东</option>
+          <option value="">{t('profile.unfilled')}</option>
+          <option value="CN">{regionName('CN', lang)}</option>
+          <option value="NA">{regionName('NA', lang)}</option>
+          <option value="EU">{regionName('EU', lang)}</option>
+          <option value="APAC">{regionName('APAC', lang)}</option>
+          <option value="LATAM">{regionName('LATAM', lang)}</option>
+          <option value="MENA">{regionName('MENA', lang)}</option>
         </select>
       </label>
-      <label className="profile-field"><span>能接受的启动预算上限</span>
-        <select aria-label="能接受的启动预算上限" value={profile.budget}
+      <label className="profile-field"><span>{t('profile.budget')}</span>
+        <select aria-label={t('profile.budget')} value={profile.budget}
           onChange={event => onChange({ ...profile, budget: event.target.value as ProfileBudget })}>
-          <option value="">未填写</option>
-          <option value="zero">无需新增资金</option>
-          <option value="low">低于 $100</option>
-          <option value="medium">$100–1,000</option>
-          <option value="high">$1,000 以上</option>
+          <option value="">{t('profile.unfilled')}</option>
+          <option value="zero">{budgetName('zero', lang)}</option>
+          <option value="low">{budgetName('low', lang)}</option>
+          <option value="medium">{budgetName('medium', lang)}</option>
+          <option value="high">{budgetName('high', lang)}</option>
         </select>
       </label>
-      <label className="profile-field"><span>每周可投入时间（小时）</span>
-        <input type="number" inputMode="numeric" min="0" max="80" aria-label="每周可投入时间（小时）"
-          placeholder="如 10" value={profile.weeklyHours ?? ''}
+      <label className="profile-field"><span>{t('profile.hours')}</span>
+        <input type="number" inputMode="numeric" min="0" max="80" aria-label={t('profile.hours')}
+          placeholder={t('profile.hoursPlaceholder')} value={profile.weeklyHours ?? ''}
           onChange={event => {
             const value = event.target.value === '' ? null : Number(event.target.value)
             onChange({ ...profile, weeklyHours: value !== null && Number.isFinite(value) && value > 0 ? Math.min(80, value) : null })
           }} />
       </label>
-      <label className="profile-field"><span>线上 / 线下偏好</span>
-        <select aria-label="线上线下偏好" value={profile.modePreference}
+      <label className="profile-field"><span>{t('profile.mode')}</span>
+        <select aria-label={t('profile.modeAria')} value={profile.modePreference}
           onChange={event => onChange({ ...profile, modePreference: event.target.value as ModePreference })}>
-          <option value="any">不限</option>
-          <option value="online">偏好线上</option>
-          <option value="offline">偏好线下实体</option>
+          <option value="any">{t('profile.modeAny')}</option>
+          <option value="online">{t('profile.modeOnline')}</option>
+          <option value="offline">{t('profile.modeOffline')}</option>
         </select>
       </label>
-      <label className="profile-field"><span>风险偏好</span>
-        <select aria-label="风险偏好" value={profile.riskPreference}
+      <label className="profile-field"><span>{t('profile.risk')}</span>
+        <select aria-label={t('profile.risk')} value={profile.riskPreference}
           onChange={event => onChange({ ...profile, riskPreference: event.target.value as RiskPreference })}>
-          <option value="">未填写</option>
-          <option value="low">只接受较低风险</option>
-          <option value="medium">可接受中等风险</option>
-          <option value="high">可接受较高风险</option>
+          <option value="">{t('profile.unfilled')}</option>
+          <option value="low">{t('profile.riskLow')}</option>
+          <option value="medium">{t('profile.riskMedium')}</option>
+          <option value="high">{t('profile.riskHigh')}</option>
         </select>
       </label>
     </div>
-    <p className="profile-saved-note" role="status">{isProfileFilled(profile)
-      ? '画像已保存在本地。回到「发现项目」，选择排序「最适合我」即可按匹配分查看。'
-      : '尚未填写画像：发现页不会显示匹配分，避免用假分数误导你。'}</p>
+    <p className="profile-saved-note" role="status">{isProfileFilled(profile) ? t('profile.savedNote') : t('profile.emptyNote')}</p>
   </section>
 }

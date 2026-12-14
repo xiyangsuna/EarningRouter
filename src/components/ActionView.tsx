@@ -1,7 +1,8 @@
 import { ArrowRight, Bookmark, ListChecks, Target } from 'lucide-react'
 import type { Opportunity } from '../data'
 import type { Profile } from '../match'
-import { FOLLOW_STATUSES, FOLLOW_STATUS_NAMES, buildWeeklyReport, entryFor, nextStepIndex, stepProgress } from '../tracking'
+import { FOLLOW_STATUSES, buildWeeklyReport, entryFor, nextStepIndex, stepProgress } from '../tracking'
+import { followStatusName, useLang } from '../i18n'
 import type { TrackingMap } from '../tracking'
 import Calculator from './Calculator'
 import ProfileForm from './ProfileForm'
@@ -18,9 +19,10 @@ export default function ActionView({ profile, onProfileChange, onClearProfile, s
   onExplore: () => void
   onSaved: () => void
 }) {
+  const { lang, t } = useLang()
   const active = savedItems.filter(item => entryFor(tracking, item.id).status !== 'dropped')
   function exportWeeklyReport() {
-    const blob = new Blob([buildWeeklyReport(savedItems, tracking)], { type: 'text/markdown' })
+    const blob = new Blob([buildWeeklyReport(savedItems, tracking, new Date(), lang)], { type: 'text/markdown' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url; link.download = 'earningrouter-weekly-report.md'; link.click()
@@ -32,23 +34,23 @@ export default function ActionView({ profile, onProfileChange, onClearProfile, s
   }))
 
   return <div className="action-page">
-    <div className="eyebrow"><Target size={15} />我的行动</div>
-    <h1>从看机会，<br />到<span>真正走出第一步。</span></h1>
-    <p className="editorial-intro">先填画像看清哪些机会更适合你，再把收藏推进到准备、申请与沟通；每条机会的起步步骤都可以打卡。画像、状态、备注与进度只保存在当前浏览器。</p>
+    <div className="eyebrow"><Target size={15} />{t('action.eyebrow')}</div>
+    <h1>{t('action.title1')}<br />{t('action.title2')}<span>{t('action.title3')}</span></h1>
+    <p className="editorial-intro">{t('action.intro')}</p>
 
     <ProfileForm profile={profile} onChange={onProfileChange} onClear={onClearProfile} />
 
-    <section className="action-overview" aria-label="跟进总览">
+    <section className="action-overview" aria-label={t('action.overview')}>
       <div className="profile-form-head">
-        <h2><ListChecks size={19} />跟进总览</h2>
+        <h2><ListChecks size={19} />{t('action.overview')}</h2>
         <span className="action-overview-actions">
-          <button className="text-button" onClick={exportWeeklyReport} disabled={!savedItems.length}>导出跟进周报（含备注）</button>
-          <button className="text-button" onClick={onSaved}>去我的收藏管理<ArrowRight size={14} /></button>
+          <button className="text-button" onClick={exportWeeklyReport} disabled={!savedItems.length}>{t('action.exportReport')}</button>
+          <button className="text-button" onClick={onSaved}>{t('action.toSaved')}<ArrowRight size={14} /></button>
         </span>
       </div>
       <div className="status-counts">
         {counts.map(({ status, count }) => <div key={status} className={`status-count status-${status}`}>
-          <b>{count}</b><span>{FOLLOW_STATUS_NAMES[status]}</span>
+          <b>{count}</b><span>{followStatusName(status, lang)}</span>
         </div>)}
       </div>
       {active.length ? <div className="action-list">
@@ -59,20 +61,20 @@ export default function ActionView({ profile, onProfileChange, onClearProfile, s
           return <article className="action-row" key={item.id}>
             <div className="action-row-main">
               <button className="action-row-title" onClick={() => onOpen(item)}>{item.title}</button>
-              <span className={`status-pill follow-${entry.status}`}>{FOLLOW_STATUS_NAMES[entry.status]}</span>
-              <p>{next >= 0 ? `下一步：${item.steps[next]}` : '起步步骤已全部打卡，记得复盘真实成本与回款。'}</p>
+              <span className={`status-pill follow-${entry.status}`}>{followStatusName(entry.status, lang)}</span>
+              <p>{next >= 0 ? t('action.nextStep', { step: item.steps[next] }) : t('action.allDone')}</p>
             </div>
-            <div className="action-progress" aria-label={`起步进度 ${progress.done}/${progress.total}`}>
-              <span>{progress.done}/{progress.total} 步</span>
+            <div className="action-progress" aria-label={t('action.progressAria', { done: progress.done, total: progress.total })}>
+              <span>{t('action.stepsUnit', { done: progress.done, total: progress.total })}</span>
               <div className="progress-bar"><span style={{ width: `${progress.percent}%` }} /></div>
             </div>
           </article>
         })}
       </div> : <div className="empty-state compact">
         <span><Bookmark size={26} /></span>
-        <h3>还没有正在跟进的机会</h3>
-        <p>在发现页收藏感兴趣的机会，或打开详情勾选第一步，这里就会出现你的行动清单。</p>
-        <button className="primary-button" onClick={onExplore}>去发现项目<ArrowRight size={16} /></button>
+        <h3>{t('action.emptyTitle')}</h3>
+        <p>{t('action.emptyText')}</p>
+        <button className="primary-button" onClick={onExplore}>{t('action.exploreCta')}<ArrowRight size={16} /></button>
       </div>}
     </section>
 

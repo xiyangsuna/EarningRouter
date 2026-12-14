@@ -17,8 +17,9 @@ test('region filter does not empty project/platform lists', () => {
 })
 
 test('meaningless selects hidden per kind', () => {
-  assert.match(app, /kind !== 'project' && kind !== 'platform' && <FilterSelect icon=\{MapPin\} label="适用地区"/)
-  assert.match(app, /kind === 'reference' \? <><FilterSelect icon=\{Wallet\} label="启动成本"/)
+  // i18n 线：筛选标签改为词条 label={t('filter.region')}，断言意图不变（按 kind 条件渲染）
+  assert.match(app, /kind !== 'project' && kind !== 'platform' && <FilterSelect icon=\{MapPin\} label=\{t\('filter\.region'\)\}/)
+  assert.match(app, /kind === 'reference' \? <><FilterSelect icon=\{Wallet\} label=\{t\('filter\.budget'\)\}/)
 })
 
 test('kind switch and zone nav reset incompatible filters', () => {

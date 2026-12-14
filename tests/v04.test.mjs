@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { collectJobs, normalizeJob, parseWwrRss } from '../server/connectors.mjs'
 import { assessRisk, dedupeJobs, extractSkills, normalizeSalary, parseSalaryText, sourceHealth } from '../server/enrich.mjs'
-import { mergeStaticDetails, splitStaticCatalog, trimCatalogForStatic } from '../scripts/build-data.mjs'
-import { loadDetails, mergeDetails, normalizeCatalog } from '../src/catalog.ts'
+import { mergeShards, mergeStaticDetails, splitStaticCatalog, trimCatalogForStatic } from '../scripts/build-data.mjs'
+import { loadDetails, loadShardItems, mergeDetails, mergeShardItems, normalizeCatalog } from '../src/catalog.ts'
 import { emptyProfile, scoreOpportunity } from '../src/match.ts'
 import { canonicalSkill, highlightParts, hotSkills, parseRecentSearches, pushRecentSearch, similarItems } from '../src/insights.ts'
 import { buildWeeklyReport } from '../src/tracking.ts'
@@ -149,20 +149,31 @@ test('static split keeps index light and details merge back losslessly', async (
     archived: [], sources: [], runs: [], generatedAt: '2026-12-12T00:00:00.000Z',
     stats: { jobs: 1, platforms: 1, connectedFeeds: 1, feedTotal: 7, checkedPlatforms: 0 },
   })
-  const { index, details } = splitStaticCatalog(full)
+  const { index, details, shards, detailShards } = splitStaticCatalog(full)
+  // v0.17: index head carries platforms (+ top projects); jobs live in shards.
   assert.equal('description' in index.items[0], false)
   assert.ok(index.items[0].descriptionExcerpt.length <= 200)
   assert.equal(details.details['job-1'].steps[0], 's1')
   assert.ok(JSON.stringify(index).length < JSON.stringify(full).length)
-  const restored = mergeStaticDetails(index, details)
-  assert.equal(restored.items[0].description.length, 900)
+  assert.equal(index.shards[0].file, 'shards/job-0.json')
+  assert.equal(shards['shards/job-0.json'].items[0].id, 'job-1')
+  assert.equal('description' in shards['shards/job-0.json'].items[0], false)
+  assert.ok(shards['shards/job-0.json'].items[0].descriptionExcerpt.length <= 120)
+  const bucket = Object.values(detailShards).find(payload => payload.details['job-1'])
+  assert.equal(bucket.details['job-1'].settlement, 'x')
+  const restored = mergeStaticDetails(mergeShards(index, Object.values(shards)), details)
+  assert.equal(restored.items.find(item => item.id === 'job-1').description.length, 900)
 
-  // Frontend: normalize fills defaults, mergeDetails restores full text.
+  // Frontend: normalize fills defaults, shard + detail merges restore full text.
   const catalog = normalizeCatalog(index, 'static')
   assert.equal(catalog.items[0].description, index.items[0].descriptionExcerpt)
   assert.deepEqual(catalog.items[0].steps, [])
-  const merged = mergeDetails(catalog, details)
-  assert.equal(merged.items[0].description.length, 900)
+  const withShard = mergeShardItems(catalog, 'job', await loadShardItems(
+    async url => ({ ok: true, status: 200, json: async () => shards[url.replace('./', '')] }),
+    index.shards[0],
+  ))
+  const merged = mergeDetails(withShard, details)
+  assert.equal(merged.items.find(item => item.id === 'job-1').description.length, 900)
   const loaded = await loadDetails(async url => {
     assert.equal(url, './details.json')
     return { ok: true, status: 200, json: async () => details }

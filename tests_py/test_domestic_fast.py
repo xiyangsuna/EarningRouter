@@ -120,10 +120,10 @@ class SelectionTest(unittest.TestCase):
         selected2, _ = domestic_rsshub_routes(routes=routes, per_round=1,
                                               slot=1)
         self.assertNotEqual(selected[0]["path"], selected2[0]["path"])
-        # 真实注册表：国内可跑路由应有百条量级，每轮切 80
+        # 真实注册表：国内可跑路由应有百条量级，每轮切 120（v0.17 扩量）
         real, real_info = domestic_rsshub_routes(slot=0)
         self.assertGreaterEqual(real_info["total"], 100)
-        self.assertEqual(len(real), 80)
+        self.assertEqual(len(real), 120)
 
 
 def make_fetcher(calls=None, fail_hosts=(), slow_hosts=()):
@@ -190,12 +190,24 @@ def make_fetcher(calls=None, fail_hosts=(), slow_hosts=()):
             return Resp(rss("掘金综合热榜文",
                             "https://juejin.cn/post/7300000000000000001"))
         if host == "api.bilibili.com":
-            if "rid=0" in url:
+            if "/x/web-interface/nav" in url:
+                return Resp(json.dumps({"code": -101, "data": {"wbi_img": {
+                    "img_url": "https://i0.hdslb.com/bfs/wbi/7cd084941338484aae1ad9425b84077c.png",
+                    "sub_url": "https://i0.hdslb.com/bfs/wbi/4932caff0ff746eab6f01bf08b70ac45.png"}}}))
+            if "/popular" in url or "rid=0" in url:
                 return Resp(json.dumps({"code": 0, "data": {"list": [{
                     "aid": 1, "bvid": "BV1xx", "title": "B站热门视频",
                     "tname": "鬼畜", "desc": "", "pubdate": 1796791296,
                     "owner": {"name": "UP主"}, "stat": {"view": 100}}]}}))
             return Resp(json.dumps({"code": -352, "message": "-352"}))
+        if host == "weibo.com":
+            return Resp(json.dumps({"ok": 1, "data": {"realtime": [{
+                "mid": "1", "word": "副业热搜", "num": 100,
+                "onboard_time": 1797133073}]}}))
+        if host == "www.toutiao.com":
+            return Resp(json.dumps({"data": [{
+                "ClusterIdStr": "123", "Title": "头条热榜话题",
+                "HotValue": "100"}]}))
         if host == "rsshub.example.com":
             tag = urllib.parse.urlsplit(url).path.strip("/").replace("/", "-")
             return Resp(rss(f"RSSHub {tag}", f"https://example.com/{tag}"))
@@ -216,9 +228,10 @@ class CollectTest(unittest.TestCase):
         by_id = {s["id"]: s for s in sources}
         self.assertEqual(by_id["rsshub"]["status"], "skipped")
         for group in ("xianbao", "deal-feeds", "blog-feeds", "domestic-news",
-                      "v2ex", "juejin", "bilibili"):
+                      "v2ex", "juejin", "bilibili", "hotlists"):
             self.assertEqual(by_id[group]["status"], "ok", by_id[group])
             self.assertGreater(by_id[group]["count"], 0, group)
+            self.assertIn("moneyHit", by_id[group])
         # 线报酷 16 频道 + 值得买 + 榜单 + 生活优惠
         self.assertEqual(by_id["xianbao"]["count"], 19)
         # DealNews 海外条目被过滤
@@ -234,9 +247,10 @@ class CollectTest(unittest.TestCase):
         self.assertEqual(len(juejin_titles), 1)
         self.assertEqual(len({it["id"] for it in items}), len(items))
         self.assertEqual(sum(s["uniqueCount"] for s in sources), len(items))
-        # B站 -352 后停止：只打了 rid=0 与 rid=36 两个分区
+        # B站：popular 2 页 + nav 取 WBI 密钥 + rid=0 成功 + rid=36
+        # 返回 -352 后停止（不再打其余分区）
         bili_calls = [u for u in calls if "api.bilibili.com" in u]
-        self.assertEqual(len(bili_calls), 2)
+        self.assertEqual(len(bili_calls), 5, bili_calls)
         self.assertTrue(any("-352" in f for f in by_id["bilibili"]["failures"]))
         # 新闻组四平台齐全
         platforms = {it["platform"] for it in items}

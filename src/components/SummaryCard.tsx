@@ -16,6 +16,7 @@ import {
 import type {
   BilingualText, SummarizableItem, SummaryLang, SummarySectionId,
 } from '../summary'
+import { translate, useLang } from '../i18n'
 
 export type SummaryCardProps = {
   item: SummarizableItem
@@ -60,9 +61,10 @@ function TextSection({ id, text, lang }: { id: SummarySectionId; text: Bilingual
 }
 
 export function SummaryCard({
-  item, lang: controlledLang, defaultLang = 'zh', onLangChange, compact = false, className = '',
+  item, lang: controlledLang, defaultLang, onLangChange, compact = false, className = '',
 }: SummaryCardProps) {
-  const [innerLang, setInnerLang] = useState<SummaryLang>(defaultLang)
+  const { contentLang } = useLang()
+  const [innerLang, setInnerLang] = useState<SummaryLang>(defaultLang ?? contentLang)
   const lang = controlledLang ?? innerLang
   const resolved = useMemo(() => resolveSummary(item), [item])
   const labelLang = lang === 'en' ? 'en' : 'zh'
@@ -79,9 +81,9 @@ export function SummaryCard({
     <header className="summary-header">
       <h3 className="summary-title">
         <Languages size={16} />
-        {lang === 'en' ? 'Bilingual summary' : lang === 'both' ? '双语总结 · Bilingual summary' : '双语总结'}
+        {lang === 'both' ? translate('zh', 'summary.titleBoth') : translate(lang === 'en' ? 'en' : 'zh', 'summary.title')}
       </h3>
-      <div className="summary-lang-switch" role="group" aria-label="总结语言 / Summary language">
+      <div className="summary-lang-switch" role="group" aria-label={translate('zh', 'summary.langAria')}>
         {SUMMARY_LANGS.map(option => <button
           key={option.id}
           type="button"
@@ -100,10 +102,10 @@ export function SummaryCard({
         {contentBasisLabel(resolved.contentBasis, labelLang)}
       </span>
       {resolved.generated && <span className="summary-badge summary-badge-fallback">
-        {labelLang === 'en' ? 'Frontend brief — no backend summary yet' : '前端简版 · 后端总结未生成'}
+        {translate(labelLang, 'summary.fallbackBadge')}
       </span>}
       {!resolved.generated && !resolved.hasBilingual && <span className="summary-badge summary-badge-partial">
-        {labelLang === 'en' ? 'One language only' : '仅单语版'}
+        {translate(labelLang, 'summary.singleLangBadge')}
       </span>}
     </p>
 

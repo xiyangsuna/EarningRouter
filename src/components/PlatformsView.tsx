@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { ArrowUpRight, Globe2 } from 'lucide-react'
 import type { Opportunity } from '../data'
-import { PLATFORM_REGISTRY, platformTierNames } from '../platformRegistry'
+import { PLATFORM_REGISTRY } from '../platformRegistry'
+import { platformGroupName, platformTierName, useLang } from '../i18n'
 import type { PlatformTier } from '../platformRegistry'
 
 // 全平台视图：所有赚钱相关平台分层呈现，接入层级如实标注，不冒充。
@@ -9,6 +10,7 @@ export default function PlatformsView({ items, onBrowsePlatform }: {
   items: Opportunity[]
   onBrowsePlatform: (platform: string) => void
 }) {
+  const { lang, t } = useLang()
   const [group, setGroup] = useState('all')
   const [tier, setTier] = useState('all')
   const groups = [...new Set(PLATFORM_REGISTRY.map(entry => entry.group))]
@@ -36,48 +38,49 @@ export default function PlatformsView({ items, onBrowsePlatform }: {
   }, {})
 
   return <div className="editorial-page platforms-page">
-    <div className="eyebrow"><Globe2 size={15} />全平台聚合 · 分层接入</div>
-    <h1>全网平台，<br />一个入口<span>看全。</span></h1>
+    <div className="eyebrow"><Globe2 size={15} />{t('platforms.eyebrow')}</div>
+    <h1>{t('platforms.title1')}<br />{t('platforms.title2')}<span>{t('platforms.title3')}</span></h1>
     <p className="editorial-intro">
-      共收录 {PLATFORM_REGISTRY.length} 个平台：真实项目卡 {tierCounts.project || 0} 个平台、
-      自动收集 {tierCounts.auto || 0} 个、精选目录+直达 {tierCounts.directory || 0} 个、入口指南 {tierCounts.entry || 0} 个。
-      能核验具体帖子的做项目卡，能自动收集的走 RSS/API/公开预览，只能目录的明确标注层级，不冒充、不抓取无公开接口的平台。
+      {t('platforms.intro', {
+        total: PLATFORM_REGISTRY.length, project: tierCounts.project || 0,
+        auto: tierCounts.auto || 0, directory: tierCounts.directory || 0, entry: tierCounts.entry || 0,
+      })}
     </p>
-    <div className="discovery-filters" role="group" aria-label="平台筛选">
-      <label>平台分类<select aria-label="平台分类" value={group} onChange={event => setGroup(event.target.value)}>
-        <option value="all">全部分类</option>{groups.map(value => <option key={value} value={value}>{value}</option>)}
+    <div className="discovery-filters" role="group" aria-label={t('platforms.filtersAria')}>
+      <label>{t('platforms.group')}<select aria-label={t('platforms.groupAria')} value={group} onChange={event => setGroup(event.target.value)}>
+        <option value="all">{t('platforms.groupAll')}</option>{groups.map(value => <option key={value} value={value}>{platformGroupName(value, lang)}</option>)}
       </select></label>
-      <label>接入层级<select aria-label="接入层级" value={tier} onChange={event => setTier(event.target.value)}>
-        <option value="all">全部层级</option>
-        {(Object.keys(platformTierNames) as PlatformTier[]).map(value =>
-          <option key={value} value={value}>{platformTierNames[value]}</option>)}
+      <label>{t('platforms.tier')}<select aria-label={t('platforms.tierAria')} value={tier} onChange={event => setTier(event.target.value)}>
+        <option value="all">{t('platforms.tierAll')}</option>
+        {(['project', 'auto', 'directory', 'entry'] as PlatformTier[]).map(value =>
+          <option key={value} value={value}>{platformTierName(value, lang)}</option>)}
       </select></label>
     </div>
     {groups.filter(value => group === 'all' || value === group).map(groupName => {
       const entries = visible.filter(entry => entry.group === groupName)
       if (!entries.length) return null
-      return <section key={groupName} className="platform-group" aria-label={groupName}>
-        <h2>{groupName}<span>{entries.length} 个平台</span></h2>
+      return <section key={groupName} className="platform-group" aria-label={platformGroupName(groupName, lang)}>
+        <h2>{platformGroupName(groupName, lang)}<span>{t('platforms.groupCount', { count: entries.length })}</span></h2>
         <div className="platform-grid">
           {entries.map(entry => {
             const count = counts.get(entry.name) || { projects: 0, signals: 0, entries: 0 }
             return <article className="platform-card" key={entry.name} data-platform={entry.name}>
               <div className="platform-card-head">
                 <b>{entry.name}</b>
-                <span className={`tier-tag tier-${entry.tier}`}>{platformTierNames[entry.tier]}</span>
+                <span className={`tier-tag tier-${entry.tier}`}>{platformTierName(entry.tier, lang)}</span>
               </div>
-              <p>{entry.note}</p>
+              <p>{lang === 'en' ? entry.noteEn || entry.note : entry.note}</p>
               <div className="platform-counts">
-                <span>项目卡 <b>{count.projects}</b></span>
-                <span>信号 <b>{count.signals}</b></span>
-                <span>入口 <b>{count.entries}</b></span>
+                <span>{t('platforms.countProjects')} <b>{count.projects}</b></span>
+                <span>{t('platforms.countSignals')} <b>{count.signals}</b></span>
+                <span>{t('platforms.countEntries')} <b>{count.entries}</b></span>
               </div>
               <div className="platform-actions">
                 {count.projects > 0 &&
-                  <button onClick={() => onBrowsePlatform(entry.name)}>看真实项目<ArrowUpRight size={13} /></button>}
-                <a href={entry.url} target="_blank" rel="noopener noreferrer">官方主页<ArrowUpRight size={13} /></a>
+                  <button onClick={() => onBrowsePlatform(entry.name)}>{t('platforms.viewProjects')}<ArrowUpRight size={13} /></button>}
+                <a href={entry.url} target="_blank" rel="noopener noreferrer">{t('platforms.official')}<ArrowUpRight size={13} /></a>
                 {entry.searchUrl &&
-                  <a href={entry.searchUrl.replace('{q}', encodeURIComponent('副业'))} target="_blank" rel="noopener noreferrer">搜「副业」<ArrowUpRight size={13} /></a>}
+                  <a href={entry.searchUrl.replace('{q}', encodeURIComponent(lang === 'en' ? 'side hustle' : '副业'))} target="_blank" rel="noopener noreferrer">{t('platforms.searchSideHustle')}<ArrowUpRight size={13} /></a>}
               </div>
             </article>
           })}

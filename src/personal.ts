@@ -2,6 +2,8 @@
 // 隐藏列表、最近搜索。全部只存浏览器 localStorage；导出文件含个人备注，
 // UI 必须警告妥善保管。导入逐字段校验，不信任文件内容。
 import { parseImport, serializeExport } from './favorites.ts'
+import { codedError, translate } from './i18n.ts'
+import type { UiLang } from './i18n.ts'
 import { parseProfile } from './match.ts'
 import type { Profile } from './match.ts'
 import { parsePresets } from './filters.ts'
@@ -39,7 +41,7 @@ const parseIds = (value: unknown): string[] => Array.isArray(value)
   ? [...new Set(value.filter((id): id is string => typeof id === 'string' && ID_PATTERN.test(id)))].slice(0, 500)
   : []
 
-export function serializePersonalData(data: PersonalData): string {
+export function serializePersonalData(data: PersonalData, lang: UiLang = 'zh'): string {
   return JSON.stringify({
     app: 'EarningRouter', kind: 'personal-data', version: 3,
     exportedAt: new Date().toISOString(),
@@ -50,17 +52,17 @@ export function serializePersonalData(data: PersonalData): string {
     importedSignals: data.importedSignals,
     hidden: data.hidden,
     recentSearches: data.recentSearches,
-    note: '含画像、跟进备注、导入信号等个人数据，请妥善保管，不要随意分享。',
+    note: translate(lang, 'export.personalNote'),
   }, null, 2)
 }
 
 export function parsePersonalData(text: string): PersonalData {
-  if (typeof text !== 'string' || text.length > 2000000) throw new Error('文件过大或内容无效（上限 2MB）')
+  if (typeof text !== 'string' || text.length > 2000000) throw codedError('error.fileTooBig2mb')
   let value: unknown
-  try { value = JSON.parse(text) } catch { throw new Error('文件不是有效的 JSON') }
-  if (!value || typeof value !== 'object') throw new Error('文件内容无效')
+  try { value = JSON.parse(text) } catch { throw codedError('error.fileNotJson') }
+  if (!value || typeof value !== 'object') throw codedError('error.fileInvalid')
   const raw = value as Record<string, unknown>
-  if (raw.kind !== 'personal-data') throw new Error('这不是盈路个人数据导出文件（kind 不是 personal-data）')
+  if (raw.kind !== 'personal-data') throw codedError('error.fileNotPersonal')
   const favoritesPart = raw.favoritesExport
     ? parseImport(JSON.stringify(raw.favoritesExport))
     : { ids: [], tracking: {} as TrackingMap, hasTracking: false }

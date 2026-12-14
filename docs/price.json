@@ -1,0 +1,7386 @@
+{
+ "generatedAt": "2026-12-14T03:04:55.750Z",
+ "intervalMinutes": 10,
+ "disclaimer": "价格为抓取时点价，下单前以平台为准",
+ "comparisons": [
+  {
+   "query": {
+    "raw": "小米手环9 Pro",
+    "keyword": "小米手环9 Pro",
+    "url": "",
+    "jdSku": "",
+    "channelHint": ""
+   },
+   "generatedAt": "2026-12-14T03:04:02.397Z",
+   "groups": [
+    {
+     "specKey": "小米|9pro|pro",
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "9Pro"
+      ],
+      "storage": "",
+      "size": "",
+      "variant": "Pro",
+      "accessory": false
+     },
+     "offers": [
+      {
+       "channel": "jd",
+       "channelName": "京东",
+       "title": "小米 手环（MI）手环9Pro银色 智能手环 高精度运动健康 睡眠监测 心脏血氧监测运动手环",
+       "url": "https://www.smzdm.com/p/187739330/",
+       "image": "https://y.zdmimg.com/202601/29/697b6aa44a0961373.jpg_d320.jpg",
+       "brand": "Xiaomi/小米",
+       "specText": "",
+       "listPrice": null,
+       "price": 237.15,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "京东",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:03:54.041Z",
+       "matchScore": 0.925,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "9Pro"
+        ],
+        "storage": "",
+        "size": "",
+        "variant": "Pro",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 237.15,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 237.15,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 100.0,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 90,
+         "returns": 92.0
+        },
+        "total": 97.0,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "jd",
+       "channelName": "京东",
+       "title": "小米 手环9 Pro 黑色",
+       "url": "https://www.smzdm.com/p/187719844/",
+       "image": "https://y.zdmimg.com/202601/29/697b6aac8f7396506.jpg_d320.jpg",
+       "brand": "Xiaomi/小米",
+       "specText": "",
+       "listPrice": null,
+       "price": 254.15,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "京东",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:03:54.041Z",
+       "matchScore": 0.925,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "9Pro"
+        ],
+        "storage": "",
+        "size": "",
+        "variant": "Pro",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 254.15,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 254.15,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 94.1,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 90,
+         "returns": 92.0
+        },
+        "total": 93.1,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "jd",
+       "channelName": "京东",
+       "title": "小米 手环9 Pro 银色",
+       "url": "https://www.smzdm.com/p/187708379/",
+       "image": "https://y.zdmimg.com/202601/29/697b6aa44a0961373.jpg_d320.jpg",
+       "brand": "Xiaomi/小米",
+       "specText": "",
+       "listPrice": null,
+       "price": 260.95,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "京东",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:03:54.041Z",
+       "matchScore": 0.925,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "9Pro"
+        ],
+        "storage": "",
+        "size": "",
+        "variant": "Pro",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 260.95,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 260.95,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 91.8,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 90,
+         "returns": 92.0
+        },
+        "total": 91.5,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "tmall",
+       "channelName": "天猫",
+       "title": "小米 手环9 Pro 智能手环",
+       "url": "https://www.smzdm.com/p/187523967/",
+       "image": "https://y.zdmimg.com/202612/09/6b182d6878c543531.jpg_d320.jpg",
+       "brand": "Xiaomi/小米",
+       "specText": "",
+       "listPrice": null,
+       "price": 299.0,
+       "coupons": [
+        {
+         "kind": "shop_coupon",
+         "label": "需用券（金额待核实）",
+         "amount": null,
+         "threshold": null,
+         "expiresAt": null,
+         "verified": false,
+         "source": "什么值得买价格文本",
+         "claimPath": "原文链接进商品页领券（以平台为准）"
+        }
+       ],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "天猫超市",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:03:54.042Z",
+       "matchScore": 0.925,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "9Pro"
+        ],
+        "storage": "",
+        "size": "",
+        "variant": "Pro",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 299.0,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 299.0,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shop_coupon",
+          "label": "需用券（金额待核实）",
+          "amount": null,
+          "verified": false,
+          "source": "什么值得买价格文本",
+          "threshold": null,
+          "expiresAt": null,
+          "claimPath": "原文链接进商品页领券（以平台为准）",
+          "note": "金额待核实，不计入"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 78.7,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 78,
+         "returns": 85.0
+        },
+        "total": 79.6,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "tmall",
+       "channelName": "天猫",
+       "title": "小米 手环9 Pro 智能手环",
+       "url": "https://www.smzdm.com/p/187568010/",
+       "image": "https://y.zdmimg.com/202601/29/697b6aa44a0961373.jpg_d320.jpg",
+       "brand": "Xiaomi/小米",
+       "specText": "",
+       "listPrice": null,
+       "price": 527.0,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "天猫超市",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:03:54.041Z",
+       "matchScore": 0.925,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "9Pro"
+        ],
+        "storage": "",
+        "size": "",
+        "variant": "Pro",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 527.0,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 527.0,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 0.0,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 78,
+         "returns": 85.0
+        },
+        "total": 27.2,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      }
+     ],
+     "label": "小米 9Pro",
+     "recommendation": {
+      "channel": "jd",
+      "channelName": "京东",
+      "landedPrice": 237.15,
+      "score": 97.0,
+      "title": "小米 手环（MI）手环9Pro银色 智能手环 高精度运动健康 睡眠监测 心脏血氧监测运动手环",
+      "url": "https://www.smzdm.com/p/187739330/",
+      "reasons": [
+       "到手价最低（¥237.15）",
+       "强项：价格、发货时效、退货政策",
+       "无数据维度（已降权）：销量、评论与好评率、店铺评分"
+      ],
+      "evidence": [
+       {
+        "channel": "京东",
+        "landedPrice": 237.15,
+        "score": 97.0,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:03:54.041Z",
+        "url": "https://www.smzdm.com/p/187739330/",
+        "title": "小米 手环（MI）手环9Pro银色 智能手环 高精度运动健康 睡眠监测 心脏血氧监测运动手环"
+       },
+       {
+        "channel": "京东",
+        "landedPrice": 254.15,
+        "score": 93.1,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:03:54.041Z",
+        "url": "https://www.smzdm.com/p/187719844/",
+        "title": "小米 手环9 Pro 黑色"
+       },
+       {
+        "channel": "京东",
+        "landedPrice": 260.95,
+        "score": 91.5,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:03:54.041Z",
+        "url": "https://www.smzdm.com/p/187708379/",
+        "title": "小米 手环9 Pro 银色"
+       },
+       {
+        "channel": "天猫",
+        "landedPrice": 299.0,
+        "score": 79.6,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:03:54.042Z",
+        "url": "https://www.smzdm.com/p/187523967/",
+        "title": "小米 手环9 Pro 智能手环"
+       },
+       {
+        "channel": "天猫",
+        "landedPrice": 527.0,
+        "score": 27.2,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:03:54.041Z",
+        "url": "https://www.smzdm.com/p/187568010/",
+        "title": "小米 手环9 Pro 智能手环"
+       }
+      ],
+      "cheapestChannel": "京东",
+      "cheapestPrice": 237.15,
+      "note": "价格为抓取时点价，下单前以平台为准"
+     }
+    },
+    {
+     "specKey": "小米|10pro|pro",
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "10Pro"
+      ],
+      "storage": "",
+      "size": "",
+      "variant": "Pro",
+      "accessory": false
+     },
+     "offers": [
+      {
+       "channel": "tmall",
+       "channelName": "天猫",
+       "title": "小米 10 Pro标准版智能手环",
+       "url": "https://www.smzdm.com/p/187612708/",
+       "image": "https://y.zdmimg.com/202605/21/6a0e7480aaa2e7253.jpg_d320.jpg",
+       "brand": "Xiaomi/小米",
+       "specText": "",
+       "listPrice": null,
+       "price": 322.15,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "天猫精选",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:03:54.041Z",
+       "matchScore": 0.575,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "10Pro"
+        ],
+        "storage": "",
+        "size": "",
+        "variant": "Pro",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 322.15,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 322.15,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 100.0,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 78,
+         "returns": 85.0
+        },
+        "total": 93.8,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "tmall",
+       "channelName": "天猫",
+       "title": "小米 10 Pro 智能手环",
+       "url": "https://www.smzdm.com/p/187533205/",
+       "image": "",
+       "brand": "Xiaomi/小米",
+       "specText": "",
+       "listPrice": null,
+       "price": 363.84,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "天猫精选",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:03:54.042Z",
+       "matchScore": 0.575,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "10Pro"
+        ],
+        "storage": "",
+        "size": "",
+        "variant": "Pro",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 363.84,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 363.84,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 0.0,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 78,
+         "returns": 85.0
+        },
+        "total": 27.2,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "tmall",
+       "channelName": "天猫",
+       "title": "小米 10 Pro 智能手环",
+       "url": "https://www.smzdm.com/p/187356125/",
+       "image": "",
+       "brand": "Xiaomi/小米",
+       "specText": "",
+       "listPrice": null,
+       "price": 363.84,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "天猫精选",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:03:54.043Z",
+       "matchScore": 0.575,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "10Pro"
+        ],
+        "storage": "",
+        "size": "",
+        "variant": "Pro",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 363.84,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 363.84,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 0.0,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 78,
+         "returns": 85.0
+        },
+        "total": 27.2,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "tmall",
+       "channelName": "天猫",
+       "title": "移动端：小米 10 Pro 智能手环",
+       "url": "https://www.smzdm.com/p/187142379/",
+       "image": "",
+       "brand": "Xiaomi/小米",
+       "specText": "",
+       "listPrice": null,
+       "price": 363.84,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "天猫精选",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:03:54.043Z",
+       "matchScore": 0.575,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "10Pro"
+        ],
+        "storage": "",
+        "size": "",
+        "variant": "Pro",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 363.84,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 363.84,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 0.0,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 78,
+         "returns": 85.0
+        },
+        "total": 27.2,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      }
+     ],
+     "label": "小米 10Pro",
+     "recommendation": {
+      "channel": "tmall",
+      "channelName": "天猫",
+      "landedPrice": 322.15,
+      "score": 93.8,
+      "title": "小米 10 Pro标准版智能手环",
+      "url": "https://www.smzdm.com/p/187612708/",
+      "reasons": [
+       "到手价最低（¥322.15）",
+       "强项：价格、退货政策",
+       "无数据维度（已降权）：销量、评论与好评率、店铺评分"
+      ],
+      "evidence": [
+       {
+        "channel": "天猫",
+        "landedPrice": 322.15,
+        "score": 93.8,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:03:54.041Z",
+        "url": "https://www.smzdm.com/p/187612708/",
+        "title": "小米 10 Pro标准版智能手环"
+       },
+       {
+        "channel": "天猫",
+        "landedPrice": 363.84,
+        "score": 27.2,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:03:54.042Z",
+        "url": "https://www.smzdm.com/p/187533205/",
+        "title": "小米 10 Pro 智能手环"
+       },
+       {
+        "channel": "天猫",
+        "landedPrice": 363.84,
+        "score": 27.2,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:03:54.043Z",
+        "url": "https://www.smzdm.com/p/187356125/",
+        "title": "小米 10 Pro 智能手环"
+       },
+       {
+        "channel": "天猫",
+        "landedPrice": 363.84,
+        "score": 27.2,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:03:54.043Z",
+        "url": "https://www.smzdm.com/p/187142379/",
+        "title": "移动端：小米 10 Pro 智能手环"
+       }
+      ],
+      "cheapestChannel": "天猫",
+      "cheapestPrice": 322.15,
+      "note": "价格为抓取时点价，下单前以平台为准"
+     }
+    }
+   ],
+   "accessories": [
+    {
+     "channel": "douyin",
+     "channelName": "抖音",
+     "title": "世希 适用红米watch6/5/4表带小米手环10pro/9pro透气金属不锈三株钢带",
+     "url": "https://www.smzdm.com/p/187772917/",
+     "image": "",
+     "brand": "世希",
+     "specText": "",
+     "listPrice": null,
+     "price": 28.8,
+     "coupons": [],
+     "shippingFee": null,
+     "sales": null,
+     "reviewCount": null,
+     "goodRate": null,
+     "shopName": "抖音商城",
+     "shopScore": null,
+     "shipDays": null,
+     "returnsScore": null,
+     "inStock": null,
+     "source": "什么值得买关键词搜索（公开API）",
+     "fetchedAt": "2026-12-14T03:03:54.040Z",
+     "matchScore": 0.925,
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "10pro",
+       "9pro"
+      ],
+      "storage": "",
+      "size": "",
+      "variant": "Pro",
+      "accessory": true
+     }
+    },
+    {
+     "channel": "douyin",
+     "channelName": "抖音",
+     "title": "腕宝德 适用小米手环10pro/9pro表带官方同款液态硅胶新品防水红米watch5",
+     "url": "https://www.smzdm.com/p/187772958/",
+     "image": "",
+     "brand": "腕宝德",
+     "specText": "",
+     "listPrice": null,
+     "price": 19.9,
+     "coupons": [],
+     "shippingFee": null,
+     "sales": null,
+     "reviewCount": null,
+     "goodRate": null,
+     "shopName": "抖音商城",
+     "shopScore": null,
+     "shipDays": null,
+     "returnsScore": null,
+     "inStock": null,
+     "source": "什么值得买关键词搜索（公开API）",
+     "fetchedAt": "2026-12-14T03:03:54.041Z",
+     "matchScore": 0.925,
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "10pro",
+       "9pro"
+      ],
+      "storage": "",
+      "size": "",
+      "variant": "Pro",
+      "accessory": true
+     }
+    },
+    {
+     "channel": "douyin",
+     "channelName": "抖音",
+     "title": "慕拉得 适用小米11/10/9/8NFC/10Pro/9pro/8pro安全快充磁吸手环充电线",
+     "url": "https://www.smzdm.com/p/187722039/",
+     "image": "",
+     "brand": "Murad/慕拉得",
+     "specText": "",
+     "listPrice": null,
+     "price": 16.88,
+     "coupons": [],
+     "shippingFee": null,
+     "sales": null,
+     "reviewCount": null,
+     "goodRate": null,
+     "shopName": "抖音商城",
+     "shopScore": null,
+     "shipDays": null,
+     "returnsScore": null,
+     "inStock": null,
+     "source": "什么值得买关键词搜索（公开API）",
+     "fetchedAt": "2026-12-14T03:03:54.041Z",
+     "matchScore": 0.775,
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "10Pro",
+       "9pro",
+       "8pro"
+      ],
+      "storage": "",
+      "size": "",
+      "variant": "Pro",
+      "accessory": true
+     }
+    },
+    {
+     "channel": "tmall",
+     "channelName": "天猫",
+     "title": "移动端：俊达利 适用小米手环8/9/10充电线NFC充电器头磁吸式typec转接头底座红米Watch6手表5便携充电器4配件8pro智能运动",
+     "url": "https://www.smzdm.com/p/187471358/",
+     "image": "https://y.zdmimg.com/202612/08/6b175acf237358743.jpg_d320.jpg",
+     "brand": "俊达利",
+     "specText": "",
+     "listPrice": null,
+     "price": 4.31,
+     "coupons": [],
+     "shippingFee": null,
+     "sales": null,
+     "reviewCount": null,
+     "goodRate": null,
+     "shopName": "天猫精选",
+     "shopScore": null,
+     "shipDays": null,
+     "returnsScore": null,
+     "inStock": null,
+     "source": "什么值得买关键词搜索（公开API）",
+     "fetchedAt": "2026-12-14T03:03:54.042Z",
+     "matchScore": 0.725,
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "8pro"
+      ],
+      "storage": "",
+      "size": "",
+      "variant": "Pro",
+      "accessory": true
+     }
+    },
+    {
+     "channel": "tmall",
+     "channelName": "天猫",
+     "title": "闪魔 适用小米手环11/10保护膜小米10pro手环膜9pro水凝nfc陶瓷版手表膜xiaomi全屏智",
+     "url": "https://www.smzdm.com/p/187527015/",
+     "image": "",
+     "brand": "SMARTDEVIL/闪魔",
+     "specText": "",
+     "listPrice": null,
+     "price": 12.9,
+     "coupons": [],
+     "shippingFee": null,
+     "sales": null,
+     "reviewCount": null,
+     "goodRate": null,
+     "shopName": "天猫精选",
+     "shopScore": null,
+     "shipDays": null,
+     "returnsScore": null,
+     "inStock": null,
+     "source": "什么值得买关键词搜索（公开API）",
+     "fetchedAt": "2026-12-14T03:03:54.042Z",
+     "matchScore": 0.925,
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "10pro",
+       "9pro"
+      ],
+      "storage": "",
+      "size": "",
+      "variant": "Pro",
+      "accessory": true
+     }
+    },
+    {
+     "channel": "douyin",
+     "channelName": "抖音",
+     "title": "适用小米手环10Pro/8Pro/9Pro表带磁吸尼龙编织腕带替换带透气",
+     "url": "https://www.smzdm.com/p/187497111/",
+     "image": "",
+     "brand": "",
+     "specText": "",
+     "listPrice": null,
+     "price": 9.89,
+     "coupons": [],
+     "shippingFee": null,
+     "sales": null,
+     "reviewCount": null,
+     "goodRate": null,
+     "shopName": "抖音商城",
+     "shopScore": null,
+     "shipDays": null,
+     "returnsScore": null,
+     "inStock": null,
+     "source": "什么值得买关键词搜索（公开API）",
+     "fetchedAt": "2026-12-14T03:03:54.042Z",
+     "matchScore": 0.925,
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "10Pro",
+       "8Pro",
+       "9Pro"
+      ],
+      "storage": "",
+      "size": "",
+      "variant": "Pro",
+      "accessory": true
+     }
+    },
+    {
+     "channel": "douyin",
+     "channelName": "抖音",
+     "title": "腕宝德 适用小米手环10pro/9pro表带官方同款液态硅胶新品防水红米watch5",
+     "url": "https://www.smzdm.com/p/187496740/",
+     "image": "",
+     "brand": "腕宝德",
+     "specText": "",
+     "listPrice": null,
+     "price": 19.9,
+     "coupons": [],
+     "shippingFee": null,
+     "sales": null,
+     "reviewCount": null,
+     "goodRate": null,
+     "shopName": "抖音商城",
+     "shopScore": null,
+     "shipDays": null,
+     "returnsScore": null,
+     "inStock": null,
+     "source": "什么值得买关键词搜索（公开API）",
+     "fetchedAt": "2026-12-14T03:03:54.042Z",
+     "matchScore": 0.925,
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "10pro",
+       "9pro"
+      ],
+      "storage": "",
+      "size": "",
+      "variant": "Pro",
+      "accessory": true
+     }
+    },
+    {
+     "channel": "douyin",
+     "channelName": "抖音",
+     "title": "世希 适配红米watch6表带watch5/4编织磁吸扣小米手环9Pro手表8Pro腕带",
+     "url": "https://www.smzdm.com/p/187495989/",
+     "image": "",
+     "brand": "世希",
+     "specText": "",
+     "listPrice": null,
+     "price": 21.8,
+     "coupons": [],
+     "shippingFee": null,
+     "sales": null,
+     "reviewCount": null,
+     "goodRate": null,
+     "shopName": "抖音商城",
+     "shopScore": null,
+     "shipDays": null,
+     "returnsScore": null,
+     "inStock": null,
+     "source": "什么值得买关键词搜索（公开API）",
+     "fetchedAt": "2026-12-14T03:03:54.042Z",
+     "matchScore": 1.0,
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "9Pro",
+       "8Pro"
+      ],
+      "storage": "",
+      "size": "",
+      "variant": "Pro",
+      "accessory": true
+     }
+    },
+    {
+     "channel": "tmall",
+     "channelName": "天猫",
+     "title": "双亿瑞适用小米手环9Pro硅胶表带Watch6/5/4通用腕带10Pro/8Pro防汗水替换带男女透气运动智能手表非原装配件",
+     "url": "https://www.smzdm.com/p/187452971/",
+     "image": "https://y.zdmimg.com/202612/07/6b16c9f4c328d7262.png_d320.jpg",
+     "brand": "",
+     "specText": "",
+     "listPrice": null,
+     "price": 5.74,
+     "coupons": [],
+     "shippingFee": null,
+     "sales": null,
+     "reviewCount": null,
+     "goodRate": null,
+     "shopName": "天猫精选",
+     "shopScore": null,
+     "shipDays": null,
+     "returnsScore": null,
+     "inStock": null,
+     "source": "什么值得买关键词搜索（公开API）",
+     "fetchedAt": "2026-12-14T03:03:54.042Z",
+     "matchScore": 1.0,
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "10Pro",
+       "9Pro",
+       "8Pro"
+      ],
+      "storage": "",
+      "size": "",
+      "variant": "Pro",
+      "accessory": true
+     }
+    },
+    {
+     "channel": "douyin",
+     "channelName": "抖音",
+     "title": "闪魔 适用小米手环11/10保护膜10pro手表膜9pro陶瓷膜微晶软膜",
+     "url": "https://www.smzdm.com/p/187445383/",
+     "image": "",
+     "brand": "SMARTDEVIL/闪魔",
+     "specText": "",
+     "listPrice": null,
+     "price": 12.9,
+     "coupons": [],
+     "shippingFee": null,
+     "sales": null,
+     "reviewCount": null,
+     "goodRate": null,
+     "shopName": "抖音商城",
+     "shopScore": null,
+     "shipDays": null,
+     "returnsScore": null,
+     "inStock": null,
+     "source": "什么值得买关键词搜索（公开API）",
+     "fetchedAt": "2026-12-14T03:03:54.043Z",
+     "matchScore": 0.925,
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "10pro",
+       "9pro"
+      ],
+      "storage": "",
+      "size": "",
+      "variant": "Pro",
+      "accessory": true
+     }
+    },
+    {
+     "channel": "douyin",
+     "channelName": "抖音",
+     "title": "慕拉得 适用小米11/10/9/8NFC/10Pro/9pro/8pro安全快充磁吸手环充电线",
+     "url": "https://www.smzdm.com/p/187330710/",
+     "image": "",
+     "brand": "Murad/慕拉得",
+     "specText": "",
+     "listPrice": null,
+     "price": 16.88,
+     "coupons": [],
+     "shippingFee": null,
+     "sales": null,
+     "reviewCount": null,
+     "goodRate": null,
+     "shopName": "抖音商城",
+     "shopScore": null,
+     "shipDays": null,
+     "returnsScore": null,
+     "inStock": null,
+     "source": "什么值得买关键词搜索（公开API）",
+     "fetchedAt": "2026-12-14T03:03:54.043Z",
+     "matchScore": 0.775,
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "10Pro",
+       "9pro",
+       "8pro"
+      ],
+      "storage": "",
+      "size": "",
+      "variant": "Pro",
+      "accessory": true
+     }
+    },
+    {
+     "channel": "douyin",
+     "channelName": "抖音",
+     "title": "适用小米手环9pro充电器8Pro手表充电线磁吸9/8适用红米watch4/5",
+     "url": "https://www.smzdm.com/p/187322770/",
+     "image": "",
+     "brand": "其他品牌",
+     "specText": "",
+     "listPrice": null,
+     "price": 11.9,
+     "coupons": [],
+     "shippingFee": null,
+     "sales": null,
+     "reviewCount": null,
+     "goodRate": null,
+     "shopName": "抖音商城",
+     "shopScore": null,
+     "shipDays": null,
+     "returnsScore": null,
+     "inStock": null,
+     "source": "什么值得买关键词搜索（公开API）",
+     "fetchedAt": "2026-12-14T03:03:54.043Z",
+     "matchScore": 1.0,
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "9pro",
+       "8Pro"
+      ],
+      "storage": "",
+      "size": "",
+      "variant": "Pro",
+      "accessory": true
+     }
+    },
+    {
+     "channel": "tmall",
+     "channelName": "天猫",
+     "title": "绿联 小米手环 定位秒贴膜",
+     "url": "https://www.smzdm.com/p/187280144/",
+     "image": "https://y.zdmimg.com/202612/04/6b128ab1de75e1785.jpg_d320.jpg",
+     "brand": "UGREEN/绿联",
+     "specText": "",
+     "listPrice": null,
+     "price": 16.9,
+     "coupons": [],
+     "shippingFee": null,
+     "sales": null,
+     "reviewCount": null,
+     "goodRate": null,
+     "shopName": "天猫",
+     "shopScore": null,
+     "shipDays": null,
+     "returnsScore": null,
+     "inStock": null,
+     "source": "什么值得买关键词搜索（公开API）",
+     "fetchedAt": "2026-12-14T03:03:54.043Z",
+     "matchScore": 0.45,
+     "spec": {
+      "brand": "小米",
+      "models": [],
+      "storage": "",
+      "size": "",
+      "variant": "",
+      "accessory": true
+     }
+    },
+    {
+     "channel": "jd",
+     "channelName": "京东",
+     "title": "臣颂 小米手环8Pro表带 米兰尼斯表带",
+     "url": "https://www.smzdm.com/p/187274996/",
+     "image": "https://y.zdmimg.com/202601/12/6964de0f044f02459.png_d320.jpg",
+     "brand": "CHENSONG/臣颂",
+     "specText": "",
+     "listPrice": null,
+     "price": 19.9,
+     "coupons": [],
+     "shippingFee": null,
+     "sales": null,
+     "reviewCount": null,
+     "goodRate": null,
+     "shopName": "京东",
+     "shopScore": null,
+     "shipDays": null,
+     "returnsScore": null,
+     "inStock": null,
+     "source": "什么值得买关键词搜索（公开API）",
+     "fetchedAt": "2026-12-14T03:03:54.043Z",
+     "matchScore": 0.725,
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "8Pro"
+      ],
+      "storage": "",
+      "size": "",
+      "variant": "Pro",
+      "accessory": true
+     }
+    },
+    {
+     "channel": "douyin",
+     "channelName": "抖音",
+     "title": "闪魔 适用小米手环11/10保护膜10pro手表膜9pro陶瓷膜微晶软膜",
+     "url": "https://www.smzdm.com/p/187264068/",
+     "image": "",
+     "brand": "SMARTDEVIL/闪魔",
+     "specText": "",
+     "listPrice": null,
+     "price": 12.9,
+     "coupons": [],
+     "shippingFee": null,
+     "sales": null,
+     "reviewCount": null,
+     "goodRate": null,
+     "shopName": "抖音商城",
+     "shopScore": null,
+     "shipDays": null,
+     "returnsScore": null,
+     "inStock": null,
+     "source": "什么值得买关键词搜索（公开API）",
+     "fetchedAt": "2026-12-14T03:03:54.043Z",
+     "matchScore": 0.925,
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "10pro",
+       "9pro"
+      ],
+      "storage": "",
+      "size": "",
+      "variant": "Pro",
+      "accessory": true
+     }
+    },
+    {
+     "channel": "douyin",
+     "channelName": "抖音",
+     "title": "腕宝德 适用小米手环10pro/9pro表带官方同款液态硅胶新品防水红米watch5",
+     "url": "https://www.smzdm.com/p/187115962/",
+     "image": "",
+     "brand": "腕宝德",
+     "specText": "",
+     "listPrice": null,
+     "price": 19.9,
+     "coupons": [],
+     "shippingFee": null,
+     "sales": null,
+     "reviewCount": null,
+     "goodRate": null,
+     "shopName": "抖音商城",
+     "shopScore": null,
+     "shipDays": null,
+     "returnsScore": null,
+     "inStock": null,
+     "source": "什么值得买关键词搜索（公开API）",
+     "fetchedAt": "2026-12-14T03:03:54.043Z",
+     "matchScore": 0.925,
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "10pro",
+       "9pro"
+      ],
+      "storage": "",
+      "size": "",
+      "variant": "Pro",
+      "accessory": true
+     }
+    },
+    {
+     "channel": "douyin",
+     "channelName": "抖音",
+     "title": "世希 适配红米watch6表带watch5/4编织磁吸扣小米手环9Pro手表8Pro腕带",
+     "url": "https://www.smzdm.com/p/187115039/",
+     "image": "",
+     "brand": "世希",
+     "specText": "",
+     "listPrice": null,
+     "price": 21.8,
+     "coupons": [],
+     "shippingFee": null,
+     "sales": null,
+     "reviewCount": null,
+     "goodRate": null,
+     "shopName": "抖音商城",
+     "shopScore": null,
+     "shipDays": null,
+     "returnsScore": null,
+     "inStock": null,
+     "source": "什么值得买关键词搜索（公开API）",
+     "fetchedAt": "2026-12-14T03:03:54.044Z",
+     "matchScore": 1.0,
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "9Pro",
+       "8Pro"
+      ],
+      "storage": "",
+      "size": "",
+      "variant": "Pro",
+      "accessory": true
+     }
+    },
+    {
+     "channel": "douyin",
+     "channelName": "抖音",
+     "title": "适用小米手环9pro充电器8Pro手表充电线磁吸式底座9 8红米4watch5",
+     "url": "https://www.smzdm.com/p/187114814/",
+     "image": "",
+     "brand": "",
+     "specText": "",
+     "listPrice": null,
+     "price": 11.9,
+     "coupons": [],
+     "shippingFee": null,
+     "sales": null,
+     "reviewCount": null,
+     "goodRate": null,
+     "shopName": "抖音商城",
+     "shopScore": null,
+     "shipDays": null,
+     "returnsScore": null,
+     "inStock": null,
+     "source": "什么值得买关键词搜索（公开API）",
+     "fetchedAt": "2026-12-14T03:03:54.045Z",
+     "matchScore": 1.0,
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "9pro",
+       "8Pro"
+      ],
+      "storage": "",
+      "size": "",
+      "variant": "Pro",
+      "accessory": true
+     }
+    },
+    {
+     "channel": "douyin",
+     "channelName": "抖音",
+     "title": "闪魔 适用小米手环11/10保护膜10pro手表膜9pro陶瓷膜微晶软膜",
+     "url": "https://www.smzdm.com/p/187090391/",
+     "image": "",
+     "brand": "SMARTDEVIL/闪魔",
+     "specText": "",
+     "listPrice": null,
+     "price": 12.9,
+     "coupons": [],
+     "shippingFee": null,
+     "sales": null,
+     "reviewCount": null,
+     "goodRate": null,
+     "shopName": "抖音商城",
+     "shopScore": null,
+     "shipDays": null,
+     "returnsScore": null,
+     "inStock": null,
+     "source": "什么值得买关键词搜索（公开API）",
+     "fetchedAt": "2026-12-14T03:03:54.045Z",
+     "matchScore": 0.925,
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "10pro",
+       "9pro"
+      ],
+      "storage": "",
+      "size": "",
+      "variant": "Pro",
+      "accessory": true
+     }
+    }
+   ],
+   "droppedLowMatch": 71,
+   "sources": [
+    {
+     "name": "什么值得买关键词搜索",
+     "status": "ok",
+     "count": 28,
+     "ms": 3146,
+     "note": "公开API，多商城真实好价"
+    },
+    {
+     "name": "苏宁公开搜索",
+     "status": "ok",
+     "count": 0,
+     "ms": 1848,
+     "note": "免登录直连（价格端点 best-effort）"
+    },
+    {
+     "name": "什么值得买/线报酷聚合",
+     "status": "ok",
+     "count": 87,
+     "ms": 6495,
+     "note": "官方开放API聚合，本地关键词过滤"
+    },
+    {
+     "name": "淘宝联盟",
+     "status": "needs_key",
+     "count": 0,
+     "ms": 0,
+     "note": "官方API待配置：TAOBAO_APP_KEY/TAOBAO_APP_SECRET/TAOBAO_ADZONE_ID"
+    },
+    {
+     "name": "京东联盟",
+     "status": "needs_key",
+     "count": 0,
+     "ms": 0,
+     "note": "官方API待配置：JD_UNION_APP_KEY/JD_UNION_APP_SECRET/JD_UNION_SITE_ID"
+    },
+    {
+     "name": "多多进宝",
+     "status": "needs_key",
+     "count": 0,
+     "ms": 0,
+     "note": "官方API待配置：PDD_CLIENT_ID/PDD_CLIENT_SECRET/PDD_PID"
+    }
+   ],
+   "channels": [
+    {
+     "id": "taobao",
+     "name": "淘宝",
+     "status": "needs_key",
+     "officialApi": "淘宝联盟 taobao.tbk.dg.material.optional",
+     "envKeys": [
+      "TAOBAO_APP_KEY",
+      "TAOBAO_APP_SECRET",
+      "TAOBAO_ADZONE_ID"
+     ],
+     "searchUrl": "https://s.taobao.com/search?q={q}",
+     "note": "公开搜索为登录/验证码墙，不直连抓取；配置淘宝联盟 AppKey 后自动升级官方数据。",
+     "configured": false,
+     "missingKeys": [
+      "TAOBAO_APP_KEY",
+      "TAOBAO_APP_SECRET",
+      "TAOBAO_ADZONE_ID"
+     ]
+    },
+    {
+     "id": "tmall",
+     "name": "天猫",
+     "status": "needs_key",
+     "officialApi": "淘宝联盟（天猫商品同库）",
+     "envKeys": [
+      "TAOBAO_APP_KEY",
+      "TAOBAO_APP_SECRET",
+      "TAOBAO_ADZONE_ID"
+     ],
+     "searchUrl": "https://list.tmall.com/search_product.htm?q={q}",
+     "note": "与淘宝同属阿里联盟库，配置后一并升级。",
+     "configured": false,
+     "missingKeys": [
+      "TAOBAO_APP_KEY",
+      "TAOBAO_APP_SECRET",
+      "TAOBAO_ADZONE_ID"
+     ]
+    },
+    {
+     "id": "jd",
+     "name": "京东",
+     "status": "needs_key",
+     "officialApi": "京东联盟 jd.union.open.goods.query",
+     "envKeys": [
+      "JD_UNION_APP_KEY",
+      "JD_UNION_APP_SECRET",
+      "JD_UNION_SITE_ID"
+     ],
+     "searchUrl": "https://search.jd.com/Search?keyword={q}&enc=utf-8",
+     "note": "公开搜索为 JS 壳；已知 SKU 可经 p.3.cn 公开价格端点刷新价（best-effort），关键词搜索走联盟 API。",
+     "configured": false,
+     "missingKeys": [
+      "JD_UNION_APP_KEY",
+      "JD_UNION_APP_SECRET",
+      "JD_UNION_SITE_ID"
+     ]
+    },
+    {
+     "id": "pdd",
+     "name": "拼多多",
+     "status": "needs_key",
+     "officialApi": "多多进宝 pdd.ddk.goods.search",
+     "envKeys": [
+      "PDD_CLIENT_ID",
+      "PDD_CLIENT_SECRET",
+      "PDD_PID"
+     ],
+     "searchUrl": "https://mobile.yangkeduo.com/search_result.html?search_key={q}",
+     "note": "公开搜索为 App/登录墙；配置多多进宝后自动升级官方数据。",
+     "configured": false,
+     "missingKeys": [
+      "PDD_CLIENT_ID",
+      "PDD_CLIENT_SECRET",
+      "PDD_PID"
+     ]
+    },
+    {
+     "id": "douyin",
+     "name": "抖音",
+     "status": "blocked_public",
+     "officialApi": "抖客/抖音电商联盟（邀约制，无公开自助 key 通道）",
+     "envKeys": [],
+     "searchUrl": "https://www.douyin.com/search/{q}?type=general",
+     "note": "公开搜索 JS 壳；经什么值得买商城字段间接覆盖，不直连抓取。",
+     "configured": false,
+     "missingKeys": []
+    },
+    {
+     "id": "suning",
+     "name": "苏宁易购",
+     "status": "live_public",
+     "officialApi": "苏宁公开搜索端点 searchV1Product.do（免登录）",
+     "envKeys": [],
+     "searchUrl": "https://search.suning.com/{q}/",
+     "note": "公开免登录直连搜索元数据（标题/店铺/评论数）；价格端点 2026-12-14 实测部分 SKU 404，补不到价标注待核实。",
+     "configured": false,
+     "missingKeys": []
+    },
+    {
+     "id": "vip",
+     "name": "唯品会",
+     "status": "blocked_public",
+     "officialApi": "唯品会联盟（需合作资质）",
+     "envKeys": [],
+     "searchUrl": "https://category.vip.com/suggest.php?keyword={q}",
+     "note": "公开搜索超时/受限；经什么值得买商城字段间接覆盖。",
+     "configured": false,
+     "missingKeys": []
+    },
+    {
+     "id": "dewu",
+     "name": "得物",
+     "status": "blocked_public",
+     "officialApi": "无公开商品搜索 API",
+     "envKeys": [],
+     "searchUrl": "https://www.dewu.com/search?query={q}",
+     "note": "公开搜索 JS 壳；经聚合源间接覆盖，不直连抓取。",
+     "configured": false,
+     "missingKeys": []
+    },
+    {
+     "id": "amazon",
+     "name": "亚马逊",
+     "status": "blocked_public",
+     "officialApi": "Amazon PA-API（需联盟账号与销量门槛）",
+     "envKeys": [
+      "AMAZON_PA_ACCESS_KEY",
+      "AMAZON_PA_SECRET_KEY",
+      "AMAZON_PA_PARTNER_TAG"
+     ],
+     "searchUrl": "https://www.amazon.com/s?k={q}",
+     "note": "公开搜索验证码墙；配置 PA-API 后可升级（薄适配预留）。",
+     "configured": false,
+     "missingKeys": [
+      "AMAZON_PA_ACCESS_KEY",
+      "AMAZON_PA_SECRET_KEY",
+      "AMAZON_PA_PARTNER_TAG"
+     ]
+    }
+   ],
+   "coverage": {
+    "channelsWithOffers": [
+     "jd",
+     "tmall"
+    ],
+    "channelCount": 2,
+    "offerCount": 9,
+    "groupCount": 2
+   },
+   "disclaimer": "价格为抓取时点价，下单前以平台为准"
+  },
+  {
+   "query": {
+    "raw": "红米K80",
+    "keyword": "红米K80",
+    "url": "",
+    "jdSku": "",
+    "channelHint": ""
+   },
+   "generatedAt": "2026-12-14T03:04:24.590Z",
+   "groups": [
+    {
+     "specKey": "小米|ip68 k80 note14pro|至尊版|16+512GB",
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "Note14Pro",
+       "IP68",
+       "k80"
+      ],
+      "storage": "16+512GB",
+      "size": "",
+      "variant": "至尊版",
+      "accessory": false
+     },
+     "offers": [
+      {
+       "channel": "jd",
+       "channelName": "京东",
+       "title": "小米 MI红米k80至尊版 16GB+512GB 天玑9400+可选新品5G手机Note14Pro IP68防尘防水 5500mAh大电量 子夜黑12GB+512GB",
+       "url": "https://www.smzdm.com/p/187655742/",
+       "image": "",
+       "brand": "Xiaomi/小米",
+       "specText": "",
+       "listPrice": null,
+       "price": 2249.1,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "京东",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:04:04.973Z",
+       "matchScore": 0.75,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "Note14Pro",
+         "IP68",
+         "k80"
+        ],
+        "storage": "16+512GB",
+        "size": "",
+        "variant": "至尊版",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 2249.1,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 2249.1,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 100.0,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 90,
+         "returns": 92.0
+        },
+        "total": 97.0,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "jd",
+       "channelName": "京东",
+       "title": "小米 MI红米k80至尊版 16GB+512GB 天玑9400+可选新品5G手机Note14Pro IP68防尘防水 5500mAh大电量 子夜黑12GB+512GB",
+       "url": "https://www.smzdm.com/p/187475361/",
+       "image": "",
+       "brand": "Xiaomi/小米",
+       "specText": "",
+       "listPrice": null,
+       "price": 2249.1,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "京东",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:04:04.980Z",
+       "matchScore": 0.75,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "Note14Pro",
+         "IP68",
+         "k80"
+        ],
+        "storage": "16+512GB",
+        "size": "",
+        "variant": "至尊版",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 2249.1,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 2249.1,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 100.0,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 90,
+         "returns": 92.0
+        },
+        "total": 97.0,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      }
+     ],
+     "label": "小米 Note14Pro IP68 k80 16+512GB",
+     "recommendation": {
+      "channel": "jd",
+      "channelName": "京东",
+      "landedPrice": 2249.1,
+      "score": 97.0,
+      "title": "小米 MI红米k80至尊版 16GB+512GB 天玑9400+可选新品5G手机Note14Pro IP68防尘防水 5500mAh大电量 子夜黑12GB+512GB",
+      "url": "https://www.smzdm.com/p/187655742/",
+      "reasons": [
+       "到手价最低（¥2249.1）",
+       "强项：价格、发货时效、退货政策",
+       "无数据维度（已降权）：销量、评论与好评率、店铺评分"
+      ],
+      "evidence": [
+       {
+        "channel": "京东",
+        "landedPrice": 2249.1,
+        "score": 97.0,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:04:04.973Z",
+        "url": "https://www.smzdm.com/p/187655742/",
+        "title": "小米 MI红米k80至尊版 16GB+512GB 天玑9400+可选新品5G手机Note14Pro IP68防尘防水 5500mAh大电量 子夜黑12GB+512GB"
+       },
+       {
+        "channel": "京东",
+        "landedPrice": 2249.1,
+        "score": 97.0,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:04:04.980Z",
+        "url": "https://www.smzdm.com/p/187475361/",
+        "title": "小米 MI红米k80至尊版 16GB+512GB 天玑9400+可选新品5G手机Note14Pro IP68防尘防水 5500mAh大电量 子夜黑12GB+512GB"
+       }
+      ],
+      "cheapestChannel": "京东",
+      "cheapestPrice": 2249.1,
+      "note": "价格为抓取时点价，下单前以平台为准"
+     }
+    },
+    {
+     "specKey": "小米|k80|12+256GB",
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "K80"
+      ],
+      "storage": "12+256GB",
+      "size": "",
+      "variant": "",
+      "accessory": false
+     },
+     "offers": [
+      {
+       "channel": "jd",
+       "channelName": "京东",
+       "title": "小米 REDMI 红米 K80 5G手机 12GB+256GB 山峦青 第三代骁龙8",
+       "url": "https://www.smzdm.com/p/187475901/",
+       "image": "",
+       "brand": "Xiaomi/小米",
+       "specText": "",
+       "listPrice": null,
+       "price": 2124.15,
+       "coupons": [
+        {
+         "kind": "shop_coupon",
+         "label": "需用券（金额待核实）",
+         "amount": null,
+         "threshold": null,
+         "expiresAt": null,
+         "verified": false,
+         "source": "什么值得买价格文本",
+         "claimPath": "原文链接进商品页领券（以平台为准）"
+        }
+       ],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "京东",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:04:04.979Z",
+       "matchScore": 0.65,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "K80"
+        ],
+        "storage": "12+256GB",
+        "size": "",
+        "variant": "",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 2124.15,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 2124.15,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shop_coupon",
+          "label": "需用券（金额待核实）",
+          "amount": null,
+          "verified": false,
+          "source": "什么值得买价格文本",
+          "threshold": null,
+          "expiresAt": null,
+          "claimPath": "原文链接进商品页领券（以平台为准）",
+          "note": "金额待核实，不计入"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 100.0,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 90,
+         "returns": 92.0
+        },
+        "total": 97.0,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      }
+     ],
+     "label": "小米 K80 12+256GB",
+     "recommendation": {
+      "channel": "jd",
+      "channelName": "京东",
+      "landedPrice": 2124.15,
+      "score": 97.0,
+      "title": "小米 REDMI 红米 K80 5G手机 12GB+256GB 山峦青 第三代骁龙8",
+      "url": "https://www.smzdm.com/p/187475901/",
+      "reasons": [
+       "到手价最低（¥2124.15）",
+       "强项：价格、发货时效、退货政策",
+       "无数据维度（已降权）：销量、评论与好评率、店铺评分"
+      ],
+      "evidence": [
+       {
+        "channel": "京东",
+        "landedPrice": 2124.15,
+        "score": 97.0,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:04:04.979Z",
+        "url": "https://www.smzdm.com/p/187475901/",
+        "title": "小米 REDMI 红米 K80 5G手机 12GB+256GB 山峦青 第三代骁龙8"
+       }
+      ],
+      "cheapestChannel": "京东",
+      "cheapestPrice": 2124.15,
+      "note": "价格为抓取时点价，下单前以平台为准"
+     }
+    },
+    {
+     "specKey": "小米|k80pro|pro|16+1TB",
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "K80Pro"
+      ],
+      "storage": "16+1TB",
+      "size": "",
+      "variant": "Pro",
+      "accessory": false
+     },
+     "offers": [
+      {
+       "channel": "suning",
+       "channelName": "苏宁易购",
+       "title": "小米REDMI K80 Pro 山峦青 16GB+1TB 骁龙8至尊芯 2K新国屏 120W快充 红米K80 Pro 5G手机\nJY全新国行未拆封",
+       "url": "https://product.suning.com/0071615758/12439055160.html",
+       "image": "https://imgservice1.suning.cn/uimg1/b2c/image/wGSKKINact7DJVEYVmQMIQ.png_400w_400h_4e",
+       "brand": "",
+       "specText": "",
+       "listPrice": null,
+       "price": null,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": 40,
+       "goodRate": null,
+       "shopName": "秋月晨手机专营店",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "苏宁公开搜索（免登录，价格端点待核实）",
+       "fetchedAt": "2026-12-14T03:04:07.078Z",
+       "sku": "12439055160",
+       "shopCode": "0071615758",
+       "matchScore": 0.75,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "K80Pro"
+        ],
+        "storage": "16+1TB",
+        "size": "",
+        "variant": "Pro",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": null,
+        "listPrice": null,
+        "lines": [],
+        "unverifiedSaving": 0.0,
+        "note": "无价格数据，不测算"
+       },
+       "score": {
+        "dims": {
+         "price": null,
+         "sales": null,
+         "reviews": 100.0,
+         "shop": null,
+         "shipping": 82,
+         "returns": 84.0
+        },
+        "total": 90.3,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "suning",
+       "channelName": "苏宁易购",
+       "title": "小米REDMI K80 Pro 玄夜黑 16GB+1TB 骁龙8至尊芯 2K新国屏 120W快充 红米K80 Pro 5G手机\nJY全新国行未拆封",
+       "url": "https://product.suning.com/0071615758/12439055163.html",
+       "image": "https://imgservice1.suning.cn/uimg1/b2c/image/yv-q14vP85GECMuwiWSrDg.png_400w_400h_4e",
+       "brand": "",
+       "specText": "",
+       "listPrice": null,
+       "price": null,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": 40,
+       "goodRate": null,
+       "shopName": "秋月晨手机专营店",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "苏宁公开搜索（免登录，价格端点待核实）",
+       "fetchedAt": "2026-12-14T03:04:07.078Z",
+       "sku": "12439055163",
+       "shopCode": "0071615758",
+       "matchScore": 0.75,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "K80Pro"
+        ],
+        "storage": "16+1TB",
+        "size": "",
+        "variant": "Pro",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": null,
+        "listPrice": null,
+        "lines": [],
+        "unverifiedSaving": 0.0,
+        "note": "无价格数据，不测算"
+       },
+       "score": {
+        "dims": {
+         "price": null,
+         "sales": null,
+         "reviews": 100.0,
+         "shop": null,
+         "shipping": 82,
+         "returns": 84.0
+        },
+        "total": 90.3,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "suning",
+       "channelName": "苏宁易购",
+       "title": "小米REDMI K80 Pro 雪岩白 16GB+1TB 骁龙8至尊芯 2K新国屏 120W快充 红米K80 Pro 5G手机\nJY全新国行未拆封",
+       "url": "https://product.suning.com/0071615758/12439055166.html",
+       "image": "https://imgservice1.suning.cn/uimg1/b2c/image/J79RYuzlI7QqdtvPyYxn4g.png_400w_400h_4e",
+       "brand": "",
+       "specText": "",
+       "listPrice": null,
+       "price": null,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": 40,
+       "goodRate": null,
+       "shopName": "秋月晨手机专营店",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "苏宁公开搜索（免登录，价格端点待核实）",
+       "fetchedAt": "2026-12-14T03:04:07.078Z",
+       "sku": "12439055166",
+       "shopCode": "0071615758",
+       "matchScore": 0.75,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "K80Pro"
+        ],
+        "storage": "16+1TB",
+        "size": "",
+        "variant": "Pro",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": null,
+        "listPrice": null,
+        "lines": [],
+        "unverifiedSaving": 0.0,
+        "note": "无价格数据，不测算"
+       },
+       "score": {
+        "dims": {
+         "price": null,
+         "sales": null,
+         "reviews": 100.0,
+         "shop": null,
+         "shipping": 82,
+         "returns": 84.0
+        },
+        "total": 90.3,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "suning",
+       "channelName": "苏宁易购",
+       "title": "[全新]小米REDMI K80 Pro 冠军版 深灰 16GB+1TB 骁龙8至尊芯 2K新国屏 120W 红米K80\n在售商品均为全新未激活 请放心购买！",
+       "url": "https://product.suning.com/0071657749/12452242187.html",
+       "image": "https://imgservice1.suning.cn/uimg1/b2c/image/dOhC02fuU_WdwMvhaYKC6w.jpg_400w_400h_4e",
+       "brand": "",
+       "specText": "",
+       "listPrice": null,
+       "price": null,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": 10,
+       "goodRate": null,
+       "shopName": "钧沣达3C数码专营店",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "苏宁公开搜索（免登录，价格端点待核实）",
+       "fetchedAt": "2026-12-14T03:04:07.079Z",
+       "sku": "12452242187",
+       "shopCode": "0071657749",
+       "matchScore": 0.75,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "K80Pro"
+        ],
+        "storage": "16+1TB",
+        "size": "",
+        "variant": "Pro",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": null,
+        "listPrice": null,
+        "lines": [],
+        "unverifiedSaving": 0.0,
+        "note": "无价格数据，不测算"
+       },
+       "score": {
+        "dims": {
+         "price": null,
+         "sales": null,
+         "reviews": 25.0,
+         "shop": null,
+         "shipping": 82,
+         "returns": 84.0
+        },
+        "total": 58.1,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "suning",
+       "channelName": "苏宁易购",
+       "title": "[全新]小米REDMI K80 Pro 冠军版 绿色 16GB+1TB 骁龙8至尊芯 2K新国屏 120W 红米K80\n在售商品均为全新未激活 请放心购买！",
+       "url": "https://product.suning.com/0071657749/12452242188.html",
+       "image": "https://imgservice1.suning.cn/uimg1/b2c/image/eH9fOHmC7-zmSKuVVdeGow.jpg_400w_400h_4e",
+       "brand": "",
+       "specText": "",
+       "listPrice": null,
+       "price": null,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": 10,
+       "goodRate": null,
+       "shopName": "钧沣达3C数码专营店",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "苏宁公开搜索（免登录，价格端点待核实）",
+       "fetchedAt": "2026-12-14T03:04:07.079Z",
+       "sku": "12452242188",
+       "shopCode": "0071657749",
+       "matchScore": 0.75,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "K80Pro"
+        ],
+        "storage": "16+1TB",
+        "size": "",
+        "variant": "Pro",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": null,
+        "listPrice": null,
+        "lines": [],
+        "unverifiedSaving": 0.0,
+        "note": "无价格数据，不测算"
+       },
+       "score": {
+        "dims": {
+         "price": null,
+         "sales": null,
+         "reviews": 25.0,
+         "shop": null,
+         "shipping": 82,
+         "returns": 84.0
+        },
+        "total": 58.1,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "suning",
+       "channelName": "苏宁易购",
+       "title": "[全新]小米REDMI K80 Pro 山峦青 16GB+1TB 骁龙8至尊芯 2K新国屏 120W 红米K80 Pro\n在售商品均为全新未激活 请放心购买！",
+       "url": "https://product.suning.com/0071657749/12452242191.html",
+       "image": "https://imgservice1.suning.cn/uimg1/b2c/image/oop-KWQeLjakWhzt778-cg.jpg_400w_400h_4e",
+       "brand": "",
+       "specText": "",
+       "listPrice": null,
+       "price": null,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": 10,
+       "goodRate": null,
+       "shopName": "钧沣达3C数码专营店",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "苏宁公开搜索（免登录，价格端点待核实）",
+       "fetchedAt": "2026-12-14T03:04:07.080Z",
+       "sku": "12452242191",
+       "shopCode": "0071657749",
+       "matchScore": 0.75,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "K80Pro"
+        ],
+        "storage": "16+1TB",
+        "size": "",
+        "variant": "Pro",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": null,
+        "listPrice": null,
+        "lines": [],
+        "unverifiedSaving": 0.0,
+        "note": "无价格数据，不测算"
+       },
+       "score": {
+        "dims": {
+         "price": null,
+         "sales": null,
+         "reviews": 25.0,
+         "shop": null,
+         "shipping": 82,
+         "returns": 84.0
+        },
+        "total": 58.1,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      }
+     ],
+     "label": "小米 K80Pro 16+1TB",
+     "recommendation": null
+    },
+    {
+     "specKey": "小米|k80pro|pro|12+512GB",
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "K80Pro"
+      ],
+      "storage": "12+512GB",
+      "size": "",
+      "variant": "Pro",
+      "accessory": false
+     },
+     "offers": [
+      {
+       "channel": "suning",
+       "channelName": "苏宁易购",
+       "title": "小米REDMI K80 Pro 山峦青 12GB+512GB 骁龙8至尊芯 2K新国屏 120W快充 红米K80 Pro 5G手机\nJY全新国行未拆封",
+       "url": "https://product.suning.com/0071615758/12438991986.html",
+       "image": "https://imgservice1.suning.cn/uimg1/b2c/image/jTh8ui4LWikCUS_0ITt-Hg.png_400w_400h_4e",
+       "brand": "",
+       "specText": "",
+       "listPrice": null,
+       "price": null,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": 40,
+       "goodRate": null,
+       "shopName": "秋月晨手机专营店",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "苏宁公开搜索（免登录，价格端点待核实）",
+       "fetchedAt": "2026-12-14T03:04:07.074Z",
+       "sku": "12438991986",
+       "shopCode": "0071615758",
+       "matchScore": 0.75,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "K80Pro"
+        ],
+        "storage": "12+512GB",
+        "size": "",
+        "variant": "Pro",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": null,
+        "listPrice": null,
+        "lines": [],
+        "unverifiedSaving": 0.0,
+        "note": "无价格数据，不测算"
+       },
+       "score": {
+        "dims": {
+         "price": null,
+         "sales": null,
+         "reviews": 100.0,
+         "shop": null,
+         "shipping": 82,
+         "returns": 84.0
+        },
+        "total": 90.3,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "suning",
+       "channelName": "苏宁易购",
+       "title": "小米REDMI K80 Pro 玄夜黑 12GB+512GB 骁龙8至尊芯 2K新国屏 120W快充 红米K80 Pro 5G手机\nJY全新国行未拆封",
+       "url": "https://product.suning.com/0071615758/12438991987.html",
+       "image": "https://imgservice1.suning.cn/uimg1/b2c/image/H_v6hF46sgo2uhoGyQXw8g.png_400w_400h_4e",
+       "brand": "",
+       "specText": "",
+       "listPrice": null,
+       "price": null,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": 40,
+       "goodRate": null,
+       "shopName": "秋月晨手机专营店",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "苏宁公开搜索（免登录，价格端点待核实）",
+       "fetchedAt": "2026-12-14T03:04:07.077Z",
+       "sku": "12438991987",
+       "shopCode": "0071615758",
+       "matchScore": 0.75,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "K80Pro"
+        ],
+        "storage": "12+512GB",
+        "size": "",
+        "variant": "Pro",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": null,
+        "listPrice": null,
+        "lines": [],
+        "unverifiedSaving": 0.0,
+        "note": "无价格数据，不测算"
+       },
+       "score": {
+        "dims": {
+         "price": null,
+         "sales": null,
+         "reviews": 100.0,
+         "shop": null,
+         "shipping": 82,
+         "returns": 84.0
+        },
+        "total": 90.3,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "suning",
+       "channelName": "苏宁易购",
+       "title": "[全新]小米REDMI K80 Pro 雪岩白 12GB+512GB 骁龙8至尊芯 2K新国屏 120W 红米K80 P\n在售商品均为全新未激活 请放心购买！",
+       "url": "https://product.suning.com/0071657749/12452242198.html",
+       "image": "https://imgservice1.suning.cn/uimg1/b2c/image/6G5XdCI2v6TfS6VFfEAmvQ.jpg_400w_400h_4e",
+       "brand": "",
+       "specText": "",
+       "listPrice": null,
+       "price": null,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": 10,
+       "goodRate": null,
+       "shopName": "钧沣达3C数码专营店",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "苏宁公开搜索（免登录，价格端点待核实）",
+       "fetchedAt": "2026-12-14T03:04:07.073Z",
+       "sku": "12452242198",
+       "shopCode": "0071657749",
+       "matchScore": 0.75,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "K80Pro"
+        ],
+        "storage": "12+512GB",
+        "size": "",
+        "variant": "Pro",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": null,
+        "listPrice": null,
+        "lines": [],
+        "unverifiedSaving": 0.0,
+        "note": "无价格数据，不测算"
+       },
+       "score": {
+        "dims": {
+         "price": null,
+         "sales": null,
+         "reviews": 25.0,
+         "shop": null,
+         "shipping": 82,
+         "returns": 84.0
+        },
+        "total": 58.1,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "suning",
+       "channelName": "苏宁易购",
+       "title": "[全新]小米REDMI K80 Pro 山峦青 12GB+512GB 骁龙8至尊芯 2K新国屏 120W 红米K80 P\n在售商品均为全新未激活 请放心购买！",
+       "url": "https://product.suning.com/0071657749/12452242190.html",
+       "image": "https://imgservice1.suning.cn/uimg1/b2c/image/Ls00IhdsoO9Es5_WboXwwA.jpg_400w_400h_4e",
+       "brand": "",
+       "specText": "",
+       "listPrice": null,
+       "price": null,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": 10,
+       "goodRate": null,
+       "shopName": "钧沣达3C数码专营店",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "苏宁公开搜索（免登录，价格端点待核实）",
+       "fetchedAt": "2026-12-14T03:04:07.080Z",
+       "sku": "12452242190",
+       "shopCode": "0071657749",
+       "matchScore": 0.75,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "K80Pro"
+        ],
+        "storage": "12+512GB",
+        "size": "",
+        "variant": "Pro",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": null,
+        "listPrice": null,
+        "lines": [],
+        "unverifiedSaving": 0.0,
+        "note": "无价格数据，不测算"
+       },
+       "score": {
+        "dims": {
+         "price": null,
+         "sales": null,
+         "reviews": 25.0,
+         "shop": null,
+         "shipping": 82,
+         "returns": 84.0
+        },
+        "total": 58.1,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      }
+     ],
+     "label": "小米 K80Pro 12+512GB",
+     "recommendation": null
+    },
+    {
+     "specKey": "小米|k80pro|pro|12+256GB",
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "K80Pro"
+      ],
+      "storage": "12+256GB",
+      "size": "",
+      "variant": "Pro",
+      "accessory": false
+     },
+     "offers": [
+      {
+       "channel": "suning",
+       "channelName": "苏宁易购",
+       "title": "小米REDMI K80 Pro 雪岩白 12GB+256GB 骁龙8至尊芯 2K新国屏 120W快充 红米K80 Pro 5G手机\nML全新国行未拆封",
+       "url": "https://product.suning.com/0071615758/12439053430.html",
+       "image": "https://imgservice1.suning.cn/uimg1/b2c/image/Pw5LGwgG6kvKrD9a3VsIjQ.png_400w_400h_4e",
+       "brand": "",
+       "specText": "",
+       "listPrice": null,
+       "price": null,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": 40,
+       "goodRate": null,
+       "shopName": "秋月晨手机专营店",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "苏宁公开搜索（免登录，价格端点待核实）",
+       "fetchedAt": "2026-12-14T03:04:07.077Z",
+       "sku": "12439053430",
+       "shopCode": "0071615758",
+       "matchScore": 0.75,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "K80Pro"
+        ],
+        "storage": "12+256GB",
+        "size": "",
+        "variant": "Pro",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": null,
+        "listPrice": null,
+        "lines": [],
+        "unverifiedSaving": 0.0,
+        "note": "无价格数据，不测算"
+       },
+       "score": {
+        "dims": {
+         "price": null,
+         "sales": null,
+         "reviews": 100.0,
+         "shop": null,
+         "shipping": 82,
+         "returns": 84.0
+        },
+        "total": 90.3,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "suning",
+       "channelName": "苏宁易购",
+       "title": "[全新]小米REDMI K80 Pro 山峦青 12GB+256GB 骁龙8至尊芯 2K新国屏 120W 红米K80 P\n在售商品均为全新未激活 请放心购买！",
+       "url": "https://product.suning.com/0071657749/12452242189.html",
+       "image": "https://imgservice1.suning.cn/uimg1/b2c/image/etd6w0l2XafdxxpLH62uJA.jpg_400w_400h_4e",
+       "brand": "",
+       "specText": "",
+       "listPrice": null,
+       "price": null,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": 10,
+       "goodRate": null,
+       "shopName": "钧沣达3C数码专营店",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "苏宁公开搜索（免登录，价格端点待核实）",
+       "fetchedAt": "2026-12-14T03:04:07.079Z",
+       "sku": "12452242189",
+       "shopCode": "0071657749",
+       "matchScore": 0.75,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "K80Pro"
+        ],
+        "storage": "12+256GB",
+        "size": "",
+        "variant": "Pro",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": null,
+        "listPrice": null,
+        "lines": [],
+        "unverifiedSaving": 0.0,
+        "note": "无价格数据，不测算"
+       },
+       "score": {
+        "dims": {
+         "price": null,
+         "sales": null,
+         "reviews": 25.0,
+         "shop": null,
+         "shipping": 82,
+         "returns": 84.0
+        },
+        "total": 58.1,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "suning",
+       "channelName": "苏宁易购",
+       "title": "[全新]小米REDMI K80 Pro 玄夜黑 12GB+256GB 骁龙8至尊芯 2K新国屏 120W 红米K80 P\n在售商品均为全新未激活 请放心购买！",
+       "url": "https://product.suning.com/0071657749/12452242193.html",
+       "image": "https://imgservice1.suning.cn/uimg1/b2c/image/E1nmzZ_OE4BcXJsnBkPhLw.jpg_400w_400h_4e",
+       "brand": "",
+       "specText": "",
+       "listPrice": null,
+       "price": null,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": 10,
+       "goodRate": null,
+       "shopName": "钧沣达3C数码专营店",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "苏宁公开搜索（免登录，价格端点待核实）",
+       "fetchedAt": "2026-12-14T03:04:07.081Z",
+       "sku": "12452242193",
+       "shopCode": "0071657749",
+       "matchScore": 0.75,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "K80Pro"
+        ],
+        "storage": "12+256GB",
+        "size": "",
+        "variant": "Pro",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": null,
+        "listPrice": null,
+        "lines": [],
+        "unverifiedSaving": 0.0,
+        "note": "无价格数据，不测算"
+       },
+       "score": {
+        "dims": {
+         "price": null,
+         "sales": null,
+         "reviews": 25.0,
+         "shop": null,
+         "shipping": 82,
+         "returns": 84.0
+        },
+        "total": 58.1,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      }
+     ],
+     "label": "小米 K80Pro 12+256GB",
+     "recommendation": null
+    },
+    {
+     "specKey": "小米|k80|16+1TB",
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "K80"
+      ],
+      "storage": "16+1TB",
+      "size": "",
+      "variant": "",
+      "accessory": false
+     },
+     "offers": [
+      {
+       "channel": "suning",
+       "channelName": "苏宁易购",
+       "title": "小米REDMI K80 雪岩白 16GB+1TB 第三代骁龙8芯 2K新国屏 6550mAh电池 90W快充 红米K80 5G手机\nJY全新国行未拆封",
+       "url": "https://product.suning.com/0071615758/12441021180.html",
+       "image": "https://imgservice1.suning.cn/uimg1/b2c/image/dgd_0KR7cS_j-dFSjtQa5w.png_400w_400h_4e",
+       "brand": "",
+       "specText": "",
+       "listPrice": null,
+       "price": null,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": 40,
+       "goodRate": null,
+       "shopName": "秋月晨手机专营店",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "苏宁公开搜索（免登录，价格端点待核实）",
+       "fetchedAt": "2026-12-14T03:04:07.070Z",
+       "sku": "12441021180",
+       "shopCode": "0071615758",
+       "matchScore": 1.0,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "K80"
+        ],
+        "storage": "16+1TB",
+        "size": "",
+        "variant": "",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": null,
+        "listPrice": null,
+        "lines": [],
+        "unverifiedSaving": 0.0,
+        "note": "无价格数据，不测算"
+       },
+       "score": {
+        "dims": {
+         "price": null,
+         "sales": null,
+         "reviews": 100.0,
+         "shop": null,
+         "shipping": 82,
+         "returns": 84.0
+        },
+        "total": 90.3,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "suning",
+       "channelName": "苏宁易购",
+       "title": "小米REDMI K80 汐月蓝 16GB+1TB 第三代骁龙8芯 2K新国屏 6550mAh电池 90W快充 红米K80 5G手机\nJY全新国行未拆封",
+       "url": "https://product.suning.com/0071615758/12441021186.html",
+       "image": "https://imgservice1.suning.cn/uimg1/b2c/image/fcQKa0bYEdEwn_rU7Ha5eg.png_400w_400h_4e",
+       "brand": "",
+       "specText": "",
+       "listPrice": null,
+       "price": null,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": 40,
+       "goodRate": null,
+       "shopName": "秋月晨手机专营店",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "苏宁公开搜索（免登录，价格端点待核实）",
+       "fetchedAt": "2026-12-14T03:04:07.072Z",
+       "sku": "12441021186",
+       "shopCode": "0071615758",
+       "matchScore": 1.0,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "K80"
+        ],
+        "storage": "16+1TB",
+        "size": "",
+        "variant": "",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": null,
+        "listPrice": null,
+        "lines": [],
+        "unverifiedSaving": 0.0,
+        "note": "无价格数据，不测算"
+       },
+       "score": {
+        "dims": {
+         "price": null,
+         "sales": null,
+         "reviews": 100.0,
+         "shop": null,
+         "shipping": 82,
+         "returns": 84.0
+        },
+        "total": 90.3,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      }
+     ],
+     "label": "小米 K80 16+1TB",
+     "recommendation": null
+    },
+    {
+     "specKey": "小米|k80pro|pro|16+512GB",
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "K80Pro"
+      ],
+      "storage": "16+512GB",
+      "size": "",
+      "variant": "Pro",
+      "accessory": false
+     },
+     "offers": [
+      {
+       "channel": "suning",
+       "channelName": "苏宁易购",
+       "title": "小米REDMI K80 Pro 玄夜黑 16GB+512GB 骁龙8至尊芯 2K新国屏 120W快充 红米K80 Pro 5G手机\nJYML全新国行未拆封",
+       "url": "https://product.suning.com/0071615758/12438991991.html",
+       "image": "https://imgservice1.suning.cn/uimg1/b2c/image/QN7Gk85M-h5JLHVnR70VnA.png_400w_400h_4e",
+       "brand": "",
+       "specText": "",
+       "listPrice": null,
+       "price": null,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": 40,
+       "goodRate": null,
+       "shopName": "秋月晨手机专营店",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "苏宁公开搜索（免登录，价格端点待核实）",
+       "fetchedAt": "2026-12-14T03:04:07.077Z",
+       "sku": "12438991991",
+       "shopCode": "0071615758",
+       "matchScore": 0.75,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "K80Pro"
+        ],
+        "storage": "16+512GB",
+        "size": "",
+        "variant": "Pro",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": null,
+        "listPrice": null,
+        "lines": [],
+        "unverifiedSaving": 0.0,
+        "note": "无价格数据，不测算"
+       },
+       "score": {
+        "dims": {
+         "price": null,
+         "sales": null,
+         "reviews": 100.0,
+         "shop": null,
+         "shipping": 82,
+         "returns": 84.0
+        },
+        "total": 90.3,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "suning",
+       "channelName": "苏宁易购",
+       "title": "[全新]小米REDMI K80 Pro 山峦青 16GB+512GB 骁龙8至尊芯 2K新国屏 120W 红米K80 P\n在售商品均为全新未激活 请放心购买！",
+       "url": "https://product.suning.com/0071657749/12452242192.html",
+       "image": "https://imgservice1.suning.cn/uimg1/b2c/image/FDruSIQVDBD5TfvTUvPKWw.jpg_400w_400h_4e",
+       "brand": "",
+       "specText": "",
+       "listPrice": null,
+       "price": null,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": 10,
+       "goodRate": null,
+       "shopName": "钧沣达3C数码专营店",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "苏宁公开搜索（免登录，价格端点待核实）",
+       "fetchedAt": "2026-12-14T03:04:07.081Z",
+       "sku": "12452242192",
+       "shopCode": "0071657749",
+       "matchScore": 0.75,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "K80Pro"
+        ],
+        "storage": "16+512GB",
+        "size": "",
+        "variant": "Pro",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": null,
+        "listPrice": null,
+        "lines": [],
+        "unverifiedSaving": 0.0,
+        "note": "无价格数据，不测算"
+       },
+       "score": {
+        "dims": {
+         "price": null,
+         "sales": null,
+         "reviews": 25.0,
+         "shop": null,
+         "shipping": 82,
+         "returns": 84.0
+        },
+        "total": 58.1,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      }
+     ],
+     "label": "小米 K80Pro 16+512GB",
+     "recommendation": null
+    },
+    {
+     "specKey": "小米|k80|至尊版|16+512GB",
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "K80"
+      ],
+      "storage": "16+512GB",
+      "size": "",
+      "variant": "至尊版",
+      "accessory": false
+     },
+     "offers": [
+      {
+       "channel": "suning",
+       "channelName": "苏宁易购",
+       "title": "小米 Redmi 红米K80至尊版 16GB+512GB 砂岩灰 天玑9400+ 7410mAh大电池 游戏电竞红米5G手机\n全新正品行货，全国联保",
+       "url": "https://product.suning.com/0071003528/12446974482.html",
+       "image": "https://imgservice1.suning.cn/uimg1/b2c/image/H7T1n1I3QNYaO4JGHrs_Yw.jpg_400w_400h_4e",
+       "brand": "",
+       "specText": "",
+       "listPrice": null,
+       "price": null,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": 0,
+       "goodRate": null,
+       "shopName": "博远手机专营店",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "苏宁公开搜索（免登录，价格端点待核实）",
+       "fetchedAt": "2026-12-14T03:04:07.079Z",
+       "sku": "12446974482",
+       "shopCode": "0071003528",
+       "matchScore": 0.75,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "K80"
+        ],
+        "storage": "16+512GB",
+        "size": "",
+        "variant": "至尊版",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": null,
+        "listPrice": null,
+        "lines": [],
+        "unverifiedSaving": 0.0,
+        "note": "无价格数据，不测算"
+       },
+       "score": {
+        "dims": {
+         "price": null,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 82,
+         "returns": 84.0
+        },
+        "total": 83.0,
+        "coverage": 0.33,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "suning",
+       "channelName": "苏宁易购",
+       "title": "小米 Redmi 红米K80至尊版 16GB+512GB 月岩白 天玑9400+ 7410mAh大电池 游戏电竞红米5G手机\n全新正品行货，全国联保",
+       "url": "https://product.suning.com/0071003528/12446974483.html",
+       "image": "https://imgservice1.suning.cn/uimg1/b2c/image/mIrfAVCWpXfP7n-gMT5uJQ.jpg_400w_400h_4e",
+       "brand": "",
+       "specText": "",
+       "listPrice": null,
+       "price": null,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": 0,
+       "goodRate": null,
+       "shopName": "博远手机专营店",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "苏宁公开搜索（免登录，价格端点待核实）",
+       "fetchedAt": "2026-12-14T03:04:07.079Z",
+       "sku": "12446974483",
+       "shopCode": "0071003528",
+       "matchScore": 0.75,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "K80"
+        ],
+        "storage": "16+512GB",
+        "size": "",
+        "variant": "至尊版",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": null,
+        "listPrice": null,
+        "lines": [],
+        "unverifiedSaving": 0.0,
+        "note": "无价格数据，不测算"
+       },
+       "score": {
+        "dims": {
+         "price": null,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 82,
+         "returns": 84.0
+        },
+        "total": 83.0,
+        "coverage": 0.33,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      }
+     ],
+     "label": "小米 K80 16+512GB",
+     "recommendation": null
+    },
+    {
+     "specKey": "小米|k80|至尊版|12+256GB",
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "K80"
+      ],
+      "storage": "12+256GB",
+      "size": "",
+      "variant": "至尊版",
+      "accessory": false
+     },
+     "offers": [
+      {
+       "channel": "suning",
+       "channelName": "苏宁易购",
+       "title": "小米 Redmi 红米K80至尊版 12GB+256GB 月岩白 天玑9400+ 7410mAh大电池 游戏电竞红米5G手机\n全新正品行货，全国联保",
+       "url": "https://product.suning.com/0071003528/12446974662.html",
+       "image": "https://imgservice3.suning.cn/uimg1/b2c/image/UuVY45-69f4xmZHm8UzgOw.jpg_400w_400h_4e",
+       "brand": "",
+       "specText": "",
+       "listPrice": null,
+       "price": null,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": 0,
+       "goodRate": null,
+       "shopName": "博远手机专营店",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "苏宁公开搜索（免登录，价格端点待核实）",
+       "fetchedAt": "2026-12-14T03:04:07.079Z",
+       "sku": "12446974662",
+       "shopCode": "0071003528",
+       "matchScore": 0.75,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "K80"
+        ],
+        "storage": "12+256GB",
+        "size": "",
+        "variant": "至尊版",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": null,
+        "listPrice": null,
+        "lines": [],
+        "unverifiedSaving": 0.0,
+        "note": "无价格数据，不测算"
+       },
+       "score": {
+        "dims": {
+         "price": null,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 82,
+         "returns": 84.0
+        },
+        "total": 83.0,
+        "coverage": 0.33,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "suning",
+       "channelName": "苏宁易购",
+       "title": "小米 Redmi 红米K80至尊版 12GB+256GB 云杉绿 天玑9400+ 7410mAh大电池 游戏电竞红米5G手机\n全新正品行货，全国联保",
+       "url": "https://product.suning.com/0071003528/12446974665.html",
+       "image": "https://imgservice2.suning.cn/uimg1/b2c/image/t0no3jGpfSCGcy13YlloTw.jpg_400w_400h_4e",
+       "brand": "",
+       "specText": "",
+       "listPrice": null,
+       "price": null,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": 0,
+       "goodRate": null,
+       "shopName": "博远手机专营店",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "苏宁公开搜索（免登录，价格端点待核实）",
+       "fetchedAt": "2026-12-14T03:04:07.079Z",
+       "sku": "12446974665",
+       "shopCode": "0071003528",
+       "matchScore": 0.75,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "K80"
+        ],
+        "storage": "12+256GB",
+        "size": "",
+        "variant": "至尊版",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": null,
+        "listPrice": null,
+        "lines": [],
+        "unverifiedSaving": 0.0,
+        "note": "无价格数据，不测算"
+       },
+       "score": {
+        "dims": {
+         "price": null,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 82,
+         "returns": 84.0
+        },
+        "total": 83.0,
+        "coverage": 0.33,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      }
+     ],
+     "label": "小米 K80 12+256GB",
+     "recommendation": null
+    },
+    {
+     "specKey": "小米|k80|16+256GB",
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "K80"
+      ],
+      "storage": "16+256GB",
+      "size": "",
+      "variant": "",
+      "accessory": false
+     },
+     "offers": [
+      {
+       "channel": "suning",
+       "channelName": "苏宁易购",
+       "title": "小米REDMI K80 雪岩白 16GB+256GB 第三代骁龙8芯 2K新国屏 6550mAh电池 90W快充 红米K80 5G手机\nJY全新国行未拆封",
+       "url": "https://product.suning.com/0071615758/12441021181.html",
+       "image": "https://imgservice1.suning.cn/uimg1/b2c/image/F8km7_26Iim6xuaeNasu1g.png_400w_400h_4e",
+       "brand": "",
+       "specText": "",
+       "listPrice": null,
+       "price": null,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": 40,
+       "goodRate": null,
+       "shopName": "秋月晨手机专营店",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "苏宁公开搜索（免登录，价格端点待核实）",
+       "fetchedAt": "2026-12-14T03:04:07.072Z",
+       "sku": "12441021181",
+       "shopCode": "0071615758",
+       "matchScore": 1.0,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "K80"
+        ],
+        "storage": "16+256GB",
+        "size": "",
+        "variant": "",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": null,
+        "listPrice": null,
+        "lines": [],
+        "unverifiedSaving": 0.0,
+        "note": "无价格数据，不测算"
+       },
+       "score": {
+        "dims": {
+         "price": null,
+         "sales": null,
+         "reviews": 100.0,
+         "shop": null,
+         "shipping": 82,
+         "returns": 84.0
+        },
+        "total": 90.3,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      }
+     ],
+     "label": "小米 K80 16+256GB",
+     "recommendation": null
+    },
+    {
+     "specKey": "小米|k80|16+512GB",
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "K80"
+      ],
+      "storage": "16+512GB",
+      "size": "",
+      "variant": "",
+      "accessory": false
+     },
+     "offers": [
+      {
+       "channel": "suning",
+       "channelName": "苏宁易购",
+       "title": "小米REDMI K80 雪岩白 16GB+512GB 第三代骁龙8芯 2K新国屏 6550mAh电池 90W快充 红米K80 5G手机\nJY全新国行未拆封",
+       "url": "https://product.suning.com/0071615758/12441021182.html",
+       "image": "https://imgservice1.suning.cn/uimg1/b2c/image/mag_ZA2HSdPDm4pYg8jQCA.png_400w_400h_4e",
+       "brand": "",
+       "specText": "",
+       "listPrice": null,
+       "price": null,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": 40,
+       "goodRate": null,
+       "shopName": "秋月晨手机专营店",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "苏宁公开搜索（免登录，价格端点待核实）",
+       "fetchedAt": "2026-12-14T03:04:07.072Z",
+       "sku": "12441021182",
+       "shopCode": "0071615758",
+       "matchScore": 1.0,
+       "spec": {
+        "brand": "小米",
+        "models": [
+         "K80"
+        ],
+        "storage": "16+512GB",
+        "size": "",
+        "variant": "",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": null,
+        "listPrice": null,
+        "lines": [],
+        "unverifiedSaving": 0.0,
+        "note": "无价格数据，不测算"
+       },
+       "score": {
+        "dims": {
+         "price": null,
+         "sales": null,
+         "reviews": 100.0,
+         "shop": null,
+         "shipping": 82,
+         "returns": 84.0
+        },
+        "total": 90.3,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      }
+     ],
+     "label": "小米 K80 16+512GB",
+     "recommendation": null
+    }
+   ],
+   "accessories": [
+    {
+     "channel": "tmall",
+     "channelName": "天猫",
+     "title": "移动端：套天下 适用小米14钢化膜13/15红米k80k90手机k70膜note13pro全屏17/turbo5至尊turbo4版k60无18pro尘10仓s贴e",
+     "url": "https://www.smzdm.com/p/187708230/",
+     "image": "",
+     "brand": "套天下",
+     "specText": "",
+     "listPrice": null,
+     "price": 6.9,
+     "coupons": [],
+     "shippingFee": null,
+     "sales": null,
+     "reviewCount": null,
+     "goodRate": null,
+     "shopName": "天猫精选",
+     "shopScore": null,
+     "shipDays": null,
+     "returnsScore": null,
+     "inStock": null,
+     "source": "什么值得买关键词搜索（公开API）",
+     "fetchedAt": "2026-12-14T03:04:04.973Z",
+     "matchScore": 0.75,
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "note13pro",
+       "18pro",
+       "k70"
+      ],
+      "storage": "",
+      "size": "",
+      "variant": "Pro",
+      "accessory": true
+     }
+    },
+    {
+     "channel": "tmall",
+     "channelName": "天猫",
+     "title": "移动端：易选 液态硅胶耐脏适用红米k80手机壳新款k90至尊k100/PRO果冻Note17防摔K100小米17T纯色Turbo5男4女15软壳18Pro",
+     "url": "https://www.smzdm.com/p/187594678/",
+     "image": "",
+     "brand": "易选",
+     "specText": "",
+     "listPrice": null,
+     "price": 14.7,
+     "coupons": [],
+     "shippingFee": null,
+     "sales": null,
+     "reviewCount": null,
+     "goodRate": null,
+     "shopName": "天猫精选",
+     "shopScore": null,
+     "shipDays": null,
+     "returnsScore": null,
+     "inStock": null,
+     "source": "什么值得买关键词搜索（公开API）",
+     "fetchedAt": "2026-12-14T03:04:04.974Z",
+     "matchScore": 0.75,
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "Note17",
+       "18Pro",
+       "k100"
+      ],
+      "storage": "",
+      "size": "",
+      "variant": "Pro",
+      "accessory": true
+     }
+    },
+    {
+     "channel": "tmall",
+     "channelName": "天猫",
+     "title": "车虫 适用小米18promax防窥钢化膜17ultra红米k100k90至尊版防窥膜note15Pro手机14新款13turbo5max4防偷窥k80",
+     "url": "https://www.smzdm.com/p/187594637/",
+     "image": "",
+     "brand": "车虫",
+     "specText": "",
+     "listPrice": null,
+     "price": 15.9,
+     "coupons": [],
+     "shippingFee": null,
+     "sales": null,
+     "reviewCount": null,
+     "goodRate": null,
+     "shopName": "天猫精选",
+     "shopScore": null,
+     "shipDays": null,
+     "returnsScore": null,
+     "inStock": null,
+     "source": "什么值得买关键词搜索（公开API）",
+     "fetchedAt": "2026-12-14T03:04:04.974Z",
+     "matchScore": 0.488,
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "note15Pro",
+       "17ultra",
+       "k80"
+      ],
+      "storage": "",
+      "size": "",
+      "variant": "至尊版",
+      "accessory": true
+     }
+    },
+    {
+     "channel": "tmall",
+     "channelName": "天猫",
+     "title": "移动端：Nshi 适用小米Type-c数据线120w快充15/14/13/12专用红米6a原装k50/K60/K70/K80加长手机正品typc90w充电线67W",
+     "url": "https://www.smzdm.com/p/187593927/",
+     "image": "",
+     "brand": "Nshi/能适",
+     "specText": "",
+     "listPrice": null,
+     "price": 18.74,
+     "coupons": [],
+     "shippingFee": null,
+     "sales": null,
+     "reviewCount": null,
+     "goodRate": null,
+     "shopName": "天猫精选",
+     "shopScore": null,
+     "shipDays": null,
+     "returnsScore": null,
+     "inStock": null,
+     "source": "什么值得买关键词搜索（公开API）",
+     "fetchedAt": "2026-12-14T03:04:04.975Z",
+     "matchScore": 0.45,
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "typc90w",
+       "k50",
+       "K60"
+      ],
+      "storage": "",
+      "size": "",
+      "variant": "",
+      "accessory": true
+     }
+    },
+    {
+     "channel": "tmall",
+     "channelName": "天猫",
+     "title": "闪魔 适用小米13钢化膜小米13手机膜小米14保护15新款红米k80至尊高清k70pro无孔十三的tu",
+     "url": "https://www.smzdm.com/p/187525685/",
+     "image": "",
+     "brand": "SMARTDEVIL/闪魔",
+     "specText": "",
+     "listPrice": null,
+     "price": 9.9,
+     "coupons": [],
+     "shippingFee": null,
+     "sales": null,
+     "reviewCount": null,
+     "goodRate": null,
+     "shopName": "天猫精选",
+     "shopScore": null,
+     "shipDays": null,
+     "returnsScore": null,
+     "inStock": null,
+     "source": "什么值得买关键词搜索（公开API）",
+     "fetchedAt": "2026-12-14T03:04:04.979Z",
+     "matchScore": 0.75,
+     "spec": {
+      "brand": "小米",
+      "models": [
+       "k70pro",
+       "k80"
+      ],
+      "storage": "",
+      "size": "",
+      "variant": "Pro",
+      "accessory": true
+     }
+    },
+    {
+     "channel": "douyin",
+     "channelName": "抖音",
+     "title": "适用红米K80至尊版透明无边框耐用爆款颜值高半包超薄防摔手机壳",
+     "url": "https://www.smzdm.com/p/187496697/",
+     "image": "",
+     "brand": "",
+     "specText": "",
+     "listPrice": null,
+     "price": 12.6,
+     "coupons": [],
+     "shippingFee": null,
+     "sales": null,
+     "reviewCount": null,
+     "goodRate": null,
+     "shopName": "抖音商城",
+     "shopScore": null,
+     "shipDays": null,
+     "returnsScore": null,
+     "inStock": null,
+     "source": "什么值得买关键词搜索（公开API）",
+     "fetchedAt": "2026-12-14T03:04:04.979Z",
+     "matchScore": 0.75,
+     "spec": {
+      "brand": "红米",
+      "models": [
+       "K80"
+      ],
+      "storage": "",
+      "size": "",
+      "variant": "至尊版",
+      "accessory": true
+     }
+    },
+    {
+     "channel": "tmall",
+     "channelName": "天猫",
+     "title": "移动端：晴愿适用红米K80K90K100Pro钢化膜黑边Turbo3/4/5Max手机膜Note17/15R/14/13/12Turbok70k60k50至尊版k40全屏",
+     "url": "https://www.smzdm.com/p/187471980/",
+     "image": "",
+     "brand": "",
+     "specText": "",
+     "listPrice": null,
+     "price": 4.29,
+     "coupons": [],
+     "shippingFee": null,
+     "sales": null,
+     "reviewCount": null,
+     "goodRate": null,
+     "shopName": "天猫精选",
+     "shopScore": null,
+     "shipDays": null,
+     "returnsScore": null,
+     "inStock": null,
+     "source": "什么值得买关键词搜索（公开API）",
+     "fetchedAt": "2026-12-14T03:04:04.980Z",
+     "matchScore": 0.75,
+     "spec": {
+      "brand": "红米",
+      "models": [
+       "Note17",
+       "5Max",
+       "k40"
+      ],
+      "storage": "",
+      "size": "",
+      "variant": "至尊版",
+      "accessory": true
+     }
+    },
+    {
+     "channel": "tmall",
+     "channelName": "天猫",
+     "title": "移动端：锦虎卫适用红米K80钢化膜无白边全屏覆盖k80pro护眼抗蓝光手机膜RedmiK80至尊版防指纹贴膜高清屏保防摔防爆",
+     "url": "https://www.smzdm.com/p/187471973/",
+     "image": "",
+     "brand": "",
+     "specText": "",
+     "listPrice": null,
+     "price": 2.38,
+     "coupons": [],
+     "shippingFee": null,
+     "sales": null,
+     "reviewCount": null,
+     "goodRate": null,
+     "shopName": "天猫精选",
+     "shopScore": null,
+     "shipDays": null,
+     "returnsScore": null,
+     "inStock": null,
+     "source": "什么值得买关键词搜索（公开API）",
+     "fetchedAt": "2026-12-14T03:04:04.980Z",
+     "matchScore": 0.75,
+     "spec": {
+      "brand": "红米",
+      "models": [
+       "k80pro"
+      ],
+      "storage": "",
+      "size": "",
+      "variant": "至尊版",
+      "accessory": true
+     }
+    }
+   ],
+   "droppedLowMatch": 91,
+   "sources": [
+    {
+     "name": "什么值得买关键词搜索",
+     "status": "ok",
+     "count": 25,
+     "ms": 2583,
+     "note": "公开API，多商城真实好价"
+    },
+    {
+     "name": "苏宁公开搜索",
+     "status": "ok",
+     "count": 30,
+     "ms": 13888,
+     "note": "免登录直连（价格端点 best-effort）"
+    },
+    {
+     "name": "什么值得买/线报酷聚合",
+     "status": "ok",
+     "count": 88,
+     "ms": 5658,
+     "note": "官方开放API聚合，本地关键词过滤"
+    },
+    {
+     "name": "淘宝联盟",
+     "status": "needs_key",
+     "count": 0,
+     "ms": 0,
+     "note": "官方API待配置：TAOBAO_APP_KEY/TAOBAO_APP_SECRET/TAOBAO_ADZONE_ID"
+    },
+    {
+     "name": "京东联盟",
+     "status": "needs_key",
+     "count": 0,
+     "ms": 0,
+     "note": "官方API待配置：JD_UNION_APP_KEY/JD_UNION_APP_SECRET/JD_UNION_SITE_ID"
+    },
+    {
+     "name": "多多进宝",
+     "status": "needs_key",
+     "count": 0,
+     "ms": 0,
+     "note": "官方API待配置：PDD_CLIENT_ID/PDD_CLIENT_SECRET/PDD_PID"
+    }
+   ],
+   "channels": [
+    {
+     "id": "taobao",
+     "name": "淘宝",
+     "status": "needs_key",
+     "officialApi": "淘宝联盟 taobao.tbk.dg.material.optional",
+     "envKeys": [
+      "TAOBAO_APP_KEY",
+      "TAOBAO_APP_SECRET",
+      "TAOBAO_ADZONE_ID"
+     ],
+     "searchUrl": "https://s.taobao.com/search?q={q}",
+     "note": "公开搜索为登录/验证码墙，不直连抓取；配置淘宝联盟 AppKey 后自动升级官方数据。",
+     "configured": false,
+     "missingKeys": [
+      "TAOBAO_APP_KEY",
+      "TAOBAO_APP_SECRET",
+      "TAOBAO_ADZONE_ID"
+     ]
+    },
+    {
+     "id": "tmall",
+     "name": "天猫",
+     "status": "needs_key",
+     "officialApi": "淘宝联盟（天猫商品同库）",
+     "envKeys": [
+      "TAOBAO_APP_KEY",
+      "TAOBAO_APP_SECRET",
+      "TAOBAO_ADZONE_ID"
+     ],
+     "searchUrl": "https://list.tmall.com/search_product.htm?q={q}",
+     "note": "与淘宝同属阿里联盟库，配置后一并升级。",
+     "configured": false,
+     "missingKeys": [
+      "TAOBAO_APP_KEY",
+      "TAOBAO_APP_SECRET",
+      "TAOBAO_ADZONE_ID"
+     ]
+    },
+    {
+     "id": "jd",
+     "name": "京东",
+     "status": "needs_key",
+     "officialApi": "京东联盟 jd.union.open.goods.query",
+     "envKeys": [
+      "JD_UNION_APP_KEY",
+      "JD_UNION_APP_SECRET",
+      "JD_UNION_SITE_ID"
+     ],
+     "searchUrl": "https://search.jd.com/Search?keyword={q}&enc=utf-8",
+     "note": "公开搜索为 JS 壳；已知 SKU 可经 p.3.cn 公开价格端点刷新价（best-effort），关键词搜索走联盟 API。",
+     "configured": false,
+     "missingKeys": [
+      "JD_UNION_APP_KEY",
+      "JD_UNION_APP_SECRET",
+      "JD_UNION_SITE_ID"
+     ]
+    },
+    {
+     "id": "pdd",
+     "name": "拼多多",
+     "status": "needs_key",
+     "officialApi": "多多进宝 pdd.ddk.goods.search",
+     "envKeys": [
+      "PDD_CLIENT_ID",
+      "PDD_CLIENT_SECRET",
+      "PDD_PID"
+     ],
+     "searchUrl": "https://mobile.yangkeduo.com/search_result.html?search_key={q}",
+     "note": "公开搜索为 App/登录墙；配置多多进宝后自动升级官方数据。",
+     "configured": false,
+     "missingKeys": [
+      "PDD_CLIENT_ID",
+      "PDD_CLIENT_SECRET",
+      "PDD_PID"
+     ]
+    },
+    {
+     "id": "douyin",
+     "name": "抖音",
+     "status": "blocked_public",
+     "officialApi": "抖客/抖音电商联盟（邀约制，无公开自助 key 通道）",
+     "envKeys": [],
+     "searchUrl": "https://www.douyin.com/search/{q}?type=general",
+     "note": "公开搜索 JS 壳；经什么值得买商城字段间接覆盖，不直连抓取。",
+     "configured": false,
+     "missingKeys": []
+    },
+    {
+     "id": "suning",
+     "name": "苏宁易购",
+     "status": "live_public",
+     "officialApi": "苏宁公开搜索端点 searchV1Product.do（免登录）",
+     "envKeys": [],
+     "searchUrl": "https://search.suning.com/{q}/",
+     "note": "公开免登录直连搜索元数据（标题/店铺/评论数）；价格端点 2026-12-14 实测部分 SKU 404，补不到价标注待核实。",
+     "configured": false,
+     "missingKeys": []
+    },
+    {
+     "id": "vip",
+     "name": "唯品会",
+     "status": "blocked_public",
+     "officialApi": "唯品会联盟（需合作资质）",
+     "envKeys": [],
+     "searchUrl": "https://category.vip.com/suggest.php?keyword={q}",
+     "note": "公开搜索超时/受限；经什么值得买商城字段间接覆盖。",
+     "configured": false,
+     "missingKeys": []
+    },
+    {
+     "id": "dewu",
+     "name": "得物",
+     "status": "blocked_public",
+     "officialApi": "无公开商品搜索 API",
+     "envKeys": [],
+     "searchUrl": "https://www.dewu.com/search?query={q}",
+     "note": "公开搜索 JS 壳；经聚合源间接覆盖，不直连抓取。",
+     "configured": false,
+     "missingKeys": []
+    },
+    {
+     "id": "amazon",
+     "name": "亚马逊",
+     "status": "blocked_public",
+     "officialApi": "Amazon PA-API（需联盟账号与销量门槛）",
+     "envKeys": [
+      "AMAZON_PA_ACCESS_KEY",
+      "AMAZON_PA_SECRET_KEY",
+      "AMAZON_PA_PARTNER_TAG"
+     ],
+     "searchUrl": "https://www.amazon.com/s?k={q}",
+     "note": "公开搜索验证码墙；配置 PA-API 后可升级（薄适配预留）。",
+     "configured": false,
+     "missingKeys": [
+      "AMAZON_PA_ACCESS_KEY",
+      "AMAZON_PA_SECRET_KEY",
+      "AMAZON_PA_PARTNER_TAG"
+     ]
+    }
+   ],
+   "coverage": {
+    "channelsWithOffers": [
+     "jd",
+     "suning"
+    ],
+    "channelCount": 2,
+    "offerCount": 26,
+    "groupCount": 11
+   },
+   "disclaimer": "价格为抓取时点价，下单前以平台为准"
+  },
+  {
+   "query": {
+    "raw": "坦博尔羽绒服",
+    "keyword": "坦博尔羽绒服",
+    "url": "",
+    "jdSku": "",
+    "channelHint": ""
+   },
+   "generatedAt": "2026-12-14T03:04:43.276Z",
+   "groups": [
+    {
+     "specKey": "坦博尔",
+     "spec": {
+      "brand": "坦博尔",
+      "models": [],
+      "storage": "",
+      "size": "",
+      "variant": "",
+      "accessory": false
+     },
+     "offers": [
+      {
+       "channel": "jd",
+       "channelName": "京东",
+       "title": "坦博尔 90安心绒680+高蓬 男士轻薄短款连帽羽绒服",
+       "url": "https://www.smzdm.com/p/187802335/",
+       "image": "",
+       "brand": "TANBOER/坦博尔",
+       "specText": "",
+       "listPrice": null,
+       "price": 201.0,
+       "coupons": [
+        {
+         "kind": "shop_coupon",
+         "label": "需用券（金额待核实）",
+         "amount": null,
+         "threshold": null,
+         "expiresAt": null,
+         "verified": false,
+         "source": "什么值得买价格文本",
+         "claimPath": "原文链接进商品页领券（以平台为准）"
+        }
+       ],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "京东",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:04:26.856Z",
+       "matchScore": 0.36,
+       "spec": {
+        "brand": "坦博尔",
+        "models": [],
+        "storage": "",
+        "size": "",
+        "variant": "",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 201.0,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 201.0,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shop_coupon",
+          "label": "需用券（金额待核实）",
+          "amount": null,
+          "verified": false,
+          "source": "什么值得买价格文本",
+          "threshold": null,
+          "expiresAt": null,
+          "claimPath": "原文链接进商品页领券（以平台为准）",
+          "note": "金额待核实，不计入"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 100.0,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 90,
+         "returns": 92.0
+        },
+        "total": 97.0,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "vip",
+       "channelName": "唯品会",
+       "title": "坦博尔 轻薄连帽短款羽绒服",
+       "url": "https://www.smzdm.com/p/187807177/",
+       "image": "",
+       "brand": "TANBOER/坦博尔",
+       "specText": "",
+       "listPrice": null,
+       "price": 254.0,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "唯品会",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:04:26.858Z",
+       "matchScore": 0.36,
+       "spec": {
+        "brand": "坦博尔",
+        "models": [],
+        "storage": "",
+        "size": "",
+        "variant": "",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 254.0,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 254.0,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 95.2,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 74,
+         "returns": 82.0
+        },
+        "total": 89.5,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "jd",
+       "channelName": "京东",
+       "title": "坦博尔 泡芙小个子穿搭羽绒服女短款立领宽松保暖外套TBF530378Z",
+       "url": "https://www.smzdm.com/p/187807749/",
+       "image": "",
+       "brand": "TANBOER/坦博尔",
+       "specText": "",
+       "listPrice": null,
+       "price": 279.0,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "京东",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:04:26.857Z",
+       "matchScore": 0.36,
+       "spec": {
+        "brand": "坦博尔",
+        "models": [],
+        "storage": "",
+        "size": "",
+        "variant": "",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 279.0,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 279.0,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 92.9,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 90,
+         "returns": 92.0
+        },
+        "total": 92.3,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "jd",
+       "channelName": "京东",
+       "title": "坦博尔 泡芙羽绒服女短款2026新款秋冬时尚百搭保暖外套女装 轻月白 S (160)",
+       "url": "https://www.smzdm.com/p/187806889/",
+       "image": "",
+       "brand": "TANBOER/坦博尔",
+       "specText": "",
+       "listPrice": null,
+       "price": 290.0,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "京东",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:04:26.858Z",
+       "matchScore": 0.36,
+       "spec": {
+        "brand": "坦博尔",
+        "models": [],
+        "storage": "",
+        "size": "",
+        "variant": "",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 290.0,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 290.0,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 91.9,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 90,
+         "returns": 92.0
+        },
+        "total": 91.6,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "jd",
+       "channelName": "京东",
+       "title": "坦博尔 羽绒服女短款冬季舒适简约纯色百搭保暖外套TB5530362D",
+       "url": "https://www.smzdm.com/p/187809199/",
+       "image": "",
+       "brand": "TANBOER/坦博尔",
+       "specText": "",
+       "listPrice": null,
+       "price": 349.0,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "京东",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:04:26.856Z",
+       "matchScore": 0.45,
+       "spec": {
+        "brand": "坦博尔",
+        "models": [],
+        "storage": "",
+        "size": "",
+        "variant": "",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 349.0,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 349.0,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 86.5,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 90,
+         "returns": 92.0
+        },
+        "total": 88.0,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "jd",
+       "channelName": "京东",
+       "title": "坦博尔 羽绒服女中长款加厚保暖时尚大毛领宽松秋冬外套TB233768",
+       "url": "https://www.smzdm.com/p/187807455/",
+       "image": "",
+       "brand": "TANBOER/坦博尔",
+       "specText": "",
+       "listPrice": null,
+       "price": 349.0,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "京东",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:04:26.857Z",
+       "matchScore": 0.45,
+       "spec": {
+        "brand": "坦博尔",
+        "models": [],
+        "storage": "",
+        "size": "",
+        "variant": "",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 349.0,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 349.0,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 86.5,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 90,
+         "returns": 92.0
+        },
+        "total": 88.0,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "jd",
+       "channelName": "京东",
+       "title": "坦博尔 泡芙连帽羽绒服女短款面包服小个子秋冬外套TBF530360D",
+       "url": "https://www.smzdm.com/p/187810217/",
+       "image": "",
+       "brand": "TANBOER/坦博尔",
+       "specText": "",
+       "listPrice": null,
+       "price": 349.0,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "京东",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:04:26.855Z",
+       "matchScore": 0.36,
+       "spec": {
+        "brand": "坦博尔",
+        "models": [],
+        "storage": "",
+        "size": "",
+        "variant": "",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 349.0,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 349.0,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 86.5,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 90,
+         "returns": 92.0
+        },
+        "total": 88.0,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "jd",
+       "channelName": "京东",
+       "title": "坦博尔 TB5530362D 连帽短款羽绒服",
+       "url": "https://www.smzdm.com/p/187809156/",
+       "image": "",
+       "brand": "TANBOER/坦博尔",
+       "specText": "",
+       "listPrice": null,
+       "price": 349.0,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "京东",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:04:26.856Z",
+       "matchScore": 0.36,
+       "spec": {
+        "brand": "坦博尔",
+        "models": [],
+        "storage": "",
+        "size": "",
+        "variant": "",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 349.0,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 349.0,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 86.5,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 90,
+         "returns": 92.0
+        },
+        "total": 88.0,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "jd",
+       "channelName": "京东",
+       "title": "坦博尔 冬季泡芙羽绒服女短款可脱卸帽休闲时尚保暖面包服外套TB5530328D",
+       "url": "https://www.smzdm.com/p/187808561/",
+       "image": "",
+       "brand": "TANBOER/坦博尔",
+       "specText": "",
+       "listPrice": null,
+       "price": 349.0,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "京东",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:04:26.856Z",
+       "matchScore": 0.36,
+       "spec": {
+        "brand": "坦博尔",
+        "models": [],
+        "storage": "",
+        "size": "",
+        "variant": "",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 349.0,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 349.0,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 86.5,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 90,
+         "returns": 92.0
+        },
+        "total": 88.0,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "jd",
+       "channelName": "京东",
+       "title": "坦博尔 TB5530362D 连帽短款羽绒服 轻月白 M",
+       "url": "https://www.smzdm.com/p/187793412/",
+       "image": "",
+       "brand": "TANBOER/坦博尔",
+       "specText": "",
+       "listPrice": null,
+       "price": 385.72,
+       "coupons": [
+        {
+         "kind": "shop_coupon",
+         "label": "需用券（金额待核实）",
+         "amount": null,
+         "threshold": null,
+         "expiresAt": null,
+         "verified": false,
+         "source": "什么值得买价格文本",
+         "claimPath": "原文链接进商品页领券（以平台为准）"
+        }
+       ],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "京东",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:04:26.856Z",
+       "matchScore": 0.36,
+       "spec": {
+        "brand": "坦博尔",
+        "models": [],
+        "storage": "",
+        "size": "",
+        "variant": "",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 385.72,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 385.72,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shop_coupon",
+          "label": "需用券（金额待核实）",
+          "amount": null,
+          "verified": false,
+          "source": "什么值得买价格文本",
+          "threshold": null,
+          "expiresAt": null,
+          "claimPath": "原文链接进商品页领券（以平台为准）",
+          "note": "金额待核实，不计入"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 83.2,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 90,
+         "returns": 92.0
+        },
+        "total": 85.8,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "jd",
+       "channelName": "京东",
+       "title": "坦博尔 羽绒服女宽松短款小个子秋冬可脱卸帽秋冬运动保暖外套TBF550388T",
+       "url": "https://www.smzdm.com/p/187807590/",
+       "image": "",
+       "brand": "TANBOER/坦博尔",
+       "specText": "",
+       "listPrice": null,
+       "price": 388.0,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "京东",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:04:26.857Z",
+       "matchScore": 0.45,
+       "spec": {
+        "brand": "坦博尔",
+        "models": [],
+        "storage": "",
+        "size": "",
+        "variant": "",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 388.0,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 388.0,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 83.0,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 90,
+         "returns": 92.0
+        },
+        "total": 85.7,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "jd",
+       "channelName": "京东",
+       "title": "坦博尔 泡芙连帽羽绒服女短款面包服小个子秋冬外套TBF530360D",
+       "url": "https://www.smzdm.com/p/187808100/",
+       "image": "",
+       "brand": "TANBOER/坦博尔",
+       "specText": "",
+       "listPrice": null,
+       "price": 388.0,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "京东",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:04:26.856Z",
+       "matchScore": 0.36,
+       "spec": {
+        "brand": "坦博尔",
+        "models": [],
+        "storage": "",
+        "size": "",
+        "variant": "",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 388.0,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 388.0,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 83.0,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 90,
+         "returns": 92.0
+        },
+        "total": 85.7,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "jd",
+       "channelName": "京东",
+       "title": "坦博尔 泡芙羽绒服 TB5530582Z",
+       "url": "https://www.smzdm.com/p/187743997/",
+       "image": "https://y.zdmimg.com/202612/14/6b1f58497fb454206.jpg_d320.jpg",
+       "brand": "TANBOER/坦博尔",
+       "specText": "",
+       "listPrice": null,
+       "price": 450.0,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "京东",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:04:26.857Z",
+       "matchScore": 0.36,
+       "spec": {
+        "brand": "坦博尔",
+        "models": [],
+        "storage": "",
+        "size": "",
+        "variant": "",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 450.0,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 450.0,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 77.3,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 90,
+         "returns": 92.0
+        },
+        "total": 81.9,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "jd",
+       "channelName": "京东",
+       "title": "坦博尔 90绒高充绒量 女士长款连帽羽绒服TBF530780D",
+       "url": "https://www.smzdm.com/p/187807525/",
+       "image": "https://y.zdmimg.com/202612/14/6b1f56247e6205990.jpg_d320.jpg",
+       "brand": "TANBOER/坦博尔",
+       "specText": "",
+       "listPrice": null,
+       "price": 505.0,
+       "coupons": [
+        {
+         "kind": "shop_coupon",
+         "label": "需用券（金额待核实）",
+         "amount": null,
+         "threshold": null,
+         "expiresAt": null,
+         "verified": false,
+         "source": "什么值得买价格文本",
+         "claimPath": "原文链接进商品页领券（以平台为准）"
+        }
+       ],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "京东",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:04:26.857Z",
+       "matchScore": 0.36,
+       "spec": {
+        "brand": "坦博尔",
+        "models": [],
+        "storage": "",
+        "size": "",
+        "variant": "",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 505.0,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 505.0,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shop_coupon",
+          "label": "需用券（金额待核实）",
+          "amount": null,
+          "verified": false,
+          "source": "什么值得买价格文本",
+          "threshold": null,
+          "expiresAt": null,
+          "claimPath": "原文链接进商品页领券（以平台为准）",
+          "note": "金额待核实，不计入"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 72.3,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 90,
+         "returns": 92.0
+        },
+        "total": 78.5,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "jd",
+       "channelName": "京东",
+       "title": "坦博尔 真五折！680+高蓬90%绒高充绒泡芙羽绒服TB62550512",
+       "url": "https://www.smzdm.com/p/187808021/",
+       "image": "",
+       "brand": "TANBOER/坦博尔",
+       "specText": "",
+       "listPrice": null,
+       "price": 522.0,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "京东",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:04:26.857Z",
+       "matchScore": 0.36,
+       "spec": {
+        "brand": "坦博尔",
+        "models": [],
+        "storage": "",
+        "size": "",
+        "variant": "",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 522.0,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 522.0,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 70.8,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 90,
+         "returns": 92.0
+        },
+        "total": 77.5,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "jd",
+       "channelName": "京东",
+       "title": "坦博尔 真五折！羽绒服男女户外新款貉子毛领连帽工装外套TF236579",
+       "url": "https://www.smzdm.com/p/187808811/",
+       "image": "",
+       "brand": "TANBOER/坦博尔",
+       "specText": "",
+       "listPrice": null,
+       "price": 524.0,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "京东",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:04:26.856Z",
+       "matchScore": 0.36,
+       "spec": {
+        "brand": "坦博尔",
+        "models": [],
+        "storage": "",
+        "size": "",
+        "variant": "",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 524.0,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 524.0,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 70.6,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 90,
+         "returns": 92.0
+        },
+        "total": 77.4,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "jd",
+       "channelName": "京东",
+       "title": "坦博尔 冬季休闲立领羽绒服女短款时尚百搭保暖外套TB5520352Z 臻奢灰 XS (155)",
+       "url": "https://www.smzdm.com/p/187806583/",
+       "image": "",
+       "brand": "TANBOER/坦博尔",
+       "specText": "",
+       "listPrice": null,
+       "price": 565.88,
+       "coupons": [
+        {
+         "kind": "shop_coupon",
+         "label": "需用券（金额待核实）",
+         "amount": null,
+         "threshold": null,
+         "expiresAt": null,
+         "verified": false,
+         "source": "什么值得买价格文本",
+         "claimPath": "原文链接进商品页领券（以平台为准）"
+        }
+       ],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "京东",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:04:26.859Z",
+       "matchScore": 0.36,
+       "spec": {
+        "brand": "坦博尔",
+        "models": [],
+        "storage": "",
+        "size": "",
+        "variant": "",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 565.88,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 565.88,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shop_coupon",
+          "label": "需用券（金额待核实）",
+          "amount": null,
+          "verified": false,
+          "source": "什么值得买价格文本",
+          "threshold": null,
+          "expiresAt": null,
+          "claimPath": "原文链接进商品页领券（以平台为准）",
+          "note": "金额待核实，不计入"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 66.8,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 90,
+         "returns": 92.0
+        },
+        "total": 74.9,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "jd",
+       "channelName": "京东",
+       "title": "坦博尔 泡芙羽绒服女中长款26冬季新款保暖外套TB62550556 皇家藏青 XS (155)",
+       "url": "https://www.smzdm.com/p/187806806/",
+       "image": "",
+       "brand": "TANBOER/坦博尔",
+       "specText": "",
+       "listPrice": null,
+       "price": 677.52,
+       "coupons": [
+        {
+         "kind": "shop_coupon",
+         "label": "需用券（金额待核实）",
+         "amount": null,
+         "threshold": null,
+         "expiresAt": null,
+         "verified": false,
+         "source": "什么值得买价格文本",
+         "claimPath": "原文链接进商品页领券（以平台为准）"
+        }
+       ],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "京东",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:04:26.859Z",
+       "matchScore": 0.36,
+       "spec": {
+        "brand": "坦博尔",
+        "models": [],
+        "storage": "",
+        "size": "",
+        "variant": "",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 677.52,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 677.52,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shop_coupon",
+          "label": "需用券（金额待核实）",
+          "amount": null,
+          "verified": false,
+          "source": "什么值得买价格文本",
+          "threshold": null,
+          "expiresAt": null,
+          "claimPath": "原文链接进商品页领券（以平台为准）",
+          "note": "金额待核实，不计入"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 56.6,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 90,
+         "returns": 92.0
+        },
+        "total": 68.1,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "vip",
+       "channelName": "唯品会",
+       "title": "坦博尔 高充绒量短款羽绒服女加厚可脱卸帽拼接泡芙外套",
+       "url": "https://www.smzdm.com/p/187806616/",
+       "image": "",
+       "brand": "TANBOER/坦博尔",
+       "specText": "",
+       "listPrice": null,
+       "price": 687.0,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "唯品会",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:04:26.859Z",
+       "matchScore": 0.36,
+       "spec": {
+        "brand": "坦博尔",
+        "models": [],
+        "storage": "",
+        "size": "",
+        "variant": "",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 687.0,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 687.0,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 55.7,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 74,
+         "returns": 82.0
+        },
+        "total": 63.1,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "jd",
+       "channelName": "京东",
+       "title": "坦博尔 2025冬季面包服休闲百搭男士加厚保暖连帽羽绒服TA5560339D 枫迹咖 L (175)",
+       "url": "https://www.smzdm.com/p/187806626/",
+       "image": "",
+       "brand": "TANBOER/坦博尔",
+       "specText": "",
+       "listPrice": null,
+       "price": 857.88,
+       "coupons": [
+        {
+         "kind": "shop_coupon",
+         "label": "需用券（金额待核实）",
+         "amount": null,
+         "threshold": null,
+         "expiresAt": null,
+         "verified": false,
+         "source": "什么值得买价格文本",
+         "claimPath": "原文链接进商品页领券（以平台为准）"
+        }
+       ],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "京东",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:04:26.859Z",
+       "matchScore": 0.36,
+       "spec": {
+        "brand": "坦博尔",
+        "models": [],
+        "storage": "",
+        "size": "",
+        "variant": "",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 857.88,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 857.88,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shop_coupon",
+          "label": "需用券（金额待核实）",
+          "amount": null,
+          "verified": false,
+          "source": "什么值得买价格文本",
+          "threshold": null,
+          "expiresAt": null,
+          "claimPath": "原文链接进商品页领券（以平台为准）",
+          "note": "金额待核实，不计入"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 40.2,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 90,
+         "returns": 92.0
+        },
+        "total": 57.1,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "vip",
+       "channelName": "唯品会",
+       "title": "坦博尔 男女同款拼接蓄热拒水滑雪羽绒服",
+       "url": "https://www.smzdm.com/p/187807349/",
+       "image": "",
+       "brand": "TANBOER/坦博尔",
+       "specText": "",
+       "listPrice": null,
+       "price": 943.0,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "唯品会",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:04:26.858Z",
+       "matchScore": 0.36,
+       "spec": {
+        "brand": "坦博尔",
+        "models": [],
+        "storage": "",
+        "size": "",
+        "variant": "",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 943.0,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 943.0,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 32.4,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 74,
+         "returns": 82.0
+        },
+        "total": 47.6,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "vip",
+       "channelName": "唯品会",
+       "title": "坦博尔 聚温抗寒男女同款拼接滑雪羽绒服蓄热拒水冬外套",
+       "url": "https://www.smzdm.com/p/187807097/",
+       "image": "",
+       "brand": "TANBOER/坦博尔",
+       "specText": "",
+       "listPrice": null,
+       "price": 943.0,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "唯品会",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:04:26.858Z",
+       "matchScore": 0.36,
+       "spec": {
+        "brand": "坦博尔",
+        "models": [],
+        "storage": "",
+        "size": "",
+        "variant": "",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 943.0,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 943.0,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 32.4,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 74,
+         "returns": 82.0
+        },
+        "total": 47.6,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "vip",
+       "channelName": "唯品会",
+       "title": "坦博尔 高性能户外极寒面包羽绒服男加厚蓄热御寒外套",
+       "url": "https://www.smzdm.com/p/187806771/",
+       "image": "",
+       "brand": "TANBOER/坦博尔",
+       "specText": "",
+       "listPrice": null,
+       "price": 1052.0,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "唯品会",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:04:26.859Z",
+       "matchScore": 0.36,
+       "spec": {
+        "brand": "坦博尔",
+        "models": [],
+        "storage": "",
+        "size": "",
+        "variant": "",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 1052.0,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 1052.0,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 22.5,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 74,
+         "returns": 82.0
+        },
+        "total": 41.0,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "vip",
+       "channelName": "唯品会",
+       "title": "坦博尔 2024新鹅绒极寒长款羽绒服 黑色",
+       "url": "https://www.smzdm.com/p/187807484/",
+       "image": "",
+       "brand": "TANBOER/坦博尔",
+       "specText": "",
+       "listPrice": null,
+       "price": 1172.0,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "唯品会",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:04:26.857Z",
+       "matchScore": 0.36,
+       "spec": {
+        "brand": "坦博尔",
+        "models": [],
+        "storage": "",
+        "size": "",
+        "variant": "",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 1172.0,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 1172.0,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 11.6,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 74,
+         "returns": 82.0
+        },
+        "total": 33.7,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "vip",
+       "channelName": "唯品会",
+       "title": "坦博尔 高端鹅绒羽绒服女长款过膝加厚蓄热抗寒冬外套",
+       "url": "https://www.smzdm.com/p/187807114/",
+       "image": "",
+       "brand": "TANBOER/坦博尔",
+       "specText": "",
+       "listPrice": null,
+       "price": 1253.0,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "唯品会",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:04:26.858Z",
+       "matchScore": 0.36,
+       "spec": {
+        "brand": "坦博尔",
+        "models": [],
+        "storage": "",
+        "size": "",
+        "variant": "",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 1253.0,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 1253.0,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 4.2,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 74,
+         "returns": 82.0
+        },
+        "total": 28.8,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      },
+      {
+       "channel": "vip",
+       "channelName": "唯品会",
+       "title": "坦博尔 线雕大师鹅绒收腰短款羽绒服女可脱卸帽厚冬外套",
+       "url": "https://www.smzdm.com/p/187806854/",
+       "image": "",
+       "brand": "TANBOER/坦博尔",
+       "specText": "",
+       "listPrice": null,
+       "price": 1299.0,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "唯品会",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:04:26.859Z",
+       "matchScore": 0.36,
+       "spec": {
+        "brand": "坦博尔",
+        "models": [],
+        "storage": "",
+        "size": "",
+        "variant": "",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 1299.0,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 1299.0,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 0.0,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 74,
+         "returns": 82.0
+        },
+        "total": 26.0,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      }
+     ],
+     "label": "坦博尔",
+     "recommendation": {
+      "channel": "jd",
+      "channelName": "京东",
+      "landedPrice": 201.0,
+      "score": 97.0,
+      "title": "坦博尔 90安心绒680+高蓬 男士轻薄短款连帽羽绒服",
+      "url": "https://www.smzdm.com/p/187802335/",
+      "reasons": [
+       "到手价最低（¥201）",
+       "强项：价格、发货时效、退货政策",
+       "无数据维度（已降权）：销量、评论与好评率、店铺评分"
+      ],
+      "evidence": [
+       {
+        "channel": "京东",
+        "landedPrice": 201.0,
+        "score": 97.0,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:04:26.856Z",
+        "url": "https://www.smzdm.com/p/187802335/",
+        "title": "坦博尔 90安心绒680+高蓬 男士轻薄短款连帽羽绒服"
+       },
+       {
+        "channel": "京东",
+        "landedPrice": 279.0,
+        "score": 92.3,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:04:26.857Z",
+        "url": "https://www.smzdm.com/p/187807749/",
+        "title": "坦博尔 泡芙小个子穿搭羽绒服女短款立领宽松保暖外套TBF530378Z"
+       },
+       {
+        "channel": "京东",
+        "landedPrice": 290.0,
+        "score": 91.6,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:04:26.858Z",
+        "url": "https://www.smzdm.com/p/187806889/",
+        "title": "坦博尔 泡芙羽绒服女短款2026新款秋冬时尚百搭保暖外套女装 轻月白 S (160)"
+       },
+       {
+        "channel": "唯品会",
+        "landedPrice": 254.0,
+        "score": 89.5,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:04:26.858Z",
+        "url": "https://www.smzdm.com/p/187807177/",
+        "title": "坦博尔 轻薄连帽短款羽绒服"
+       },
+       {
+        "channel": "京东",
+        "landedPrice": 349.0,
+        "score": 88.0,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:04:26.856Z",
+        "url": "https://www.smzdm.com/p/187809199/",
+        "title": "坦博尔 羽绒服女短款冬季舒适简约纯色百搭保暖外套TB5530362D"
+       },
+       {
+        "channel": "京东",
+        "landedPrice": 349.0,
+        "score": 88.0,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:04:26.857Z",
+        "url": "https://www.smzdm.com/p/187807455/",
+        "title": "坦博尔 羽绒服女中长款加厚保暖时尚大毛领宽松秋冬外套TB233768"
+       },
+       {
+        "channel": "京东",
+        "landedPrice": 349.0,
+        "score": 88.0,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:04:26.855Z",
+        "url": "https://www.smzdm.com/p/187810217/",
+        "title": "坦博尔 泡芙连帽羽绒服女短款面包服小个子秋冬外套TBF530360D"
+       },
+       {
+        "channel": "京东",
+        "landedPrice": 349.0,
+        "score": 88.0,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:04:26.856Z",
+        "url": "https://www.smzdm.com/p/187809156/",
+        "title": "坦博尔 TB5530362D 连帽短款羽绒服"
+       },
+       {
+        "channel": "京东",
+        "landedPrice": 349.0,
+        "score": 88.0,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:04:26.856Z",
+        "url": "https://www.smzdm.com/p/187808561/",
+        "title": "坦博尔 冬季泡芙羽绒服女短款可脱卸帽休闲时尚保暖面包服外套TB5530328D"
+       },
+       {
+        "channel": "京东",
+        "landedPrice": 385.72,
+        "score": 85.8,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:04:26.856Z",
+        "url": "https://www.smzdm.com/p/187793412/",
+        "title": "坦博尔 TB5530362D 连帽短款羽绒服 轻月白 M"
+       },
+       {
+        "channel": "京东",
+        "landedPrice": 388.0,
+        "score": 85.7,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:04:26.857Z",
+        "url": "https://www.smzdm.com/p/187807590/",
+        "title": "坦博尔 羽绒服女宽松短款小个子秋冬可脱卸帽秋冬运动保暖外套TBF550388T"
+       },
+       {
+        "channel": "京东",
+        "landedPrice": 388.0,
+        "score": 85.7,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:04:26.856Z",
+        "url": "https://www.smzdm.com/p/187808100/",
+        "title": "坦博尔 泡芙连帽羽绒服女短款面包服小个子秋冬外套TBF530360D"
+       },
+       {
+        "channel": "京东",
+        "landedPrice": 450.0,
+        "score": 81.9,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:04:26.857Z",
+        "url": "https://www.smzdm.com/p/187743997/",
+        "title": "坦博尔 泡芙羽绒服 TB5530582Z"
+       },
+       {
+        "channel": "京东",
+        "landedPrice": 505.0,
+        "score": 78.5,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:04:26.857Z",
+        "url": "https://www.smzdm.com/p/187807525/",
+        "title": "坦博尔 90绒高充绒量 女士长款连帽羽绒服TBF530780D"
+       },
+       {
+        "channel": "京东",
+        "landedPrice": 522.0,
+        "score": 77.5,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:04:26.857Z",
+        "url": "https://www.smzdm.com/p/187808021/",
+        "title": "坦博尔 真五折！680+高蓬90%绒高充绒泡芙羽绒服TB62550512"
+       },
+       {
+        "channel": "京东",
+        "landedPrice": 524.0,
+        "score": 77.4,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:04:26.856Z",
+        "url": "https://www.smzdm.com/p/187808811/",
+        "title": "坦博尔 真五折！羽绒服男女户外新款貉子毛领连帽工装外套TF236579"
+       },
+       {
+        "channel": "京东",
+        "landedPrice": 565.88,
+        "score": 74.9,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:04:26.859Z",
+        "url": "https://www.smzdm.com/p/187806583/",
+        "title": "坦博尔 冬季休闲立领羽绒服女短款时尚百搭保暖外套TB5520352Z 臻奢灰 XS (155)"
+       },
+       {
+        "channel": "京东",
+        "landedPrice": 677.52,
+        "score": 68.1,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:04:26.859Z",
+        "url": "https://www.smzdm.com/p/187806806/",
+        "title": "坦博尔 泡芙羽绒服女中长款26冬季新款保暖外套TB62550556 皇家藏青 XS (155)"
+       },
+       {
+        "channel": "唯品会",
+        "landedPrice": 687.0,
+        "score": 63.1,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:04:26.859Z",
+        "url": "https://www.smzdm.com/p/187806616/",
+        "title": "坦博尔 高充绒量短款羽绒服女加厚可脱卸帽拼接泡芙外套"
+       },
+       {
+        "channel": "京东",
+        "landedPrice": 857.88,
+        "score": 57.1,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:04:26.859Z",
+        "url": "https://www.smzdm.com/p/187806626/",
+        "title": "坦博尔 2025冬季面包服休闲百搭男士加厚保暖连帽羽绒服TA5560339D 枫迹咖 L (175)"
+       },
+       {
+        "channel": "唯品会",
+        "landedPrice": 943.0,
+        "score": 47.6,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:04:26.858Z",
+        "url": "https://www.smzdm.com/p/187807349/",
+        "title": "坦博尔 男女同款拼接蓄热拒水滑雪羽绒服"
+       },
+       {
+        "channel": "唯品会",
+        "landedPrice": 943.0,
+        "score": 47.6,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:04:26.858Z",
+        "url": "https://www.smzdm.com/p/187807097/",
+        "title": "坦博尔 聚温抗寒男女同款拼接滑雪羽绒服蓄热拒水冬外套"
+       },
+       {
+        "channel": "唯品会",
+        "landedPrice": 1052.0,
+        "score": 41.0,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:04:26.859Z",
+        "url": "https://www.smzdm.com/p/187806771/",
+        "title": "坦博尔 高性能户外极寒面包羽绒服男加厚蓄热御寒外套"
+       },
+       {
+        "channel": "唯品会",
+        "landedPrice": 1172.0,
+        "score": 33.7,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:04:26.857Z",
+        "url": "https://www.smzdm.com/p/187807484/",
+        "title": "坦博尔 2024新鹅绒极寒长款羽绒服 黑色"
+       },
+       {
+        "channel": "唯品会",
+        "landedPrice": 1253.0,
+        "score": 28.8,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:04:26.858Z",
+        "url": "https://www.smzdm.com/p/187807114/",
+        "title": "坦博尔 高端鹅绒羽绒服女长款过膝加厚蓄热抗寒冬外套"
+       },
+       {
+        "channel": "唯品会",
+        "landedPrice": 1299.0,
+        "score": 26.0,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:04:26.859Z",
+        "url": "https://www.smzdm.com/p/187806854/",
+        "title": "坦博尔 线雕大师鹅绒收腰短款羽绒服女可脱卸帽厚冬外套"
+       }
+      ],
+      "cheapestChannel": "京东",
+      "cheapestPrice": 201.0,
+      "note": "价格为抓取时点价，下单前以平台为准"
+     }
+    },
+    {
+     "specKey": "坦博尔|359g",
+     "spec": {
+      "brand": "坦博尔",
+      "models": [],
+      "storage": "",
+      "size": "359g",
+      "variant": "",
+      "accessory": false
+     },
+     "offers": [
+      {
+       "channel": "jd",
+       "channelName": "京东",
+       "title": "坦博尔 真五折！90绒680+高蓬359g充绒泡芙羽绒服TBF530852Z",
+       "url": "https://www.smzdm.com/p/187809129/",
+       "image": "",
+       "brand": "TANBOER/坦博尔",
+       "specText": "",
+       "listPrice": null,
+       "price": 539.0,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "京东",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:04:26.856Z",
+       "matchScore": 0.36,
+       "spec": {
+        "brand": "坦博尔",
+        "models": [],
+        "storage": "",
+        "size": "359g",
+        "variant": "",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 539.0,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 539.0,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 100.0,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 90,
+         "returns": 92.0
+        },
+        "total": 97.0,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      }
+     ],
+     "label": "坦博尔 359g",
+     "recommendation": {
+      "channel": "jd",
+      "channelName": "京东",
+      "landedPrice": 539.0,
+      "score": 97.0,
+      "title": "坦博尔 真五折！90绒680+高蓬359g充绒泡芙羽绒服TBF530852Z",
+      "url": "https://www.smzdm.com/p/187809129/",
+      "reasons": [
+       "到手价最低（¥539）",
+       "强项：价格、发货时效、退货政策",
+       "无数据维度（已降权）：销量、评论与好评率、店铺评分"
+      ],
+      "evidence": [
+       {
+        "channel": "京东",
+        "landedPrice": 539.0,
+        "score": 97.0,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:04:26.856Z",
+        "url": "https://www.smzdm.com/p/187809129/",
+        "title": "坦博尔 真五折！90绒680+高蓬359g充绒泡芙羽绒服TBF530852Z"
+       }
+      ],
+      "cheapestChannel": "京东",
+      "cheapestPrice": 539.0,
+      "note": "价格为抓取时点价，下单前以平台为准"
+     }
+    },
+    {
+     "specKey": "坦博尔|241g",
+     "spec": {
+      "brand": "坦博尔",
+      "models": [],
+      "storage": "",
+      "size": "241g",
+      "variant": "",
+      "accessory": false
+     },
+     "offers": [
+      {
+       "channel": "jd",
+       "channelName": "京东",
+       "title": "坦博尔 真五折！241g高充绒 90%鲜绒 680+超蓬羽绒服 TBF550836T",
+       "url": "https://www.smzdm.com/p/187807600/",
+       "image": "",
+       "brand": "TANBOER/坦博尔",
+       "specText": "",
+       "listPrice": null,
+       "price": 465.0,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "京东",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:04:26.857Z",
+       "matchScore": 0.36,
+       "spec": {
+        "brand": "坦博尔",
+        "models": [],
+        "storage": "",
+        "size": "241g",
+        "variant": "",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 465.0,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 465.0,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 100.0,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 90,
+         "returns": 92.0
+        },
+        "total": 97.0,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      }
+     ],
+     "label": "坦博尔 241g",
+     "recommendation": {
+      "channel": "jd",
+      "channelName": "京东",
+      "landedPrice": 465.0,
+      "score": 97.0,
+      "title": "坦博尔 真五折！241g高充绒 90%鲜绒 680+超蓬羽绒服 TBF550836T",
+      "url": "https://www.smzdm.com/p/187807600/",
+      "reasons": [
+       "到手价最低（¥465）",
+       "强项：价格、发货时效、退货政策",
+       "无数据维度（已降权）：销量、评论与好评率、店铺评分"
+      ],
+      "evidence": [
+       {
+        "channel": "京东",
+        "landedPrice": 465.0,
+        "score": 97.0,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:04:26.857Z",
+        "url": "https://www.smzdm.com/p/187807600/",
+        "title": "坦博尔 真五折！241g高充绒 90%鲜绒 680+超蓬羽绒服 TBF550836T"
+       }
+      ],
+      "cheapestChannel": "京东",
+      "cheapestPrice": 465.0,
+      "note": "价格为抓取时点价，下单前以平台为准"
+     }
+    },
+    {
+     "specKey": "坦博尔|272g",
+     "spec": {
+      "brand": "坦博尔",
+      "models": [],
+      "storage": "",
+      "size": "272g",
+      "variant": "",
+      "accessory": false
+     },
+     "offers": [
+      {
+       "channel": "jd",
+       "channelName": "京东",
+       "title": "坦博尔 真五折！680+高蓬90绒272g充绒泡芙羽绒服TBF530338Z",
+       "url": "https://www.smzdm.com/p/187807372/",
+       "image": "",
+       "brand": "TANBOER/坦博尔",
+       "specText": "",
+       "listPrice": null,
+       "price": 395.0,
+       "coupons": [],
+       "shippingFee": null,
+       "sales": null,
+       "reviewCount": null,
+       "goodRate": null,
+       "shopName": "京东",
+       "shopScore": null,
+       "shipDays": null,
+       "returnsScore": null,
+       "inStock": null,
+       "source": "什么值得买关键词搜索（公开API）",
+       "fetchedAt": "2026-12-14T03:04:26.858Z",
+       "matchScore": 0.36,
+       "spec": {
+        "brand": "坦博尔",
+        "models": [],
+        "storage": "",
+        "size": "272g",
+        "variant": "",
+        "accessory": false
+       },
+       "landed": {
+        "landedPrice": 395.0,
+        "listPrice": null,
+        "lines": [
+         {
+          "kind": "price",
+          "label": "渠道展示价",
+          "amount": 395.0,
+          "verified": true,
+          "source": "什么值得买关键词搜索（公开API）"
+         },
+         {
+          "kind": "shipping",
+          "label": "运费",
+          "amount": null,
+          "verified": false,
+          "source": "",
+          "note": "运费未标注，未计入（下单页为准）"
+         }
+        ],
+        "unverifiedSaving": 0.0,
+        "possiblePrice": null,
+        "note": "价格为抓取时点价，下单前以平台为准"
+       },
+       "score": {
+        "dims": {
+         "price": 100.0,
+         "sales": null,
+         "reviews": null,
+         "shop": null,
+         "shipping": 90,
+         "returns": 92.0
+        },
+        "total": 97.0,
+        "coverage": 0.5,
+        "weights": {
+         "price": 40,
+         "sales": 15,
+         "reviews": 15,
+         "shop": 10,
+         "shipping": 10,
+         "returns": 10
+        }
+       }
+      }
+     ],
+     "label": "坦博尔 272g",
+     "recommendation": {
+      "channel": "jd",
+      "channelName": "京东",
+      "landedPrice": 395.0,
+      "score": 97.0,
+      "title": "坦博尔 真五折！680+高蓬90绒272g充绒泡芙羽绒服TBF530338Z",
+      "url": "https://www.smzdm.com/p/187807372/",
+      "reasons": [
+       "到手价最低（¥395）",
+       "强项：价格、发货时效、退货政策",
+       "无数据维度（已降权）：销量、评论与好评率、店铺评分"
+      ],
+      "evidence": [
+       {
+        "channel": "京东",
+        "landedPrice": 395.0,
+        "score": 97.0,
+        "coverage": 0.5,
+        "source": "什么值得买关键词搜索（公开API）",
+        "fetchedAt": "2026-12-14T03:04:26.858Z",
+        "url": "https://www.smzdm.com/p/187807372/",
+        "title": "坦博尔 真五折！680+高蓬90绒272g充绒泡芙羽绒服TBF530338Z"
+       }
+      ],
+      "cheapestChannel": "京东",
+      "cheapestPrice": 395.0,
+      "note": "价格为抓取时点价，下单前以平台为准"
+     }
+    }
+   ],
+   "accessories": [],
+   "droppedLowMatch": 98,
+   "sources": [
+    {
+     "name": "什么值得买关键词搜索",
+     "status": "ok",
+     "count": 30,
+     "ms": 2269,
+     "note": "公开API，多商城真实好价"
+    },
+    {
+     "name": "苏宁公开搜索",
+     "status": "ok",
+     "count": 26,
+     "ms": 12657,
+     "note": "免登录直连（价格端点 best-effort）"
+    },
+    {
+     "name": "什么值得买/线报酷聚合",
+     "status": "ok",
+     "count": 87,
+     "ms": 3738,
+     "note": "官方开放API聚合，本地关键词过滤"
+    },
+    {
+     "name": "淘宝联盟",
+     "status": "needs_key",
+     "count": 0,
+     "ms": 0,
+     "note": "官方API待配置：TAOBAO_APP_KEY/TAOBAO_APP_SECRET/TAOBAO_ADZONE_ID"
+    },
+    {
+     "name": "京东联盟",
+     "status": "needs_key",
+     "count": 0,
+     "ms": 0,
+     "note": "官方API待配置：JD_UNION_APP_KEY/JD_UNION_APP_SECRET/JD_UNION_SITE_ID"
+    },
+    {
+     "name": "多多进宝",
+     "status": "needs_key",
+     "count": 0,
+     "ms": 0,
+     "note": "官方API待配置：PDD_CLIENT_ID/PDD_CLIENT_SECRET/PDD_PID"
+    }
+   ],
+   "channels": [
+    {
+     "id": "taobao",
+     "name": "淘宝",
+     "status": "needs_key",
+     "officialApi": "淘宝联盟 taobao.tbk.dg.material.optional",
+     "envKeys": [
+      "TAOBAO_APP_KEY",
+      "TAOBAO_APP_SECRET",
+      "TAOBAO_ADZONE_ID"
+     ],
+     "searchUrl": "https://s.taobao.com/search?q={q}",
+     "note": "公开搜索为登录/验证码墙，不直连抓取；配置淘宝联盟 AppKey 后自动升级官方数据。",
+     "configured": false,
+     "missingKeys": [
+      "TAOBAO_APP_KEY",
+      "TAOBAO_APP_SECRET",
+      "TAOBAO_ADZONE_ID"
+     ]
+    },
+    {
+     "id": "tmall",
+     "name": "天猫",
+     "status": "needs_key",
+     "officialApi": "淘宝联盟（天猫商品同库）",
+     "envKeys": [
+      "TAOBAO_APP_KEY",
+      "TAOBAO_APP_SECRET",
+      "TAOBAO_ADZONE_ID"
+     ],
+     "searchUrl": "https://list.tmall.com/search_product.htm?q={q}",
+     "note": "与淘宝同属阿里联盟库，配置后一并升级。",
+     "configured": false,
+     "missingKeys": [
+      "TAOBAO_APP_KEY",
+      "TAOBAO_APP_SECRET",
+      "TAOBAO_ADZONE_ID"
+     ]
+    },
+    {
+     "id": "jd",
+     "name": "京东",
+     "status": "needs_key",
+     "officialApi": "京东联盟 jd.union.open.goods.query",
+     "envKeys": [
+      "JD_UNION_APP_KEY",
+      "JD_UNION_APP_SECRET",
+      "JD_UNION_SITE_ID"
+     ],
+     "searchUrl": "https://search.jd.com/Search?keyword={q}&enc=utf-8",
+     "note": "公开搜索为 JS 壳；已知 SKU 可经 p.3.cn 公开价格端点刷新价（best-effort），关键词搜索走联盟 API。",
+     "configured": false,
+     "missingKeys": [
+      "JD_UNION_APP_KEY",
+      "JD_UNION_APP_SECRET",
+      "JD_UNION_SITE_ID"
+     ]
+    },
+    {
+     "id": "pdd",
+     "name": "拼多多",
+     "status": "needs_key",
+     "officialApi": "多多进宝 pdd.ddk.goods.search",
+     "envKeys": [
+      "PDD_CLIENT_ID",
+      "PDD_CLIENT_SECRET",
+      "PDD_PID"
+     ],
+     "searchUrl": "https://mobile.yangkeduo.com/search_result.html?search_key={q}",
+     "note": "公开搜索为 App/登录墙；配置多多进宝后自动升级官方数据。",
+     "configured": false,
+     "missingKeys": [
+      "PDD_CLIENT_ID",
+      "PDD_CLIENT_SECRET",
+      "PDD_PID"
+     ]
+    },
+    {
+     "id": "douyin",
+     "name": "抖音",
+     "status": "blocked_public",
+     "officialApi": "抖客/抖音电商联盟（邀约制，无公开自助 key 通道）",
+     "envKeys": [],
+     "searchUrl": "https://www.douyin.com/search/{q}?type=general",
+     "note": "公开搜索 JS 壳；经什么值得买商城字段间接覆盖，不直连抓取。",
+     "configured": false,
+     "missingKeys": []
+    },
+    {
+     "id": "suning",
+     "name": "苏宁易购",
+     "status": "live_public",
+     "officialApi": "苏宁公开搜索端点 searchV1Product.do（免登录）",
+     "envKeys": [],
+     "searchUrl": "https://search.suning.com/{q}/",
+     "note": "公开免登录直连搜索元数据（标题/店铺/评论数）；价格端点 2026-12-14 实测部分 SKU 404，补不到价标注待核实。",
+     "configured": false,
+     "missingKeys": []
+    },
+    {
+     "id": "vip",
+     "name": "唯品会",
+     "status": "blocked_public",
+     "officialApi": "唯品会联盟（需合作资质）",
+     "envKeys": [],
+     "searchUrl": "https://category.vip.com/suggest.php?keyword={q}",
+     "note": "公开搜索超时/受限；经什么值得买商城字段间接覆盖。",
+     "configured": false,
+     "missingKeys": []
+    },
+    {
+     "id": "dewu",
+     "name": "得物",
+     "status": "blocked_public",
+     "officialApi": "无公开商品搜索 API",
+     "envKeys": [],
+     "searchUrl": "https://www.dewu.com/search?query={q}",
+     "note": "公开搜索 JS 壳；经聚合源间接覆盖，不直连抓取。",
+     "configured": false,
+     "missingKeys": []
+    },
+    {
+     "id": "amazon",
+     "name": "亚马逊",
+     "status": "blocked_public",
+     "officialApi": "Amazon PA-API（需联盟账号与销量门槛）",
+     "envKeys": [
+      "AMAZON_PA_ACCESS_KEY",
+      "AMAZON_PA_SECRET_KEY",
+      "AMAZON_PA_PARTNER_TAG"
+     ],
+     "searchUrl": "https://www.amazon.com/s?k={q}",
+     "note": "公开搜索验证码墙；配置 PA-API 后可升级（薄适配预留）。",
+     "configured": false,
+     "missingKeys": [
+      "AMAZON_PA_ACCESS_KEY",
+      "AMAZON_PA_SECRET_KEY",
+      "AMAZON_PA_PARTNER_TAG"
+     ]
+    }
+   ],
+   "coverage": {
+    "channelsWithOffers": [
+     "jd",
+     "vip"
+    ],
+    "channelCount": 2,
+    "offerCount": 29,
+    "groupCount": 4
+   },
+   "disclaimer": "价格为抓取时点价，下单前以平台为准"
+  }
+ ],
+ "channels": [
+  {
+   "id": "taobao",
+   "name": "淘宝",
+   "status": "needs_key",
+   "officialApi": "淘宝联盟 taobao.tbk.dg.material.optional",
+   "envKeys": [
+    "TAOBAO_APP_KEY",
+    "TAOBAO_APP_SECRET",
+    "TAOBAO_ADZONE_ID"
+   ],
+   "searchUrl": "https://s.taobao.com/search?q={q}",
+   "note": "公开搜索为登录/验证码墙，不直连抓取；配置淘宝联盟 AppKey 后自动升级官方数据。",
+   "configured": false,
+   "missingKeys": [
+    "TAOBAO_APP_KEY",
+    "TAOBAO_APP_SECRET",
+    "TAOBAO_ADZONE_ID"
+   ]
+  },
+  {
+   "id": "tmall",
+   "name": "天猫",
+   "status": "needs_key",
+   "officialApi": "淘宝联盟（天猫商品同库）",
+   "envKeys": [
+    "TAOBAO_APP_KEY",
+    "TAOBAO_APP_SECRET",
+    "TAOBAO_ADZONE_ID"
+   ],
+   "searchUrl": "https://list.tmall.com/search_product.htm?q={q}",
+   "note": "与淘宝同属阿里联盟库，配置后一并升级。",
+   "configured": false,
+   "missingKeys": [
+    "TAOBAO_APP_KEY",
+    "TAOBAO_APP_SECRET",
+    "TAOBAO_ADZONE_ID"
+   ]
+  },
+  {
+   "id": "jd",
+   "name": "京东",
+   "status": "needs_key",
+   "officialApi": "京东联盟 jd.union.open.goods.query",
+   "envKeys": [
+    "JD_UNION_APP_KEY",
+    "JD_UNION_APP_SECRET",
+    "JD_UNION_SITE_ID"
+   ],
+   "searchUrl": "https://search.jd.com/Search?keyword={q}&enc=utf-8",
+   "note": "公开搜索为 JS 壳；已知 SKU 可经 p.3.cn 公开价格端点刷新价（best-effort），关键词搜索走联盟 API。",
+   "configured": false,
+   "missingKeys": [
+    "JD_UNION_APP_KEY",
+    "JD_UNION_APP_SECRET",
+    "JD_UNION_SITE_ID"
+   ]
+  },
+  {
+   "id": "pdd",
+   "name": "拼多多",
+   "status": "needs_key",
+   "officialApi": "多多进宝 pdd.ddk.goods.search",
+   "envKeys": [
+    "PDD_CLIENT_ID",
+    "PDD_CLIENT_SECRET",
+    "PDD_PID"
+   ],
+   "searchUrl": "https://mobile.yangkeduo.com/search_result.html?search_key={q}",
+   "note": "公开搜索为 App/登录墙；配置多多进宝后自动升级官方数据。",
+   "configured": false,
+   "missingKeys": [
+    "PDD_CLIENT_ID",
+    "PDD_CLIENT_SECRET",
+    "PDD_PID"
+   ]
+  },
+  {
+   "id": "douyin",
+   "name": "抖音",
+   "status": "blocked_public",
+   "officialApi": "抖客/抖音电商联盟（邀约制，无公开自助 key 通道）",
+   "envKeys": [],
+   "searchUrl": "https://www.douyin.com/search/{q}?type=general",
+   "note": "公开搜索 JS 壳；经什么值得买商城字段间接覆盖，不直连抓取。",
+   "configured": false,
+   "missingKeys": []
+  },
+  {
+   "id": "suning",
+   "name": "苏宁易购",
+   "status": "live_public",
+   "officialApi": "苏宁公开搜索端点 searchV1Product.do（免登录）",
+   "envKeys": [],
+   "searchUrl": "https://search.suning.com/{q}/",
+   "note": "公开免登录直连搜索元数据（标题/店铺/评论数）；价格端点 2026-12-14 实测部分 SKU 404，补不到价标注待核实。",
+   "configured": false,
+   "missingKeys": []
+  },
+  {
+   "id": "vip",
+   "name": "唯品会",
+   "status": "blocked_public",
+   "officialApi": "唯品会联盟（需合作资质）",
+   "envKeys": [],
+   "searchUrl": "https://category.vip.com/suggest.php?keyword={q}",
+   "note": "公开搜索超时/受限；经什么值得买商城字段间接覆盖。",
+   "configured": false,
+   "missingKeys": []
+  },
+  {
+   "id": "dewu",
+   "name": "得物",
+   "status": "blocked_public",
+   "officialApi": "无公开商品搜索 API",
+   "envKeys": [],
+   "searchUrl": "https://www.dewu.com/search?query={q}",
+   "note": "公开搜索 JS 壳；经聚合源间接覆盖，不直连抓取。",
+   "configured": false,
+   "missingKeys": []
+  },
+  {
+   "id": "amazon",
+   "name": "亚马逊",
+   "status": "blocked_public",
+   "officialApi": "Amazon PA-API（需联盟账号与销量门槛）",
+   "envKeys": [
+    "AMAZON_PA_ACCESS_KEY",
+    "AMAZON_PA_SECRET_KEY",
+    "AMAZON_PA_PARTNER_TAG"
+   ],
+   "searchUrl": "https://www.amazon.com/s?k={q}",
+   "note": "公开搜索验证码墙；配置 PA-API 后可升级（薄适配预留）。",
+   "configured": false,
+   "missingKeys": [
+    "AMAZON_PA_ACCESS_KEY",
+    "AMAZON_PA_SECRET_KEY",
+    "AMAZON_PA_PARTNER_TAG"
+   ]
+  }
+ ],
+ "monitorDemo": {
+  "subscription": {
+   "id": "sub-cc5fd4d66606",
+   "query": "小米手环9 Pro",
+   "specKey": "小米|9pro|pro",
+   "targetPrice": 238.15,
+   "dropAlert": true,
+   "restockAlert": true,
+   "channels": [],
+   "active": true,
+   "createdAt": "2026-12-14T03:04:43.276Z",
+   "lastCheckedAt": null
+  },
+  "tick": {
+   "checked": 1,
+   "alerts": [
+    {
+     "id": 1,
+     "subId": "sub-cc5fd4d66606",
+     "kind": "target",
+     "message": "「小米手环9 Pro」已达目标价：jd到手价¥237.15（目标¥238.15）",
+     "channel": "jd",
+     "landedPrice": 237.15,
+     "createdAt": "2026-12-14T03:04:43.301Z",
+     "read": false
+    }
+   ],
+   "checkedAt": "2026-12-14T03:04:43.301Z",
+   "tickSeconds": 600
+  },
+  "history": [
+   {
+    "channel": "jd",
+    "landedPrice": 237.15,
+    "inStock": null,
+    "title": "小米 手环（MI）手环9Pro银色 智能手环 高精度运动健康 睡眠监测 心脏血氧监测运动手环",
+    "url": "https://www.smzdm.com/p/187739330/",
+    "source": "什么值得买关键词搜索（公开API）",
+    "checkedAt": "2026-12-14T03:04:43.301Z"
+   },
+   {
+    "channel": "tmall",
+    "landedPrice": 299.0,
+    "inStock": null,
+    "title": "小米 手环9 Pro 智能手环",
+    "url": "https://www.smzdm.com/p/187523967/",
+    "source": "什么值得买关键词搜索（公开API）",
+    "checkedAt": "2026-12-14T03:04:43.301Z"
+   }
+  ],
+  "alerts": [
+   {
+    "id": 1,
+    "subId": "sub-cc5fd4d66606",
+    "kind": "target",
+    "message": "「小米手环9 Pro」已达目标价：jd到手价¥237.15（目标¥238.15）",
+    "channel": "jd",
+    "landedPrice": 237.15,
+    "createdAt": "2026-12-14T03:04:43.301Z",
+    "read": false
+   }
+  ],
+  "note": "目标价设为当前最佳价+1元以验证提醒链路（实测触发）"
+ }
+}

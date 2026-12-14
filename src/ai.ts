@@ -79,10 +79,14 @@ export function aiSectionCounts(items: Opportunity[]): Record<AiSection | 'all',
 /** 人工入口玩法卡：无官方接口的平台只做入口+玩法说明，不抓取内容。 */
 export type AiPlaybookCard = {
   name: string
+  nameEn?: string
   url: string
   group: string
+  groupEn?: string
   play: string
+  playEn?: string
   caution: string
+  cautionEn?: string
 }
 
 export const AI_PLAYBOOK_CARDS: AiPlaybookCard[] = [
@@ -90,36 +94,56 @@ export const AI_PLAYBOOK_CARDS: AiPlaybookCard[] = [
     name: 'FutureTools / There\'s An AI For That', url: 'https://futuretools.io/',
     group: 'AI工具目录',
     play: '按分类找已被验证需求的 AI 工具方向，挑细分场景做中文版/垂直版，先验证付费意愿再开发。',
+    groupEn: 'AI tool directories',
+    playEn: 'Browse validated AI tool directions by category; pick a niche scenario for a localized/vertical version and validate willingness to pay before building.',
     caution: '目录站无官方接口，本站不抓取；工具收入数据多为宣传，勿当可复刻结果。',
+    cautionEn: 'Directories have no official API and we do not scrape them; tool revenue figures are mostly promotional — do not treat them as replicable results.',
   },
   {
     name: 'AIbase / AI工具集', url: 'https://www.aibase.com/',
     group: 'AI工具目录',
     play: '看国内 AI 产品动态与融资/流量信号，找本土化机会与分发渠道。',
+    groupEn: 'AI tool directories',
+    playEn: 'Track domestic AI product moves and funding/traffic signals to find localization opportunities and distribution channels.',
     caution: '站点明示禁止转载，本站只做入口；信息以原站为准。',
+    cautionEn: 'The site explicitly prohibits reposting; we only link to it. Trust the original site.',
   },
   {
     name: 'Fiverr AI 服务', url: 'https://www.fiverr.com/categories/programming-tech/ai-services',
     group: 'AI接单',
     play: '把 AI 自动化/聊天机器人/提示词服务打包成标准化 gig，靠评价与交付速度接单。',
+    groupEn: 'AI gigs',
+    playEn: 'Package AI automation/chatbot/prompt services as standardized gigs; win orders on reviews and delivery speed.',
     caution: '平台禁止自动化抓取与站外交易；收入取决于评价积累，新手期订单不稳定。',
+    cautionEn: 'The platform bans automated scraping and off-platform deals; income depends on review accumulation and orders are unstable early on.',
   },
   {
     name: '猪八戒网', url: 'https://www.zbj.com/',
     group: 'AI接单',
     play: '国内企业 AI 落地需求（客服、文案、设计）接单入口，先小单验证交付与回款。',
+    groupEn: 'AI gigs',
+    playEn: 'Entry point for domestic enterprise AI implementation gigs (support, copy, design); validate delivery and payment with small orders first.',
     caution: '核验雇主资质与合同，拒绝先交保证金/刷单类任务。',
+    cautionEn: 'Verify employer credentials and contracts; refuse upfront deposits and brush-order tasks.',
   },
   {
     name: 'PromptBase 卖提示词', url: 'https://promptbase.com/',
     group: '提示词市场',
     play: '把验证过的提示词上架出售（公开规则：起价 $2.99、平台抽成约 20%），靠销量与评分积累。',
+    nameEn: 'PromptBase (sell prompts)',
+    groupEn: 'Prompt marketplaces',
+    playEn: 'List validated prompts for sale (public rules: from $2.99, ~20% platform fee); build up sales and ratings.',
     caution: '无官方 API，本站不抓取；提示词易被复制，收入高度不确定。',
+    cautionEn: 'No official API and we do not scrape it; prompts are easily copied and income is highly uncertain.',
   },
   {
     name: '扣子 / Poe 智能体分成', url: 'https://www.coze.cn/',
     group: '智能体平台',
     play: '搭建垂直场景智能体（客服/写作/学习助手），靠平台分成或订阅变现，先验证真实使用量。',
+    nameEn: 'Coze / Poe agent revenue share',
+    groupEn: 'Agent platforms',
+    playEn: 'Build vertical agents (support/writing/study assistants) and monetize via platform revenue share or subscriptions; validate real usage first.',
     caution: '分成规则与内容政策以平台为准，调用量宣传不等于收入。',
+    cautionEn: 'Revenue-share rules and content policies are platform-defined; promoted usage numbers are not income.',
   },
 ]

@@ -601,7 +601,7 @@
    "name": "Himalayas",
    "url": "https://himalayas.app/jobs/api",
    "docs": "https://himalayas.app/docs/remote-jobs-api",
-   "intervalMs": 21600000,
+   "intervalMs": 3600000,
    "kind": "jobs",
    "scope": "官方公开职位 API，每轮最多 500 条，部分覆盖",
    "attribution": "申请必须使用 Himalayas 的 applicationLink；仅本站展示，不转分发。"
@@ -611,7 +611,7 @@
    "name": "Jobicy",
    "url": "https://jobicy.com/api/jobs",
    "docs": "https://jobicy.com/jobs-rss-feed",
-   "intervalMs": 21600000,
+   "intervalMs": 3600000,
    "kind": "jobs",
    "scope": "官方公开职位 API，每轮最多 500 条，部分覆盖",
    "attribution": "保留 Jobicy 来源署名，申请跳转原始职位 URL。"
@@ -621,7 +621,7 @@
    "name": "Remote OK",
    "url": "https://remoteok.com/api",
    "docs": "https://remoteok.com/api",
-   "intervalMs": 21600000,
+   "intervalMs": 3600000,
    "kind": "jobs",
    "scope": "公开最近职位 feed，并非全站历史",
    "attribution": "必须保留 Remote OK 来源名称与回链，不使用平台 Logo。"
@@ -631,7 +631,7 @@
    "name": "Remotive",
    "url": "https://remotive.com/api/remote-jobs",
    "docs": "https://remotive.com/api-documentation",
-   "intervalMs": 21600000,
+   "intervalMs": 3600000,
    "kind": "jobs",
    "scope": "官方公开职位 API，每轮最多 300 条远程职位",
    "attribution": "保留 Remotive 来源署名并回链原始职位，不向第三方职位站转分发。"
@@ -641,7 +641,7 @@
    "name": "Arbeitnow",
    "url": "https://www.arbeitnow.com/api/job-board-api",
    "docs": "https://www.arbeitnow.com/blog/job-board-api",
-   "intervalMs": 21600000,
+   "intervalMs": 3600000,
    "kind": "jobs",
    "scope": "官方公开职位 API，每轮取最新一页最多 300 条（以欧洲/德国岗位为主，含远程与线下）",
    "attribution": "保留 Arbeitnow 来源署名并回链原始职位。"
@@ -651,7 +651,7 @@
    "name": "We Work Remotely",
    "url": "https://weworkremotely.com/remote-jobs.rss",
    "docs": "https://weworkremotely.com/remote-jobs.rss",
-   "intervalMs": 21600000,
+   "intervalMs": 3600000,
    "kind": "jobs",
    "scope": "官方 RSS，每轮最多 100 条最新远程职位",
    "attribution": "保留 We Work Remotely 来源署名，申请跳转原始职位。"
@@ -661,7 +661,7 @@
    "name": "V2EX 酷工作",
    "url": "https://www.v2ex.com/api/topics/show.json?node_name=jobs",
    "docs": "https://www.v2ex.com/go/jobs",
-   "intervalMs": 21600000,
+   "intervalMs": 3600000,
    "kind": "jobs",
    "scope": "公开 API 最新 10 条中文招聘帖；发布者主体未核验，薪资为帖子声明",
    "attribution": "保留 V2EX 来源署名并回链原帖，联系前核验公司主体。"
@@ -671,7 +671,7 @@
    "name": "Working Nomads",
    "url": "https://www.workingnomads.com/api/exposed_jobs/",
    "docs": "https://www.workingnomads.com/jobs",
-   "intervalMs": 21600000,
+   "intervalMs": 3600000,
    "kind": "jobs",
    "scope": "官方公开职位 API（robots 允许），每轮最多 100 条远程职位",
    "attribution": "保留 Working Nomads 来源署名并回链原始职位。"
@@ -681,7 +681,7 @@
    "name": "The Muse",
    "url": "https://www.themuse.com/api/public/jobs?page=0",
    "docs": "https://www.themuse.com/api/public/jobs?page=0",
-   "intervalMs": 86400000,
+   "intervalMs": 3600000,
    "kind": "jobs",
    "scope": "公开接口返回 403 人机验证页，未启用采集",
    "disabled": "受限",

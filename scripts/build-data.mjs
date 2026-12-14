@@ -11,7 +11,9 @@
 // Job feeds are refreshed every run (the workflow runs hourly), except
 // sources in 429/blocked cooldown, which are respected.
 import { existsSync } from 'node:fs'
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { gzipSync } from 'node:zlib'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -21,6 +23,7 @@ import { Scheduler } from '../server/scheduler.mjs'
 import { Store } from '../server/store.mjs'
 import { aggregateDiscovery } from '../src/discovery.ts'
 import { opportunities as referenceSeeds } from '../src/data.ts'
+import { rankDefault } from '../src/ranking.ts'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 export const DESCRIPTION_LIMIT = 1500
@@ -76,15 +79,82 @@ export function trimCatalogForStatic(snapshot, { descriptionLimit = DESCRIPTION_
   }
 }
 
-export const EXCERPT_LIMIT = 160
-const DETAIL_FIELDS = ['description', 'steps', 'settlement', 'riskNote']
+export const EXCERPT_LIMIT = 120
+export const HEAD_PROJECT_LIMIT = 500
+export const SHARD_SIZE = 5000
+export const DETAIL_SHARDS = 8
+// Heavy per-item fields live in the detail buckets, not the index or
+// shards. Mirrors earningrouter/build_data.py _DETAIL_FIELDS plus the
+// v0.17 slimming additions (stepSource / revenue notes are only shown
+// in the detail view; evidence tier/band derivation does not need
+// them, see src/evidence.ts projectEvidence fallbacks).
+const DETAIL_FIELDS = ['description', 'steps', 'settlement', 'riskNote', 'detail',
+  'summaryZh', 'summaryEn', 'howToZh', 'howToEn', 'trackZh', 'trackEn',
+  'insightZh', 'insightEn', 'suitableZh', 'suitableEn', 'risksZh', 'risksEn',
+  'summaryMethod', 'contentBasis', 'stepSource', 'revenueEvidenceNote',
+  'revenueBandNote']
+
+/** Mirror of src/evidence.ts authorKeyOf (drop condition only). */
+function authorKeyOf(author) {
+  return String(author || '').trim().toLowerCase().replace(/\s+/g, '').replace(/^@/, '')
+}
 
 /**
- * Split the trimmed catalog into a light first-screen index (data.json)
- * and heavy per-item details (details.json, lazy-loaded when a detail
- * opens). Search still works on title/skills/excerpt before details load.
+ * Drop fields the frontend reconstructs exactly (src/catalog.ts
+ * normalizeItems): derivable keys and default-valued fields. Only
+ * drops when reconstruction is lossless for that item.
  */
-export function splitStaticCatalog(data) {
+function slimItem(copy) {
+  if (typeof copy.author === 'string' && copy.authorKey === authorKeyOf(copy.author)) delete copy.authorKey
+  if (copy.source && typeof copy.source === 'object') {
+    const derivable = [copy.projectPlatform, copy.signalPlatform, copy.platform].filter(Boolean)
+    if (derivable.includes(copy.source.name)) {
+      copy.source = { url: copy.source.url }
+    }
+    if (copy.url && copy.url === copy.source.url) delete copy.url
+  }
+  if (copy.mark === '') delete copy.mark
+  if (copy.featured === false) delete copy.featured
+  if (copy.metadata === null) delete copy.metadata
+  if (copy.fetchedAt === null) delete copy.fetchedAt
+  if (copy.expiresAt === null) delete copy.expiresAt
+  if (copy.descriptionTruncated === false) delete copy.descriptionTruncated
+  return copy
+}
+
+/** Per-field serialized byte totals for a list of items (report). */
+export function fieldByteReport(items) {
+  const totals = new Map()
+  for (const item of items || []) {
+    for (const [field, value] of Object.entries(item || {})) {
+      const bytes = Buffer.byteLength(JSON.stringify({ [field]: value }))
+      totals.set(field, (totals.get(field) || 0) + bytes)
+    }
+  }
+  return [...totals.entries()]
+    .map(([field, bytes]) => ({ field, bytes }))
+    .sort((a, b) => b.bytes - a.bytes)
+}
+
+export function detailBucketForId(id, bucketCount = DETAIL_SHARDS) {
+  return parseInt(createHash('sha256').update(String(id)).digest('hex').slice(0, 8), 16) % bucketCount
+}
+
+/**
+ * Split the trimmed catalog into:
+ * - a light first-screen index (data.json): platform entries + the
+ *   top HEAD_PROJECT_LIMIT projects by the frontend default rank
+ *   (freshness-weighted, platform-diverse), so the first screen
+ *   renders from index + hot.json alone;
+ * - kind shards (shards/project-N.json, job-N, signal-N,
+ *   archived-N) lazy-loaded per view;
+ * - detail buckets (details-0..7.json) routed by sha256(id) % 8, so
+ *   opening one detail fetches exactly one bucket.
+ * Search still works on title/skills/excerpt before shards/details
+ * load. Return shape keeps { index, details } for compatibility and
+ * adds { shards, detailShards } payloads keyed by file name.
+ */
+export function splitStaticCatalog(data, { headProjectLimit = HEAD_PROJECT_LIMIT, shardSize = SHARD_SIZE } = {}) {
   const details = {}
   const lighten = (item) => {
     const copy = { ...item }
@@ -99,15 +169,67 @@ export function splitStaticCatalog(data) {
     if (copy.riskAssessment) { copy.riskAssessment = { ...copy.riskAssessment }; delete copy.riskAssessment.note }
     copy.hasDetail = true
     details[item.id] = detail
-    return copy
+    return slimItem(copy)
+  }
+  const lightItems = (data.items || []).map(lighten)
+  const lightArchived = (data.archived || []).map(lighten)
+  const now = Date.parse(data.generatedAt) || Date.now()
+  const projects = rankDefault(lightItems.filter(item => item.kind === 'project'), now)
+  const headProjects = projects.slice(0, headProjectLimit)
+  const headIds = new Set(headProjects.map(item => item.id))
+  const head = lightItems.filter(item => item.kind === 'platform' || headIds.has(item.id))
+  // Keep head projects in default-rank order for a stable first screen.
+  const rankedHead = [...headProjects, ...head.filter(item => item.kind === 'platform')]
+  const pools = [
+    ['project', projects.slice(headProjectLimit)],
+    ['job', lightItems.filter(item => item.kind === 'job')],
+    ['signal', lightItems.filter(item => item.kind === 'signal')],
+    ['archived', lightArchived],
+  ]
+  const shards = {}
+  const manifest = []
+  for (const [kind, pool] of pools) {
+    for (let start = 0; start < pool.length; start += shardSize) {
+      const chunk = pool.slice(start, start + shardSize)
+      const name = `shards/${kind}-${start / shardSize}.json`
+      shards[name] = { generatedAt: data.generatedAt, kind, items: chunk }
+      manifest.push({ file: name, kind, count: chunk.length })
+    }
+  }
+  const detailShards = {}
+  for (let bucket = 0; bucket < DETAIL_SHARDS; bucket++) {
+    detailShards[`details-${bucket}.json`] = { generatedAt: data.generatedAt, mode: 'static-details', details: {} }
+  }
+  for (const [id, detail] of Object.entries(details)) {
+    detailShards[`details-${detailBucketForId(id)}.json`].details[id] = detail
   }
   const index = {
     ...data,
-    items: (data.items || []).map(lighten),
-    archived: (data.archived || []).map(lighten),
+    items: rankedHead,
+    archived: [],
+    shards: manifest,
+    detailsFiles: Object.keys(detailShards).sort(),
     detailsFile: 'details.json',
   }
-  return { index, details: { generatedAt: data.generatedAt, mode: 'static-details', details } }
+  return {
+    index,
+    details: { generatedAt: data.generatedAt, mode: 'static-details', details },
+    shards,
+    detailShards,
+  }
+}
+
+/** Merge shard payloads back into an index (seeding / re-splitting). */
+export function mergeShards(index, shardPayloads) {
+  if (!index) return index
+  const items = [...(index.items || [])]
+  const archived = [...(index.archived || [])]
+  for (const payload of shardPayloads || []) {
+    if (!payload || typeof payload !== 'object') continue
+    if (payload.kind === 'archived') archived.push(...(payload.items || []))
+    else items.push(...(payload.items || []))
+  }
+  return { ...index, items, archived }
 }
 
 /** Merge a light index + details payload back into full items (seeding). */
@@ -211,15 +333,36 @@ export function prepareDueSources(store, now = Date.now()) {
   return forced
 }
 
+async function readStaticSnapshot(seedPath) {
+  const index = JSON.parse(await readFile(seedPath, 'utf8'))
+  const dir = path.dirname(seedPath)
+  const shardPayloads = []
+  for (const shard of index.shards || []) {
+    const shardPath = path.join(dir, shard.file || '')
+    if (existsSync(shardPath)) {
+      try { shardPayloads.push(JSON.parse(await readFile(shardPath, 'utf8'))) } catch { /* keep going */ }
+    }
+  }
+  const merged = mergeShards(index, shardPayloads)
+  const details = {}
+  const detailFiles = Array.isArray(index.detailsFiles) && index.detailsFiles.length
+    ? index.detailsFiles
+    : ['details.json']
+  for (const name of detailFiles) {
+    const detailsPath = path.join(dir, name)
+    if (existsSync(detailsPath)) {
+      try { Object.assign(details, JSON.parse(await readFile(detailsPath, 'utf8')).details || {}) } catch { /* keep going */ }
+    }
+  }
+  return Object.keys(details).length
+    ? mergeStaticDetails(merged, { details })
+    : merged
+}
+
 async function readPrevious(seedPath) {
   if (seedPath && existsSync(seedPath)) {
     try {
-      const index = JSON.parse(await readFile(seedPath, 'utf8'))
-      const detailsPath = path.join(path.dirname(seedPath), 'details.json')
-      if (existsSync(detailsPath)) {
-        try { return mergeStaticDetails(index, JSON.parse(await readFile(detailsPath, 'utf8'))) } catch { /* index alone still seeds */ }
-      }
-      return index
+      return await readStaticSnapshot(seedPath)
     } catch { /* fall through to local DB */ }
   }
   // First local run: seed from the existing local collection DB if present.
@@ -273,25 +416,196 @@ export async function buildData({ outPath, seedPath } = {}) {
     const scheduler = new Scheduler(store, platforms)
     await scheduler.tick()
     const full = validateStaticCatalog(trimCatalogForStatic(store.snapshot()))
-    const { index: data, details } = splitStaticCatalog(full)
+    const { index: data, details, shards, detailShards } = splitStaticCatalog(full)
     validateStaticCatalog(data)
     const detailsSerialized = JSON.stringify(details)
     for (const needle of FORBIDDEN) {
       if (detailsSerialized.includes(needle)) throw new Error(`静态详情校验失败：含不应公开的内容：${needle}`)
     }
-    await mkdir(path.dirname(out), { recursive: true })
-    const detailsOut = path.join(path.dirname(out), 'details.json')
+    const outDir = path.dirname(out)
+    await mkdir(path.join(outDir, 'shards'), { recursive: true })
+    const detailsOut = path.join(outDir, 'details.json')
     const tmpOut = `${out}.tmp-${process.pid}`
-    const tmpDetails = `${detailsOut}.tmp-${process.pid}`
-    await writeFile(path.join(path.dirname(out), 'feed.xml'), buildFeedXml(data), 'utf8')
-    await writeFile(tmpDetails, `${detailsSerialized}\n`, 'utf8')
+    await writeFile(path.join(outDir, 'feed.xml'), buildFeedXml(mergeShards(data, Object.values(shards))), 'utf8')
+    // Shards + detail buckets first, index last: a reader mid-deploy
+    // never sees a manifest pointing at not-yet-written files.
+    for (const [name, payload] of Object.entries(shards)) {
+      await writeFile(path.join(outDir, name), `${JSON.stringify(payload)}\n`, 'utf8')
+    }
+    for (const [name, payload] of Object.entries(detailShards)) {
+      await writeFile(path.join(outDir, name), `${JSON.stringify(payload)}\n`, 'utf8')
+    }
+    const pointer = {
+      generatedAt: data.generatedAt,
+      mode: 'static-details',
+      details: {},
+      detailsFiles: Object.keys(detailShards).sort(),
+    }
+    await writeFile(detailsOut, `${JSON.stringify(pointer)}\n`, 'utf8')
     await writeFile(tmpOut, `${JSON.stringify(data)}\n`, 'utf8')
-    await rename(tmpDetails, detailsOut)
     await rename(tmpOut, out)
-    return { data, details, seeded, forced, out, detailsOut }
+    return { data, details, shards, detailShards, seeded, forced, out, detailsOut }
   } finally {
     store.close()
   }
+}
+
+function gzipBytes(text) {
+  return gzipSync(Buffer.from(text)).length
+}
+
+function printFieldReport(label, items) {
+  console.log(`字段级字节报表（${label}，条目 ${items.length}）：`)
+  for (const { field, bytes } of fieldByteReport(items).slice(0, 20)) {
+    console.log(`  ${field}: ${(bytes / 1048576).toFixed(2)} MiB`)
+  }
+}
+
+/**
+ * Re-split an existing static snapshot in place with the current
+ * slimming rules (head index + kind shards + detail buckets) and
+ * print before/after sizes plus the field-level byte report. Used
+ * to slim a snapshot produced by an older builder without a full
+ * re-collection round.
+ *
+ * Memory-bounded: shards and detail buckets are processed one file
+ * at a time (the full snapshot is ~400MB of JSON; loading it whole
+ * OOMs small CI/VM cells). Idempotent: safe to re-run after a
+ * partial run, because light items keep their excerpt prefix and
+ * moved detail fields merge into the buckets.
+ */
+export async function slimExisting(dir) {
+  const dataPath = path.join(dir, 'data.json')
+  const beforeText = await readFile(dataPath, 'utf8')
+  const beforeIndex = JSON.parse(beforeText)
+  const generatedAt = beforeIndex.generatedAt
+  const movedByBucket = Array.from({ length: DETAIL_SHARDS }, () => new Map())
+  const feedCandidates = []
+  const processItem = (item) => {
+    const copy = { ...item }
+    const detail = {}
+    for (const field of DETAIL_FIELDS) {
+      if (copy[field] !== undefined) detail[field] = copy[field]
+      delete copy[field]
+    }
+    if (Object.keys(detail).length) {
+      const bucket = movedByBucket[detailBucketForId(copy.id)]
+      bucket.set(copy.id, { ...bucket.get(copy.id), ...detail })
+    }
+    // Existing excerpts are description prefixes, so slicing to the
+    // new limit is exact; full items recompute from description.
+    copy.descriptionExcerpt = String(detail.description || copy.descriptionExcerpt || '').slice(0, EXCERPT_LIMIT)
+    if (copy.salaryNorm) { copy.salaryNorm = { ...copy.salaryNorm }; delete copy.salaryNorm.note }
+    if (copy.riskAssessment) { copy.riskAssessment = { ...copy.riskAssessment }; delete copy.riskAssessment.note }
+    copy.hasDetail = true
+    const slim = slimItem(copy)
+    if ((slim.kind === 'job' || slim.kind === 'signal') && slim.source?.url) {
+      feedCandidates.push({
+        kind: slim.kind, id: slim.id, title: slim.title, platform: slim.platform,
+        subtitle: slim.subtitle, publishedAt: slim.publishedAt, changedAt: slim.changedAt,
+        descriptionExcerpt: slim.descriptionExcerpt, source: { url: slim.source.url },
+      })
+    }
+    return slim
+  }
+
+  const shardsDir = path.join(dir, 'shards')
+  await mkdir(shardsDir, { recursive: true })
+  const oldManifest = Array.isArray(beforeIndex.shards) ? beforeIndex.shards : []
+  const manifest = []
+  const inlinePools = { job: [], signal: [], archived: [] }
+  const projectsById = new Map()
+  const platforms = []
+  for (const raw of beforeIndex.items || []) {
+    const item = processItem(raw)
+    if (item.kind === 'project') projectsById.set(item.id, item)
+    else if (item.kind === 'platform') platforms.push(item)
+    else if (inlinePools[item.kind]) inlinePools[item.kind].push(item)
+  }
+  for (const raw of beforeIndex.archived || []) inlinePools.archived.push(processItem(raw))
+
+  // Existing kind shards: rewrite in place, one file at a time.
+  const shardCounters = {}
+  for (const shard of oldManifest) {
+    const shardPath = path.join(dir, shard.file || '')
+    if (!existsSync(shardPath)) continue
+    const payload = JSON.parse(await readFile(shardPath, 'utf8'))
+    const items = (payload.items || []).map(processItem)
+    if (shard.kind === 'project') {
+      for (const item of items) if (!projectsById.has(item.id)) projectsById.set(item.id, item)
+      continue
+    }
+    await writeFile(shardPath, `${JSON.stringify({ generatedAt, kind: shard.kind, items })}\n`, 'utf8')
+    manifest.push({ file: shard.file, kind: shard.kind, count: items.length })
+    shardCounters[shard.kind] = (shardCounters[shard.kind] || 0) + 1
+  }
+  // Inline job/signal/archived items (old single-file format) become shards.
+  for (const [kind, pool] of Object.entries(inlinePools)) {
+    for (let start = 0; start < pool.length; start += SHARD_SIZE) {
+      const chunk = pool.slice(start, start + SHARD_SIZE)
+      const name = `shards/${kind}-${shardCounters[kind] || 0}.json`
+      shardCounters[kind] = (shardCounters[kind] || 0) + 1
+      await writeFile(path.join(dir, name), `${JSON.stringify({ generatedAt, kind, items: chunk })}\n`, 'utf8')
+      manifest.push({ file: name, kind, count: chunk.length })
+    }
+  }
+  // Projects: head 500 by default rank stay in the index, overflow shards.
+  const now = Date.parse(generatedAt) || Date.now()
+  const rankedProjects = rankDefault([...projectsById.values()], now)
+  const headProjects = rankedProjects.slice(0, HEAD_PROJECT_LIMIT)
+  const overflow = rankedProjects.slice(HEAD_PROJECT_LIMIT)
+  const projectShardNames = []
+  for (let start = 0; start < overflow.length; start += SHARD_SIZE) {
+    const chunk = overflow.slice(start, start + SHARD_SIZE)
+    const name = `shards/project-${start / SHARD_SIZE}.json`
+    await writeFile(path.join(dir, name), `${JSON.stringify({ generatedAt, kind: 'project', items: chunk })}\n`, 'utf8')
+    projectShardNames.push(name)
+    manifest.push({ file: name, kind: 'project', count: chunk.length })
+  }
+  for (const entry of await readdir(shardsDir)) {
+    if (/^project-\d+\.json$/.test(entry) && !projectShardNames.includes(`shards/${entry}`)) {
+      await rm(path.join(shardsDir, entry))
+    }
+  }
+  // Detail buckets: merge moved fields one bucket at a time.
+  const detailFiles = []
+  for (let bucket = 0; bucket < DETAIL_SHARDS; bucket++) {
+    const name = `details-${bucket}.json`
+    detailFiles.push(name)
+    const bucketPath = path.join(dir, name)
+    let details = {}
+    if (existsSync(bucketPath)) {
+      try { details = JSON.parse(await readFile(bucketPath, 'utf8')).details || {} } catch { details = {} }
+    }
+    for (const [id, detail] of movedByBucket[bucket]) {
+      details[id] = { ...details[id], ...detail }
+    }
+    await writeFile(bucketPath, `${JSON.stringify({ generatedAt, mode: 'static-details', details })}\n`, 'utf8')
+  }
+  const index = {
+    ...beforeIndex,
+    items: [...headProjects, ...platforms],
+    archived: [],
+    shards: manifest,
+    detailsFiles: detailFiles,
+    detailsFile: 'details.json',
+  }
+  validateStaticCatalog(index)
+  await writeFile(path.join(dir, 'details.json'), `${JSON.stringify({
+    generatedAt, mode: 'static-details', details: {}, detailsFiles: detailFiles,
+  })}\n`, 'utf8')
+  await writeFile(path.join(dir, 'feed.xml'), buildFeedXml({ items: feedCandidates, generatedAt }), 'utf8')
+  const afterText = `${JSON.stringify(index)}\n`
+  await writeFile(dataPath, afterText, 'utf8')
+  console.log(`data.json: ${(Buffer.byteLength(beforeText) / 1048576).toFixed(2)} MiB (gzip ${(gzipBytes(beforeText) / 1048576).toFixed(2)} MiB) -> ${(Buffer.byteLength(afterText) / 1048576).toFixed(2)} MiB (gzip ${(gzipBytes(afterText) / 1048576).toFixed(2)} MiB)`)
+  console.log(`索引条目: ${beforeIndex.items.length} -> ${index.items.length}；分片 ${manifest.length} 个：${manifest.map(shard => `${shard.file}(${shard.count})`).join(' ')}`)
+  for (const name of detailFiles) {
+    const text = await readFile(path.join(dir, name), 'utf8')
+    console.log(`详情分片 ${name}: ${(Buffer.byteLength(text) / 1048576).toFixed(2)} MiB (gzip ${(gzipBytes(text) / 1048576).toFixed(2)} MiB)`)
+  }
+  printFieldReport('瘦身前索引', beforeIndex.items)
+  printFieldReport('瘦身后索引', index.items)
+  return { index }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -299,6 +613,23 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const option = (name) => {
     const index = args.indexOf(name)
     return index >= 0 ? path.resolve(args[index + 1]) : undefined
+  }
+  if (args.includes('--slim-existing') || args.includes('--report')) {
+    const dir = option('--slim-existing') || option('--report') || path.join(root, 'docs')
+    try {
+      if (args.includes('--slim-existing')) {
+        await slimExisting(dir)
+      } else {
+        const index = JSON.parse(await readFile(path.join(dir, 'data.json'), 'utf8'))
+        const text = JSON.stringify(index)
+        console.log(`data.json: ${(Buffer.byteLength(text) / 1048576).toFixed(2)} MiB (gzip ${(gzipBytes(text) / 1048576).toFixed(2)} MiB)，索引条目 ${index.items.length}，分片 ${(index.shards || []).length} 个`)
+        printFieldReport('当前索引', index.items)
+      }
+    } catch (error) {
+      console.error(`瘦身/报表失败：${error.message}`)
+      process.exit(1)
+    }
+    process.exit(0)
   }
   try {
     const { data, details, seeded, forced, out } = await buildData({ outPath: option('--out'), seedPath: option('--seed') })

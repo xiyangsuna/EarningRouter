@@ -2,6 +2,8 @@
 // 数据来自 catalog 信号层（dealChannel 字段）+ hot.json 每 10 分钟
 // 轻量刷新的 deals；只存标题/价格/链接/日期/来源，回链原文核对。
 import type { Opportunity } from './data.ts'
+import { translate } from './i18n.ts'
+import type { UiLang } from './i18n.ts'
 
 export type DealItem = {
   id: string
@@ -113,14 +115,17 @@ export function dealExpiryState(deal: DealItem, now: number): DealExpiryState {
   return 'active'
 }
 
-export function dealExpiryLabel(deal: DealItem, now: number): string {
+export function dealExpiryLabel(deal: DealItem, now: number, lang: UiLang = 'zh'): string {
   const state = dealExpiryState(deal, now)
-  if (state === 'expired') return '已过期'
-  if (state === 'unknown') return '时效以原文为准'
+  if (state === 'expired') return translate(lang, 'deals.expiry.expired')
+  if (state === 'unknown') return translate(lang, 'deals.expiry.unknown')
   const expires = Date.parse(deal.expiresAt || '')
   const hours = Math.max(0, Math.round((expires - now) / 3600_000))
-  const left = hours >= 48 ? `约 ${Math.round(hours / 24)} 天` : hours >= 1 ? `约 ${hours} 小时` : '不足 1 小时'
-  return `${state === 'expiring' ? '即将过期' : '有效'} · 剩${left}${deal.expiryEstimated ? '（估算过期）' : ''}`
+  const left = hours >= 48
+    ? translate(lang, 'deals.expiry.days', { n: Math.round(hours / 24) })
+    : hours >= 1 ? translate(lang, 'deals.expiry.hours', { n: hours }) : translate(lang, 'deals.expiry.underHour')
+  const base = translate(lang, state === 'expiring' ? 'deals.expiry.expiring' : 'deals.expiry.active', { left })
+  return `${base}${deal.expiryEstimated ? translate(lang, 'deals.expiry.estimated') : ''}`
 }
 
 export type DealFilter = {
