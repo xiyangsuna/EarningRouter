@@ -29,6 +29,15 @@ export type HotItem = {
   moneyKeywords: string[]
   evidence: string // verified | author-claimed | unverified | ''（未知/无）
   author: string
+  // v0.16 双语总结（后端规则/LLM 生成，旧 hot.json 缺失时前端兜底）
+  summaryZh?: string; summaryEn?: string
+  howToZh?: string[]; howToEn?: string[]
+  trackZh?: string; trackEn?: string
+  insightZh?: string; insightEn?: string
+  suitableZh?: string; suitableEn?: string
+  risksZh?: string; risksEn?: string
+  summaryMethod?: string; contentBasis?: string
+  domestic?: boolean
 }
 
 export type HotSource = { name: string; status: string; count: number; ms: number }
@@ -42,6 +51,10 @@ export type HotPayload = {
   sources: HotSource[]
   /** v0.14 羊毛轻量条目（10 分钟轮次刷新），旧 hot.json 无此字段为空。 */
   deals: DealItem[]
+  /** v0.16 本轮新发现赚钱帖（带双语总结），旧 hot.json 为空。 */
+  discovered: HotItem[]
+  /** v0.16 本轮国内采集统计（目标每10分钟≥1000条）。 */
+  domestic: { count: number; target: number; byPlatform: Record<string, number> }
   /** true = hot.json 读取失败后用本地 catalog 打分的兜底榜，非实时数据。 */
   fallback: boolean
 }
@@ -102,6 +115,21 @@ function normalizeHotItem(raw: unknown): HotItem | null {
     moneyKeywords,
     evidence: evidenceText(raw.evidence),
     author: text(raw.author, 120),
+    summaryZh: text(raw.summaryZh, 600) || undefined,
+    summaryEn: text(raw.summaryEn, 600) || undefined,
+    howToZh: Array.isArray(raw.howToZh) ? raw.howToZh.map(v => text(v, 300)).filter(Boolean).slice(0, 6) : undefined,
+    howToEn: Array.isArray(raw.howToEn) ? raw.howToEn.map(v => text(v, 300)).filter(Boolean).slice(0, 6) : undefined,
+    trackZh: text(raw.trackZh, 80) || undefined,
+    trackEn: text(raw.trackEn, 80) || undefined,
+    insightZh: text(raw.insightZh, 600) || undefined,
+    insightEn: text(raw.insightEn, 600) || undefined,
+    suitableZh: text(raw.suitableZh, 300) || undefined,
+    suitableEn: text(raw.suitableEn, 300) || undefined,
+    risksZh: text(raw.risksZh, 300) || undefined,
+    risksEn: text(raw.risksEn, 300) || undefined,
+    summaryMethod: text(raw.summaryMethod ?? raw.method, 40) || undefined,
+    contentBasis: text(raw.contentBasis, 40) || undefined,
+    domestic: raw.domestic === true,
   }
 }
 
@@ -140,6 +168,19 @@ export function normalizeHotPayload(raw: unknown): HotPayload | null {
       .filter(source => source.name)
       .slice(0, 40),
     deals: normalizeHotDeals(raw.deals).slice(0, 80),
+    discovered: clean(raw.discovered, 300),
+    domestic: (() => {
+      const d = isRecord(raw.domestic) ? raw.domestic : {}
+      const byPlatform: Record<string, number> = {}
+      if (isRecord(d.byPlatform)) for (const [k, v] of Object.entries(d.byPlatform)) {
+        if (typeof v === 'number' && Number.isFinite(v)) byPlatform[text(k, 60)] = Math.max(0, Math.round(v))
+      }
+      return {
+        count: typeof d.count === 'number' && Number.isFinite(d.count) ? Math.max(0, Math.round(d.count)) : 0,
+        target: typeof d.target === 'number' && Number.isFinite(d.target) ? Math.max(0, Math.round(d.target)) : 1000,
+        byPlatform,
+      }
+    })(),
     fallback: false,
   }
 }
@@ -264,6 +305,8 @@ export function fallbackHot(
     stream: byTime.slice(0, streamLimit),
     sources: [],
     deals: [],
+    discovered: [],
+    domestic: { count: 0, target: 1000, byPlatform: {} },
     fallback: true,
   }
 }

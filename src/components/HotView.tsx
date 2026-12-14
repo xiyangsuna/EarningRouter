@@ -10,6 +10,7 @@ import type { RevenueEvidence } from '../evidence'
 import { formatDate } from '../format'
 import { HOT_KIND_NAMES, HOT_UPDATE_NOTE, fallbackHot, hotClockTime, relativeHotTime } from '../hot'
 import type { HotItem, HotPayload } from '../hot'
+import SummaryCard from './SummaryCard'
 
 export type HotLoadStatus = 'loading' | 'ready' | 'failed'
 
@@ -158,6 +159,28 @@ export function HotView({ data, status, error, refreshing, items, catalogGenerat
       <button className="primary-button" onClick={onRefresh} disabled={refreshing}>重新读取<RefreshCw size={15} /></button>
     </div>}
 
+    {effective && !effective.fallback && effective.domestic.count > 0 && <p className="hot-note" aria-label="本轮国内采集">
+      本轮国内平台采集 <b>{effective.domestic.count}</b> 条（目标每10分钟 ≥{effective.domestic.target} 条）
+      {Object.entries(effective.domestic.byPlatform).slice(0, 8).map(([name, count]) => <span key={name}> · {name} {count}</span>)}
+    </p>}
+    {effective && effective.discovered.length > 0 && <section aria-label="本轮新发现赚钱帖">
+      <h2 className="hot-section-title"><Radio size={17} />本轮新发现赚钱帖<span>{effective.discovered.length} 条 · 每10分钟自动发现 · 双语总结</span></h2>
+      <ol className="hot-list">
+        {effective.discovered.slice(0, 30).map((item, index) => {
+          const matched = item.id ? byId.get(item.id) : undefined
+          return <li key={`${item.id || item.url}-${index}`} className="hot-entry">
+            <span className="hot-stream-time">{relativeHotTime(item.publishedAt, now)}</span>
+            <div className="hot-entry-main">
+              <HotTitle item={item} matched={matched} onOpen={onOpen} className="hot-title" />
+              <HotMeta item={item} now={now} />
+              <SummaryCard item={item} compact />
+              <HotLinks item={item} matched={matched} onOpen={onOpen} />
+            </div>
+            <ScoreBadge score={item.score} />
+          </li>
+        })}
+      </ol>
+    </section>}
     {effective && effective.top.length > 0 && <section aria-label="Top 热点榜">
       <h2 className="hot-section-title"><Flame size={17} />Top 热点榜<span>{effective.top.length} 条 · 按热度分</span></h2>
       <ol className="hot-list">

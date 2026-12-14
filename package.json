@@ -1,14 +1,14 @@
 {
   "name": "earning-router",
   "private": true,
-  "version": "0.15.0",
+  "version": "0.16.0",
   "type": "module",
   "scripts": {
     "dev": "node server/index.mjs --dev",
     "start": "node server/index.mjs",
     "sync": "node server/index.mjs --sync",
-    "test": "node --test tests/data.test.mjs tests/usability.test.mjs tests/v02.test.mjs tests/static-site.test.mjs tests/v04.test.mjs tests/v05.test.mjs tests/v07.test.mjs tests/v08.test.mjs tests/v09.test.mjs tests/v10.test.mjs tests/v11.test.mjs tests/v13.test.mjs tests/v14.test.mjs tests/filters-regression.test.mjs",
-    "test:data": "node --test tests/data.test.mjs tests/usability.test.mjs tests/v02.test.mjs tests/static-site.test.mjs tests/v04.test.mjs tests/v05.test.mjs tests/v07.test.mjs tests/v08.test.mjs tests/v09.test.mjs tests/v10.test.mjs tests/v11.test.mjs tests/v13.test.mjs tests/v14.test.mjs tests/filters-regression.test.mjs",
+    "test": "node --test tests/data.test.mjs tests/usability.test.mjs tests/v02.test.mjs tests/static-site.test.mjs tests/v04.test.mjs tests/v05.test.mjs tests/v07.test.mjs tests/v08.test.mjs tests/v09.test.mjs tests/v10.test.mjs tests/v11.test.mjs tests/v13.test.mjs tests/v14.test.mjs tests/filters-regression.test.mjs tests/v16.test.mjs",
+    "test:data": "node --test tests/data.test.mjs tests/usability.test.mjs tests/v02.test.mjs tests/static-site.test.mjs tests/v04.test.mjs tests/v05.test.mjs tests/v07.test.mjs tests/v08.test.mjs tests/v09.test.mjs tests/v10.test.mjs tests/v11.test.mjs tests/v13.test.mjs tests/v14.test.mjs tests/filters-regression.test.mjs tests/v16.test.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4186 --strictPort",
     "test:browser": "node tests/browser.test.mjs",

@@ -148,9 +148,11 @@ class RankHotTest(unittest.TestCase):
         top, stream = rank_hot(items, NOW)
         self.assertEqual(len(top), 50)
         self.assertEqual(len(stream), 100)
-        self.assertEqual(set(top[0]), {"id", "title", "url", "platform", "kind",
-                                       "publishedAt", "score", "moneyKeywords",
-                                       "evidence", "author"})
+        self.assertTrue({"id", "title", "url", "platform", "kind",
+                         "publishedAt", "score", "moneyKeywords",
+                         "evidence", "author", "summaryZh", "summaryEn",
+                         "howToZh", "trackZh", "insightZh",
+                         "summaryMethod", "contentBasis"} <= set(top[0]))
 
 
 class BuildHotTest(unittest.TestCase):
@@ -185,7 +187,9 @@ class BuildHotTest(unittest.TestCase):
                            collectors=[], now_ms=NOW, deal_collector=False)
         payload = json.loads(out.read_text("utf-8"))
         self.assertEqual(set(payload), {"generatedAt", "intervalMinutes", "note",
-                                        "top", "stream", "deals", "sources"})
+                                        "top", "stream", "deals", "discovered",
+                                        "domestic", "sources"})
+        self.assertEqual(payload["domestic"]["target"], 1000)
         self.assertEqual(payload["intervalMinutes"], 10)
         self.assertIn("cron", payload["note"])
         self.assertIn("延迟", payload["note"])

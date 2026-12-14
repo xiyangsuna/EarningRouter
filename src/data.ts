@@ -133,6 +133,15 @@ export type Opportunity = {
   dealExpiryEstimated?: boolean
   // v0.14 AI 搞钱专区四栏
   aiSection?: 'product' | 'replicable' | 'opensource' | 'news'
+  // v0.16 双语总结+见解（后端规则/LLM 生成，前端可切换语言）
+  summaryZh?: string; summaryEn?: string
+  howToZh?: string[]; howToEn?: string[]
+  trackZh?: string; trackEn?: string
+  insightZh?: string; insightEn?: string
+  suitableZh?: string; suitableEn?: string
+  risksZh?: string; risksEn?: string
+  summaryMethod?: string; contentBasis?: string
+  domestic?: boolean
 }
 
 export type SourceState = {

@@ -267,8 +267,8 @@ def parse_wwr_rss(text: str) -> list:
     return rows
 
 
-FEED_CAPS = {"himalayas": 20000, "jobicy": 10000, "remoteok": 5000, "remotive": 10000,
-             "arbeitnow": 30000, "weworkremotely": 1000, "v2ex": 500, "workingnomads": 5000}
+FEED_CAPS = {"himalayas": 40000, "jobicy": 20000, "remoteok": 10000, "remotive": 20000,
+             "arbeitnow": 60000, "weworkremotely": 2000, "v2ex": 1000, "workingnomads": 10000}
 
 
 def collect_jobs(source: dict, fetcher=request, budget_seconds: float = 90.0) -> dict:
@@ -278,7 +278,7 @@ def collect_jobs(source: dict, fetcher=request, budget_seconds: float = 90.0) ->
     items, seen_cursors, cursor = [], set(), None
     complete, total_available = False, None
     cap = FEED_CAPS.get(source["id"], 200)
-    max_pages = {"himalayas": 300, "jobicy": 100, "arbeitnow": 300}.get(source["id"], 1)
+    max_pages = {"himalayas": 600, "jobicy": 200, "arbeitnow": 600}.get(source["id"], 1)
     for _page in range(max_pages):
         parts = urllib.parse.urlsplit(source["url"])
         query = dict(urllib.parse.parse_qsl(parts.query))

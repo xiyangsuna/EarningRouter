@@ -33,6 +33,7 @@ import type { Submission } from './submissions'
 import { AuthorView, EvidenceBadge, OriginalPostEmbed, SubmissionPanel, WeeklyView } from './components/V10Views'
 import { HotStrip, HotView } from './components/HotView'
 import { AiView, DealsView } from './components/DealsAiViews'
+import SummaryCard from './components/SummaryCard'
 import type { HotLoadStatus } from './components/HotView'
 import { HOT_UPDATE_NOTE, hotClockTime, loadHot } from './hot'
 import type { HotPayload } from './hot'
@@ -766,6 +767,7 @@ function ProjectCard({ item, saved, match, freshness, compareChecked, status, pr
       {item.riskAssessment?.level === 'medium' && <span className="risk-tag risk-medium">需核验信号</span>}
       {item.alsoSources && item.alsoSources.length > 0 && <span className="also-source-tag">{item.alsoSources.length + 1} 个来源同岗</span>}
       {item.availability === 'expired' && <span className="expired-tag">已过期 / 下架</span>}{item.availability === 'stale' && <span className="expired-tag">旧快照</span>}</div>
+    {(item.kind === 'project' || item.kind === 'signal') && <SummaryCard item={item} compact />}
     {item.skills.length > 0 && <div className="card-skills">{item.skills.slice(0, 4).map(skill => <span key={skill}>{skill}</span>)}</div>}
     {match && (match.reasons[0] || match.warnings[0]) && <p className="card-match-note">{match.reasons[0] ?? match.warnings[0]}</p>}
     <div className="card-metadata"><div><Wallet size={13} /><span>{item.kind === 'job' ? '来源声明薪资' : item.kind === 'project' ? '收益宣称' : item.kind === 'signal' ? '信号方向' : '启动成本'}</span><b>{item.kind === 'job' ? (monthlySalaryText(item) || salaryText(item)) : item.kind === 'project' ? item.revenue : item.kind === 'signal' ? item.signalTopic : budgetNames[item.budget]}</b></div><div><MapPin size={13} /><span>{item.kind === 'job' ? '工作地点' : item.kind === 'project' || item.kind === 'signal' ? '发布时间' : '核验状态'}</span><b>{item.kind === 'job' ? item.locationText : item.kind === 'project' || item.kind === 'signal' ? (item.publishedAt ? formatDate(item.publishedAt) : '精选收录') : item.kind === 'platform' ? sourceStatusNames[item.sourceStatus || 'pending'] : '人工参考模式'}</b></div>
@@ -885,6 +887,7 @@ function DetailBody({ item, saved, match, profileFilled, freshness, trackingEntr
     : null
   return <>
     <div className="detail-heading"><PlatformIcon item={item} /><div><h2 id="detail-title">{item.title}</h2><p>{item.subtitle}</p></div></div>
+    {(item.kind === 'project' || item.kind === 'signal') && <SummaryCard item={item} />}
     <div className="detail-tags"><span>{item.platform}</span><span>{modeNames[item.mode]}</span><span>{kindNames[item.kind]}</span>
       {freshness && <span className={`fresh-tag fresh-${freshness}`}>{FRESHNESS_LABELS[freshness]}</span>}
       {match && <span className="match-tag">匹配 {match.score} 分（启发式）</span>}

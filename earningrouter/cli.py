@@ -141,8 +141,8 @@ def main(argv=None) -> int:
     p = sub.add_parser("hot", help="轻量热点榜+实时流 docs/hot.json（种子打分+快源增量，约10分钟一轮）")
     p.add_argument("--out", help="hot.json 输出路径（默认 docs/hot.json）")
     p.add_argument("--seed", help="种子快照 data.json 路径（默认 docs/data.json）")
-    p.add_argument("--budget", type=float, default=100.0,
-                   help="快源增量采集总预算秒数（默认 100，严格上限）")
+    p.add_argument("--budget", type=float, default=300.0,
+                   help="发现轮次总预算秒数（默认 300，国内≥1000条并行采集）")
     p.set_defaults(func=_cmd_hot)
 
     p = sub.add_parser("serve", help="启动本地服务（API + 前端，只绑 127.0.0.1）")

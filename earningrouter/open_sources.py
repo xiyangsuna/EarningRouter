@@ -104,7 +104,7 @@ def collect_hn(source: dict, fetcher=request, budget_seconds: float = 90.0) -> d
     deadline = time.monotonic() + budget_seconds
     items, failures = [], []
     for query, tags, topic, cap, require_money in HN_QUERIES:
-        for page in range(5):  # v0.15 深分页：每查询5页x100
+        for page in range(8):  # v0.16 深分页：每查询8页x100
             if time.monotonic() >= deadline:
                 failures.append("HN 采集超时，其余查询跳过")
                 break
@@ -126,7 +126,7 @@ def collect_hn(source: dict, fetcher=request, budget_seconds: float = 90.0) -> d
     # v0.15 Show HN 月切片深挖：单查询硬顶1000，numericFilters按月切片12个月
     try:
         now_s = int(time.time())
-        for m in range(12):
+        for m in range(24):  # v0.16 ShowHN 24个月切片
             if time.monotonic() >= deadline:
                 break
             hi = now_s - m * 30 * 86400
@@ -174,7 +174,7 @@ def collect_hn(source: dict, fetcher=request, budget_seconds: float = 90.0) -> d
     deduped = {item["id"]: item for item in items}
     ordered = sorted(deduped.values(),
                      key=lambda it: str(it.get("publishedAt") or ""), reverse=True)
-    return {"items": ordered[:20000], "complete": not failures,
+    return {"items": ordered[:35000], "complete": not failures,
             "totalAvailable": None, "failures": failures}
 
 
@@ -435,8 +435,8 @@ _ATS_ENDPOINTS = {
     "ashby": ("https://api.ashbyhq.com/posting-api/job-board/{slug}",
               ["api.ashbyhq.com"]),
 }
-ATS_PER_COMPANY_CAP = 600  # v0.12 远程优先+全部岗位分层
-ATS_TOTAL_CAP = 90000
+ATS_PER_COMPANY_CAP = 900  # v0.12 远程优先+全部岗位分层
+ATS_TOTAL_CAP = 130000
 
 
 def collect_ats(source: dict, fetcher=request, companies=None,
@@ -659,7 +659,7 @@ def collect_rsshub(source: dict, fetcher=request, base_url=None, routes=None,
     deduped = {item["id"]: item for item in items}
     ordered = sorted(deduped.values(),
                      key=lambda it: str(it.get("publishedAt") or ""), reverse=True)
-    return {"items": ordered[:12000],
+    return {"items": ordered[:25000],
             "complete": not failures and not rotation["rotated"],
             "rotation": rotation,
             "totalAvailable": None, "failures": failures}

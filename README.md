@@ -14,6 +14,8 @@ EarningRouter 是一个探索全球实体与线上赚钱机会的公网网站与
 
 ## 核心功能
 
+- **10分钟自动发现+双语总结（v0.16）**：热点轮次升级为赚钱帖发现轮次——每10分钟并行采集各平台新帖（国内快源：线报酷全频道/什么值得买/国内博客与新闻RSS/V2EX/掘金/B站排行榜/RSSHub国内路由，目标每轮国内≥1000条，本地实测1412条/约40秒），新发现赚钱帖入 `hot.json` 的 `discovered` 并在热点页展示本轮国内条数与构成。每帖/视频生成中英双语简短总结+怎么做步骤+所属赛道+见解（可信/存疑/适合谁/风险），卡片与详情可切换中文/English/双语；无 LLM key 时规则模板生成并标注，配置 `EARNINGROUTER_LLM_API_KEY/BASE_URL/MODEL`（OpenAI兼容）自动升级 LLM 总结，失败降级规则版。视频无字幕时标注「仅标题摘要」，不冒充看过视频。容量上限继续放开（HN ShowHN 24个月切片/IH 3万/ATS封顶13万/职位API分页扩容）冲15万+。
+
 - **薅羊毛+AI搞钱专区（v0.14）**：「薅羊毛」视图（`?view=deals`）聚合线报酷开放 API（葫芦侠三楼/赚客吧/微博/豆瓣/酷安/免费赚钱中心等 14 频道+值得买流+一小时榜+生活优惠，官方公开只读免登录）、什么值得买官方 RSS、DealNews/Slickdeals 好价、SharewareOnSale/Giveaway 限免与 Epic 免费游戏（RSSHub 路由）；只存标题/价格/链接/日期/来源回链原文，频道/分类/价格筛选进 URL，时效标注（源头截止或估算过期）过期自动隐藏，并入 10 分钟热点轮次刷新（`hot.json` 的 `deals`）。「AI搞钱」视图（`?view=ai`）四栏：AI新产品（Product Hunt AI）、可复刻应用（Hugging Face 热榜，标注许可）、开源变现项目（GitHub 8 组 AI 变现查询）、每日情报（The Rundown/Ben's Bites/TLDR AI/量子位），聚合现有 AI 项目卡；工具目录/接单平台/PromptBase 无官方接口只做人工入口玩法卡不爬取。
 
 - **热点信息+10分钟推送（v0.13）**：首页热点条+「热点」视图（`?view=hot`）Top 热点榜与实时流，热度分=新近（48h半衰期40分）+来源权重（X精选/HN/PH/GitHub/Telegram/YouTube等0–15）+搞钱相关（0–30）+收入证据档（0–15），标注更新时间与各快源状态；轻量热点采集 `python -m earningrouter hot` 只采快源（HN/Product Hunt/GitHub/Telegram/YouTube最新+RSSHub快路由轮换），严格总预算100秒、失败保留旧热点，产出小文件 `docs/hot.json`（约47KiB）快速加载；工作流模板 `workflow-templates-python/hot-update.yml` cron `*/10 * * * *` 每10分钟只更新 hot.json，与每小时全量更新分工（全量负责职位/项目库/归档，热点负责高频榜单）；GitHub Actions cron 为尽力而为，实际可能延迟数分钟甚至跳过，以页面更新时间为准。数据源继续扩大：RSSHub 路由128→168、YouTube频道73→98、Telegram35→47、博客RSS44→64、ATS公司230→275、精选188→222（X120→154，oEmbed逐条核验）。

@@ -318,7 +318,7 @@ def parse_telegram_preview(html: str, channel: dict) -> list:
     return items
 
 
-PER_CHANNEL_CAP = 200  # v0.15 Telegram before链深翻；YouTube RSS本身约15
+PER_CHANNEL_CAP = 400  # v0.15 Telegram before链深翻；YouTube RSS本身约15
 
 
 def collect_signals(source: dict, fetcher=request, budget_seconds: float = 120.0) -> dict:

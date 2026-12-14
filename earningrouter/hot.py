@@ -32,7 +32,9 @@ ROOT = Path(__file__).resolve().parent.parent
 INTERVAL_MINUTES = 10
 TOP_N = 50
 STREAM_N = 100
-DEFAULT_BUDGET_SECONDS = 100.0
+DISCOVERED_N = 200
+DOMESTIC_TARGET = 1000
+DEFAULT_BUDGET_SECONDS = 300.0  # v0.16 发现轮次：国内≥1000条并行采集
 HALF_LIFE_HOURS = 48.0
 NOTE = ("GitHub Actions cron 为尽力而为：*/10 计划可能延迟数分钟、甚至被跳过"
         "（平台高负载/仓库不活跃时），实际更新时间以 generatedAt 为准；"
@@ -118,6 +120,25 @@ def _item_url(item: dict) -> str:
     return str(source.get("url") or item.get("url") or "")
 
 
+def _summary_fields(item: dict) -> dict:
+    """双语总结字段（已有则透传，缺失规则生成；method 改名防冲突）。"""
+    if item.get("summaryZh") and item.get("summaryEn"):
+        keys = ("summaryZh", "summaryEn", "howToZh", "howToEn", "trackZh",
+                "trackEn", "insightZh", "insightEn", "suitableZh",
+                "suitableEn", "risksZh", "risksEn", "contentBasis")
+        out = {k: item[k] for k in keys if item.get(k)}
+        out["summaryMethod"] = item.get("summaryMethod") or item.get("method") or "rule"
+        return out
+    try:
+        from .summarize import bilingual_summary
+        summary = bilingual_summary(item)
+    except Exception:
+        return {}
+    summary = dict(summary)
+    summary["summaryMethod"] = summary.pop("method", "rule")
+    return summary
+
+
 def light_item(item: dict, score: float) -> dict:
     """hot.json 轻量条目：只留前端热点榜/实时流需要的字段。"""
     return {
@@ -132,6 +153,8 @@ def light_item(item: dict, score: float) -> dict:
         "evidence": item_evidence(item),
         "author": str(item.get("author") or item.get("company")
                       or item.get("subtitle") or ""),
+        "domestic": bool(item.get("domestic")),
+        **_summary_fields(item),
     }
 
 
@@ -410,7 +433,7 @@ def _default_deal_collector(budget_seconds: float):
 def build_hot(out_path=None, seed_path=None,
               budget_seconds: float = DEFAULT_BUDGET_SECONDS,
               collectors=None, now_ms: float | None = None,
-              deal_collector=None) -> dict:
+              deal_collector=None, domestic_collector=None) -> dict:
     """生成 hot.json：种子打分 + 快源增量合并，校验后原子写出。
 
     collectors 可注入 [(名称, 函数, 超时秒)] 供测试；None 用真实快源，
@@ -451,7 +474,59 @@ def build_hot(out_path=None, seed_path=None,
         deal_thread = threading.Thread(target=_deal_worker, daemon=True,
                                        name="hot-deals")
         deal_thread.start()
+    # v0.16 国内快源并行：目标每轮国内≥1000条，与快源/羊毛同轮并行
+    domestic_fn = domestic_collector
+    if domestic_fn is None and collectors is None:
+        try:
+            from .domestic_fast import collect_domestic_fast
+            domestic_fn = lambda: collect_domestic_fast(  # noqa: E731
+                budget_seconds=max(30.0, min(240.0, budget_seconds)))
+        except Exception:
+            domestic_fn = None
+    domestic_box = {}
+    def _domestic_worker():
+        d_started = time.monotonic()
+        try:
+            result = domestic_fn()
+            if isinstance(result, tuple):
+                domestic_box["items"], domestic_box["sources"] = result
+            else:
+                domestic_box["items"] = result or []
+                domestic_box["sources"] = []
+            domestic_box["status"] = "ok"
+        except Exception as error:
+            domestic_box["items"] = []
+            domestic_box["sources"] = []
+            domestic_box["status"] = "error"
+            domestic_box["error"] = error
+        domestic_box["ms"] = int((time.monotonic() - d_started) * 1000)
+    domestic_thread = None
+    if domestic_fn:
+        domestic_thread = threading.Thread(target=_domestic_worker, daemon=True,
+                                           name="hot-domestic")
+        domestic_thread.start()
     fresh_items, sources = _run_collectors(specs, budget_seconds)
+    if domestic_thread is not None:
+        domestic_thread.join(max(0.0, budget_seconds
+                                 - (time.monotonic() - started)))
+    domestic_items = domestic_box.get("items") or []
+    for _it in domestic_items:
+        if isinstance(_it, dict):
+            _it.setdefault("domestic", True)
+    fresh_items = [*fresh_items, *domestic_items]
+    for _src in domestic_box.get("sources") or []:
+        if isinstance(_src, dict) and _src.get("name"):
+            sources.append({"name": f"国内·{_src['name']}",
+                            "status": _src.get("status") or "ok",
+                            "count": int(_src.get("count") or 0),
+                            "ms": int(_src.get("ms") or 0)})
+    domestic_status = domestic_box.get("status") or ("timeout" if domestic_fn else "skipped")
+    sources.append({"name": "国内快源合计（10分钟）", "status": domestic_status,
+                    "count": len(domestic_items),
+                    "ms": domestic_box.get("ms", 0)})
+    if domestic_status == "error":
+        log(f"国内快源失败：{domestic_box.get('error')}（保留种子/快源）")
+    log(f"本轮国内采集 {len(domestic_items)} 条（目标 ≥{DOMESTIC_TARGET}）")
     if deal_thread is not None:
         deal_thread.join(max(0.0, min(40.0, budget_seconds)
                               - (time.monotonic() - started)))
@@ -471,6 +546,19 @@ def build_hot(out_path=None, seed_path=None,
                        "count": len(seed_items), "ms": seed_ms})
 
     top, stream = rank_hot([*seed_items, *fresh_items], now)
+    # 本轮新发现：快源+国内增量中命中搞钱关键词者，按热度取前 DISCOVERED_N
+    _disc_scored = _dedupe(
+        [it for it in fresh_items if item_money_keywords(it) or it.get('dealChannel')], now)
+    _disc_scored.sort(key=lambda pair: (pair[0],
+                       parse_iso_ms(pair[1].get("publishedAt")) or 0),
+                      reverse=True)
+    discovered = [light_item(item, score)
+                  for score, item in _disc_scored[:DISCOVERED_N]]
+    _by_platform = {}
+    for _it in domestic_items:
+        if isinstance(_it, dict):
+            _name = str(_it.get("signalPlatform") or _it.get("platform") or "国内")
+            _by_platform[_name] = _by_platform.get(_name, 0) + 1
     if not top and not stream:
         raise HotError("种子与快源均无可用条目，未覆盖已有 hot.json（保留旧热点）")
     payload = {
@@ -480,6 +568,11 @@ def build_hot(out_path=None, seed_path=None,
         "top": top,
         "stream": stream,
         "deals": deals,
+        "discovered": discovered,
+        "domestic": {"count": len(domestic_items),
+                     "target": DOMESTIC_TARGET,
+                     "byPlatform": dict(sorted(_by_platform.items(),
+                                               key=lambda kv: -kv[1]))},
         "sources": sources,
     }
     serialized = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
@@ -492,6 +585,7 @@ def build_hot(out_path=None, seed_path=None,
     tmp_out.replace(out)
     elapsed = time.monotonic() - started
     log(f"hot.json 已生成：{out}（热点榜 {len(top)} · 实时流 {len(stream)} · "
+        f"新发现 {len(discovered)} · 国内 {len(domestic_items)}/{DOMESTIC_TARGET} · "
         f"羊毛 {len(deals)} · 种子 {len(seed_items)} + 快源增量 {len(fresh_items)} · "
         f"总耗时 {elapsed:.1f}s）")
     return {"payload": payload, "out": out, "written": True,
@@ -502,7 +596,10 @@ def build_hot(out_path=None, seed_path=None,
 def print_hot_report(result: dict) -> None:
     payload = result["payload"]
     print(f"热点已生成：{result['out']}（热点榜 {len(payload['top'])} · "
-          f"实时流 {len(payload['stream'])} · 羊毛 {len(payload.get('deals') or [])} · "
+          f"实时流 {len(payload['stream'])} · 新发现 {len(payload.get('discovered') or [])} · "
+          f"国内 {(payload.get('domestic') or {}).get('count', 0)}/"
+          f"{(payload.get('domestic') or {}).get('target', 1000)} · "
+          f"羊毛 {len(payload.get('deals') or [])} · "
           f"种子 {result['seedCount']} 条 + "
           f"快源增量 {result['freshCount']} 条 · 耗时 {result['elapsedSeconds']:.1f}s）")
     for source in payload["sources"]:

@@ -28,7 +28,11 @@ ARCHIVED_LIMIT = 200000  # v0.15 历史累积上限20万
 EXCERPT_LIMIT = 160
 SHARD_SIZE = 5000  # 10万级分片：每片5000条懒加载
 DETAIL_SHARDS = 8
-_DETAIL_FIELDS = ["description", "steps", "settlement", "riskNote", "detail"]
+_DETAIL_FIELDS = ["description", "steps", "settlement", "riskNote", "detail",
+                  "summaryZh", "summaryEn", "howToZh", "howToEn", "trackZh",
+                  "trackEn", "insightZh", "insightEn", "suitableZh",
+                  "suitableEn", "risksZh", "risksEn", "summaryMethod",
+                  "contentBasis"]
 _SNAPSHOT_ONLY_FIELDS = ["availability", "sourceStatus", "firstSeen", "fetchedAt",
                          "changedAt", "descriptionTruncated"]
 _FORBIDDEN = ["/home/", "earningrouter-profile", "earningrouter-tracking",
@@ -63,6 +67,16 @@ def trim_catalog_for_static(snapshot: dict, description_limit=DESCRIPTION_LIMIT,
         snapshot.get("archived") or [],
         key=lambda it: str(it.get("changedAt") or ""), reverse=True)[:archived_limit]]
     items = [trim_item(it) for it in snapshot.get("items") or []]
+    # v0.16 双语总结：项目卡后端生成（规则/LLM），信号前端规则兜底防膨胀
+    try:
+        from .summarize import bilingual_summary
+        for _it in items:
+            if _it.get("kind") == "project" and not _it.get("summaryZh"):
+                _summary = dict(bilingual_summary(_it))
+                _summary["summaryMethod"] = _summary.pop("method", "rule")
+                _it.update(_summary)
+    except Exception:
+        pass
     stats = snapshot.get("stats") or {}
     return {
         "items": items,

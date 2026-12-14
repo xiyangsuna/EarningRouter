@@ -112,7 +112,7 @@ def _slug_title(url: str) -> str:
     return title[:1].upper() + title[1:] if title else url
 
 
-def parse_indiehackers_sitemap(text: str, cap: int = 12000) -> list:
+def parse_indiehackers_sitemap(text: str, cap: int = 30000) -> list:
     posts = [e for e in parse_sitemap_entries(text) if "/post/" in e["loc"]]
     posts.sort(key=lambda e: e["lastmod"], reverse=True)
     items = []
@@ -148,13 +148,13 @@ def collect_indiehackers(source: dict, fetcher=request,
                           max_bytes=24_000_000,
                               timeout=min(20.0, max(1.0, deadline - time.monotonic())))
         items.extend(parse_indiehackers_sitemap(result.text))
-    items = sorted({it["id"]: it for it in items}.values(), key=lambda it: str(it.get("publishedAt") or ""), reverse=True)[:12000]
+    items = sorted({it["id"]: it for it in items}.values(), key=lambda it: str(it.get("publishedAt") or ""), reverse=True)[:30000]
     if not items:
         raise SourceError("Indie Hackers sitemap 无有效帖子，保留上次快照。")
     return {"items": items, "complete": True, "totalAvailable": None}
 
 
-def parse_starterstory_sitemap(text: str, cap: int = 10000) -> list:
+def parse_starterstory_sitemap(text: str, cap: int = 20000) -> list:
     entries = [e for e in parse_sitemap_entries(text)
                if re.search(r"/(blog|stories|businesses)/[^/]+$", e["loc"])
                and e["lastmod"]]

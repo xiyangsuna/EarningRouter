@@ -1123,3 +1123,24 @@ html[data-theme="dark"] .ai-playbook-card p { color: #aebdb2; }
   .deal-price b { font-size: 16px; }
   .deal-filter select { max-width: 160px; }
 }
+/* v0.16 双语总结卡 */
+.summary-card { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin: 10px 0; background: #fbfdfb; }
+.summary-card-compact { padding: 8px 10px; margin: 8px 0; }
+.summary-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.summary-title { font-size: 13px; font-weight: 600; color: var(--green-dark); display: flex; align-items: center; gap: 6px; }
+.summary-lang-switch { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+.summary-lang-btn { border: 0; background: transparent; padding: 3px 10px; font-size: 12px; cursor: pointer; color: var(--muted); }
+.summary-lang-btn-active { background: var(--green); color: #fff; }
+.summary-badges { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+.summary-badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #eef4ef; color: var(--green-dark); }
+.summary-badge-method-llm { background: #e8f0fe; color: #2b4c8c; }
+.summary-badge-fallback, .summary-badge-partial { background: #fdf3e3; color: #8a6420; }
+.summary-section { margin-top: 8px; }
+.summary-section-title { font-size: 12px; color: var(--green); display: flex; align-items: center; gap: 5px; margin: 0 0 4px; }
+.summary-text { font-size: 13px; line-height: 1.7; margin: 2px 0; overflow-wrap: anywhere; }
+.summary-text-en { color: var(--muted); }
+.summary-steps { margin: 4px 0 4px 18px; padding: 0; font-size: 13px; line-height: 1.7; }
+.summary-steps-en { color: var(--muted); }
+html[data-theme="dark"] .summary-card { background: #141a15; border-color: #2a352d; }
+html[data-theme="dark"] .summary-badge { background: #18251c; color: #8fd0a8; }
+@media (max-width: 640px) { .summary-card { padding: 10px; } .summary-text, .summary-steps { font-size: 12.5px; } }
