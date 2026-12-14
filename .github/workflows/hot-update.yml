@@ -51,7 +51,7 @@ jobs:
 
       - name: 等待 RSSHub 就绪（冷启动容错）
         run: |
-          for i in $(seq 1 15); do
+          for _ in $(seq 1 15); do
             if curl -sf http://localhost:1200/ > /dev/null; then echo "RSSHub ready"; exit 0; fi
             sleep 2
           done
@@ -66,6 +66,25 @@ jobs:
           EARNINGROUTER_LLM_BASE_URL: ${{ secrets.EARNINGROUTER_LLM_BASE_URL }}
           EARNINGROUTER_LLM_MODEL: ${{ secrets.EARNINGROUTER_LLM_MODEL }}
         run: python -m earningrouter hot
+
+      # 发布门禁：hot.json 结构/体积不过时本轮不提交，保留旧热点。
+      # 借用 ajv（结构契约）+ size-limit（体积预算），与 CI 共用配置。
+      - name: 设置 Node.js（门禁工具）
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: scripts/package-lock.json
+
+      - name: 安装快照门禁工具（size-limit、ajv-cli）
+        run: npm ci --prefix scripts
+
+      - name: 热点文件结构门禁（ajv）
+        run: ./scripts/node_modules/.bin/ajv validate -s scripts/hot.schema.json -d docs/hot.json
+
+      - name: 快照体积预算门禁（size-limit）
+        working-directory: scripts
+        run: ./node_modules/.bin/size-limit
 
       - name: 有变化时只提交 docs/hot.json
         run: |

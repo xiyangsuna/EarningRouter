@@ -23,3 +23,82 @@ jobs:
           python-version: "3.12"
       - name: Python backend tests (offline fixtures, zero dependencies)
         run: python -m unittest discover -s tests_py -v
+  snapshot-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: scripts/package-lock.json
+      # 门禁工具（size-limit / ajv-cli）借用成熟项目，依赖锁在
+      # scripts/package.json（根 package.json 归前端线，接线后可迁移）。
+      - name: Install snapshot gate tools (size-limit, ajv-cli)
+        run: npm ci --prefix scripts
+      # 体积预算：size-limit + @size-limit/file（gzip 口径，配置见
+      # scripts/.size-limit.json）
+      - name: Snapshot volume budgets (size-limit)
+        working-directory: scripts
+        run: ./node_modules/.bin/size-limit
+      # 结构契约：ajv JSON Schema 校验索引与热点文件
+      - name: Snapshot schema validation (ajv)
+        run: |
+          ./scripts/node_modules/.bin/ajv validate -s scripts/snapshot.schema.json -d docs/data.json
+          ./scripts/node_modules/.bin/ajv validate -s scripts/hot.schema.json -d docs/hot.json
+      # 跨文件完整性（分片存在性、id 唯一、详情哈希路由、generatedAt
+      # 一致性）无现成工具覆盖，由薄适配脚本负责。
+      - name: Snapshot referential integrity gate
+        run: node scripts/check-snapshot.mjs
+      - name: Snapshot gate regression tests (routing + lazy merge order)
+        run: node --test tests/snapshot-gate.test.mjs
+      # 工作流模板已去重：.github/workflows 是唯一事实来源，
+      # workflow-templates-python/ 只留指针说明，不再放 yml 副本。
+      - name: Workflow templates dedup guard
+        run: |
+          if find workflow-templates-python -name '*.yml' -print -quit | grep -q .; then
+            echo "workflow-templates-python/ 出现 yml 副本：请改 .github/workflows/ 并同步指针说明"
+            exit 1
+          fi
+          echo "模板去重检查通过：workflow-templates-python/ 无 yml 副本"
+  workflow-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      # 工作流静态校验借用 actionlint（经 reviewdog 集成，含 shellcheck）
+      - name: Lint GitHub Actions workflows (actionlint)
+        uses: reviewdog/action-actionlint@v1
+        with:
+          fail_level: error
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      # Playwright 官方 CI 集成方式：缓存浏览器二进制，未命中时
+      # install --with-deps，命中时只补系统依赖。
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install Playwright Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Install Playwright system dependencies (browser cache hit)
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+      # 用当前源码重建 docs/ 站点壳（保留已提交数据快照），
+      # 确保 e2e 测的是本次提交的前端而非过期构建产物。
+      - name: Build static site shell into docs/
+        run: npm run build:site
+      - name: E2E against static docs/ build (GitHub Pages sub-path)
+        run: npm run test:e2e

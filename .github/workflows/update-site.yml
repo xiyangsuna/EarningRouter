@@ -53,7 +53,7 @@ jobs:
 
       - name: 等待 RSSHub 就绪（冷启动容错）
         run: |
-          for i in $(seq 1 30); do
+          for _ in $(seq 1 30); do
             if curl -sf http://localhost:1200/ > /dev/null; then echo "RSSHub ready"; exit 0; fi
             sleep 2
           done
@@ -72,6 +72,23 @@ jobs:
 
       - name: 构建静态站点到 docs/
         run: npm run build:site
+
+      # 发布门禁：完整性/结构/体积任一不过时本轮不提交，线上保留
+      # 上一版完整快照（与 CI snapshot-gate 共用同一套借用工具+脚本）。
+      - name: 安装快照门禁工具（size-limit、ajv-cli）
+        run: npm ci --prefix scripts
+
+      - name: 快照跨文件完整性门禁
+        run: node scripts/check-snapshot.mjs
+
+      - name: 快照结构契约门禁（ajv）
+        run: |
+          ./scripts/node_modules/.bin/ajv validate -s scripts/snapshot.schema.json -d docs/data.json
+          ./scripts/node_modules/.bin/ajv validate -s scripts/hot.schema.json -d docs/hot.json
+
+      - name: 快照体积预算门禁（size-limit）
+        working-directory: scripts
+        run: ./node_modules/.bin/size-limit
 
       - name: 有变化时提交并推送
         run: |
