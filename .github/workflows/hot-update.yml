@@ -40,10 +40,10 @@ jobs:
           CACHE_TYPE: memory
     steps:
       - name: 检出仓库
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: 设置 Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -70,7 +70,7 @@ jobs:
       # 发布门禁：hot.json 结构/体积不过时本轮不提交，保留旧热点。
       # 借用 ajv（结构契约）+ size-limit（体积预算），与 CI 共用配置。
       - name: 设置 Node.js（门禁工具）
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: "22"
           cache: npm
