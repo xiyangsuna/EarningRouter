@@ -51,6 +51,9 @@ jobs:
       # 一致性）无现成工具覆盖，由薄适配脚本负责。
       - name: Snapshot referential integrity gate
         run: node scripts/check-snapshot.mjs
+      # 回归测试会 import src/i18n.ts（依赖 react），需先装根依赖
+      - name: Install frontend deps for regression tests
+        run: npm ci
       - name: Snapshot gate regression tests (routing + lazy merge order)
         run: node --test tests/snapshot-gate.test.mjs
       # 工作流模板已去重：.github/workflows 是唯一事实来源，
