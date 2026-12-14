@@ -1,4 +1,18 @@
-name: 更新盈路热点榜（10分钟）
+name: 更新盈路热点榜与赚钱帖发现（10分钟）
+
+# v0.13 热点层：与每小时全量 update-site 分工——
+# 全量负责职位/项目库/归档的完整采集加工；本 workflow 只跑轻量热点：
+# 读现有 docs/data.json+信号分片种子打分，再并行增量采集快源
+# （HN Algolia 最新 / Product Hunt Atom / GitHub Search / Telegram /
+# YouTube / RSSHub 快路由轮换）+ v0.16 国内快源并行（线报酷全频道/
+# RSSHub国内路由/B站知乎微博即刻V2EX掘金等，目标每轮国内≥1000条）
+# + 新发现赚钱帖双语总结，总预算 300 秒，
+# 只提交 docs/hot.json，不动 data.json 与站点构建。
+#
+# 注意 GitHub Actions cron 为尽力而为：*/10 计划可能延迟数分钟、
+# 甚至被跳过（平台高负载/仓库不活跃时），实际更新时间以 hot.json 的
+# generatedAt 为准，前端应据此展示新鲜度，不要假设严格 10 分钟。
+# 采集失败/无条目时脚本不覆盖旧 hot.json，本轮不提交，线上保留旧热点。
 
 on:
   schedule:
@@ -15,7 +29,7 @@ concurrency:
 jobs:
   hot-update:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 9
     services:
       rsshub:
         image: diygod/rsshub:latest
@@ -27,10 +41,14 @@ jobs:
     steps:
       - name: 检出仓库
         uses: actions/checkout@v4
+
       - name: 设置 Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      # 热点层零第三方依赖，不装 pip 包（可选内容增强与热点无关）
+
       - name: 等待 RSSHub 就绪（冷启动容错）
         run: |
           for i in $(seq 1 15); do
@@ -38,11 +56,17 @@ jobs:
             sleep 2
           done
           echo "RSSHub 未就绪，本轮 RSSHub 快路由将降级跳过（保留种子条目）"
+
       - name: 生成热点榜与实时流（Python）
         env:
           GITHUB_TOKEN: ${{ github.token }}
           RSSHUB_BASE_URL: http://localhost:1200
+          # v0.16 可选 LLM 双语总结（未配置时规则模板生成并标注）
+          EARNINGROUTER_LLM_API_KEY: ${{ secrets.EARNINGROUTER_LLM_API_KEY }}
+          EARNINGROUTER_LLM_BASE_URL: ${{ secrets.EARNINGROUTER_LLM_BASE_URL }}
+          EARNINGROUTER_LLM_MODEL: ${{ secrets.EARNINGROUTER_LLM_MODEL }}
         run: python -m earningrouter hot
+
       - name: 有变化时只提交 docs/hot.json
         run: |
           git config user.name "github-actions[bot]"
@@ -53,5 +77,7 @@ jobs:
             exit 0
           fi
           git commit -m "chore: 更新盈路热点榜 [skip ci]"
+          # 与每小时全量提交竞态时 rebase 后再推；hot.json 冲突以本轮热点为准，
+          # 仍失败则本轮放弃，下一轮（约10分钟）重新生成，线上保留旧热点。
           git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" || true
           git push
